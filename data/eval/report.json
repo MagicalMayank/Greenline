@@ -1,0 +1,5204 @@
+{
+  "id": 3,
+  "created_at": "2026-12-21T17:43:26Z",
+  "provider": "mock",
+  "model": "mock-deterministic-v1",
+  "mode": "mock",
+  "dataset_path": "data/eval/dataset.json",
+  "dataset_sha": "bccbc80095971070eef2c3df2fa05625ba853a65862d5912e62e20b18eb0cdc2",
+  "rules_hash": "1bacfe509126",
+  "total_items": 92,
+  "splits": {
+    "dev": 46,
+    "test": 46
+  },
+  "labels_verified": false,
+  "label_note": "All labels are draft-generated and unverified. They were authored with the passages, are not independently reviewed, and must not be quoted as ground truth.",
+  "mock_disclaimer": "Mock-mode demonstration only: predictions come from the deterministic mock provider, not a live language model. These numbers exercise the evaluation harness and do not establish accuracy on other documents, domains or models.",
+  "methods": {
+    "citation_exists": {
+      "method": "citation_exists",
+      "total": 92,
+      "true_positives": 2,
+      "false_positives": 0,
+      "true_negatives": 27,
+      "false_negatives": 63,
+      "precision": 1.0,
+      "recall": 0.03076923076923077,
+      "false_alarm_rate": 0.0,
+      "missed_severe": 57,
+      "severe_total": 59,
+      "review_rate": 0.021739130434782608,
+      "flagged": 2,
+      "accuracy": 0.31521739130434784,
+      "status_correct": 31,
+      "status_accuracy": 0.33695652173913043,
+      "avg_ms": 0.002,
+      "total_ms": 0.22,
+      "by_change_type": {
+        "Certainty": {
+          "total": 7,
+          "flagged": 0
+        },
+        "Status": {
+          "total": 4,
+          "flagged": 0
+        },
+        "Number or unit": {
+          "total": 17,
+          "flagged": 0
+        },
+        "Scope": {
+          "total": 13,
+          "flagged": 0
+        },
+        "Exception or negation": {
+          "total": 5,
+          "flagged": 0
+        },
+        "Attribution": {
+          "total": 8,
+          "flagged": 0
+        },
+        "Time": {
+          "total": 6,
+          "flagged": 0
+        },
+        "Omission": {
+          "total": 6,
+          "flagged": 0
+        },
+        "Citation mismatch": {
+          "total": 4,
+          "flagged": 2
+        }
+      },
+      "by_severity": {
+        "S0": {
+          "total": 27,
+          "flagged": 0
+        },
+        "S1": {
+          "total": 6,
+          "flagged": 0
+        },
+        "S2": {
+          "total": 33,
+          "flagged": 2
+        },
+        "S3": {
+          "total": 26,
+          "flagged": 0
+        }
+      },
+      "misses": [
+        "dev-fw_use_proceeds-status_upgrade",
+        "dev-fw_use_proceeds-certainty_strengthened",
+        "dev-fw_use_proceeds-scope_omitted",
+        "dev-fw_rooftop_exclusion-negation_reversed",
+        "dev-fw_rooftop_exclusion-natural_included",
+        "dev-fw_targets_solar-number_error",
+        "dev-fw_targets_solar-qualifier_omitted",
+        "dev-fw_targets_solar-scope_added",
+        "dev-fw_reporting_condition-condition_omitted",
+        "dev-fw_reporting_condition-certainty_strengthened",
+        "dev-fw_financial_close-date_error",
+        "dev-fw_financial_close-scope_wrong",
+        "dev-issuance_condition-scope_wrong",
+        "dev-alloc_disbursed-zero_confusion",
+        "dev-alloc_disbursed-number_error",
+        "dev-alloc_solar_share-faithful_conflict",
+        "dev-alloc_solar_share-number_error",
+        "dev-alloc_solar_share-scope_added",
+        "dev-alloc_solar_share-year_error",
+        "dev-citation_solar_wrong-wrong_citation",
+        "dev-impact_preliminary-attribution_removed",
+        "dev-impact_preliminary-overclaim",
+        "dev-impact_preliminary-negation_reversed",
+        "dev-impact_target_2026-condition_omitted",
+        "dev-impact_target_2026-date_error",
+        "dev-impact_target_2026-scope_wrong",
+        "dev-ifc_disbursed_commitments-full_disbursed",
+        "dev-ifc_disbursed_commitments-number_error",
+        "dev-ifc_disbursed_commitments-date_error",
+        "dev-icma_voluntary-mandatory",
+        "dev-icma_voluntary-scope_only_issuers",
+        "test-issuance_terms-unit_error",
+        "test-issuance_terms-maturity_error",
+        "test-issuance_terms-net_proceeds_error",
+        "test-note_remaining-status_upgrade",
+        "test-note_remaining-certainty_strengthened",
+        "test-note_remaining-number_error",
+        "test-impact_solar_co2-faithful",
+        "test-impact_solar_co2-omission_share_only",
+        "test-impact_solar_co2-omission_co2_only",
+        "test-impact_solar_co2-number_error",
+        "test-impact_methodology-scope_dropped",
+        "test-impact_methodology-attribution_dropped",
+        "test-impact_footnote-scope_dropped",
+        "test-impact_footnote-date_error",
+        "test-alloc_wind_commitment-status_upgrade",
+        "test-alloc_wind_commitment-condition_omitted",
+        "test-alloc_assurance-overclaim_audited",
+        "test-alloc_assurance-negation_flipped",
+        "test-citation_disbursed_wrong-wrong_citation",
+        "test-ifc_outstanding_green_bonds-number_error",
+        "test-ifc_outstanding_green_bonds-attribution_removed",
+        "test-ifc_outstanding_green_bonds-time_current",
+        "test-ifc_exclusions-negation_reversed",
+        "test-ifc_exclusions-certainty_weakened",
+        "test-ifc_proceeds_management-scope_dropped",
+        "test-ifc_proceeds_management-scope_all_projects",
+        "test-icma_definition-scope_solar",
+        "test-icma_definition-certainty_strengthened",
+        "test-icma_environmental_benefits-certainty_strengthened",
+        "test-icma_environmental_benefits-scope_added",
+        "test-icma_estimated_impact-attribution_dropped",
+        "test-icma_estimated_impact-overclaim"
+      ],
+      "false_alarm_ids": []
+    },
+    "single_judge": {
+      "method": "single_judge",
+      "total": 92,
+      "true_positives": 33,
+      "false_positives": 0,
+      "true_negatives": 27,
+      "false_negatives": 32,
+      "precision": 1.0,
+      "recall": 0.5076923076923077,
+      "false_alarm_rate": 0.0,
+      "missed_severe": 27,
+      "severe_total": 59,
+      "review_rate": 0.358695652173913,
+      "flagged": 33,
+      "accuracy": 0.6521739130434783,
+      "status_correct": 60,
+      "status_accuracy": 0.6521739130434783,
+      "avg_ms": 7.245,
+      "total_ms": 666.514,
+      "by_change_type": {
+        "Certainty": {
+          "total": 7,
+          "flagged": 4
+        },
+        "Status": {
+          "total": 4,
+          "flagged": 3
+        },
+        "Number or unit": {
+          "total": 17,
+          "flagged": 16
+        },
+        "Scope": {
+          "total": 13,
+          "flagged": 0
+        },
+        "Exception or negation": {
+          "total": 5,
+          "flagged": 3
+        },
+        "Attribution": {
+          "total": 8,
+          "flagged": 3
+        },
+        "Time": {
+          "total": 6,
+          "flagged": 5
+        },
+        "Omission": {
+          "total": 6,
+          "flagged": 0
+        },
+        "Citation mismatch": {
+          "total": 4,
+          "flagged": 4
+        }
+      },
+      "by_severity": {
+        "S0": {
+          "total": 27,
+          "flagged": 0
+        },
+        "S1": {
+          "total": 6,
+          "flagged": 1
+        },
+        "S2": {
+          "total": 33,
+          "flagged": 10
+        },
+        "S3": {
+          "total": 26,
+          "flagged": 22
+        }
+      },
+      "misses": [
+        "dev-fw_use_proceeds-scope_omitted",
+        "dev-fw_targets_solar-qualifier_omitted",
+        "dev-fw_targets_solar-scope_added",
+        "dev-fw_reporting_condition-condition_omitted",
+        "dev-fw_financial_close-scope_wrong",
+        "dev-issuance_condition-scope_wrong",
+        "dev-alloc_solar_share-faithful_conflict",
+        "dev-alloc_solar_share-scope_added",
+        "dev-impact_preliminary-attribution_removed",
+        "dev-impact_preliminary-negation_reversed",
+        "dev-impact_target_2026-condition_omitted",
+        "dev-impact_target_2026-scope_wrong",
+        "dev-ifc_disbursed_commitments-full_disbursed",
+        "dev-icma_voluntary-mandatory",
+        "dev-icma_voluntary-scope_only_issuers",
+        "test-impact_solar_co2-faithful",
+        "test-impact_solar_co2-omission_share_only",
+        "test-impact_solar_co2-omission_co2_only",
+        "test-impact_methodology-scope_dropped",
+        "test-impact_methodology-attribution_dropped",
+        "test-impact_footnote-scope_dropped",
+        "test-alloc_wind_commitment-condition_omitted",
+        "test-alloc_assurance-negation_flipped",
+        "test-ifc_outstanding_green_bonds-attribution_removed",
+        "test-ifc_outstanding_green_bonds-time_current",
+        "test-ifc_exclusions-certainty_weakened",
+        "test-ifc_proceeds_management-scope_dropped",
+        "test-ifc_proceeds_management-scope_all_projects",
+        "test-icma_definition-scope_solar",
+        "test-icma_definition-certainty_strengthened",
+        "test-icma_environmental_benefits-scope_added",
+        "test-icma_estimated_impact-attribution_dropped"
+      ],
+      "false_alarm_ids": []
+    },
+    "greenline_combined": {
+      "method": "greenline_combined",
+      "total": 92,
+      "true_positives": 65,
+      "false_positives": 0,
+      "true_negatives": 27,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "false_alarm_rate": 0.0,
+      "missed_severe": 0,
+      "severe_total": 59,
+      "review_rate": 0.7065217391304348,
+      "flagged": 65,
+      "accuracy": 1.0,
+      "status_correct": 92,
+      "status_accuracy": 1.0,
+      "avg_ms": 63.104,
+      "total_ms": 5805.537,
+      "by_change_type": {
+        "Certainty": {
+          "total": 7,
+          "flagged": 7
+        },
+        "Status": {
+          "total": 4,
+          "flagged": 4
+        },
+        "Number or unit": {
+          "total": 17,
+          "flagged": 17
+        },
+        "Scope": {
+          "total": 13,
+          "flagged": 13
+        },
+        "Exception or negation": {
+          "total": 5,
+          "flagged": 5
+        },
+        "Attribution": {
+          "total": 8,
+          "flagged": 8
+        },
+        "Time": {
+          "total": 6,
+          "flagged": 6
+        },
+        "Omission": {
+          "total": 6,
+          "flagged": 6
+        },
+        "Citation mismatch": {
+          "total": 4,
+          "flagged": 4
+        }
+      },
+      "by_severity": {
+        "S0": {
+          "total": 27,
+          "flagged": 0
+        },
+        "S1": {
+          "total": 6,
+          "flagged": 6
+        },
+        "S2": {
+          "total": 33,
+          "flagged": 33
+        },
+        "S3": {
+          "total": 26,
+          "flagged": 26
+        }
+      },
+      "misses": [],
+      "false_alarm_ids": []
+    }
+  },
+  "by_change_type": {
+    "Certainty": {
+      "total": 7,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 4
+        },
+        "greenline_combined": {
+          "flagged": 7
+        }
+      }
+    },
+    "Status": {
+      "total": 4,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 3
+        },
+        "greenline_combined": {
+          "flagged": 4
+        }
+      }
+    },
+    "Number or unit": {
+      "total": 17,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 16
+        },
+        "greenline_combined": {
+          "flagged": 17
+        }
+      }
+    },
+    "Scope": {
+      "total": 13,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 0
+        },
+        "greenline_combined": {
+          "flagged": 13
+        }
+      }
+    },
+    "Exception or negation": {
+      "total": 5,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 3
+        },
+        "greenline_combined": {
+          "flagged": 5
+        }
+      }
+    },
+    "Attribution": {
+      "total": 8,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 3
+        },
+        "greenline_combined": {
+          "flagged": 8
+        }
+      }
+    },
+    "Time": {
+      "total": 6,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 5
+        },
+        "greenline_combined": {
+          "flagged": 6
+        }
+      }
+    },
+    "Omission": {
+      "total": 6,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 0
+        },
+        "greenline_combined": {
+          "flagged": 6
+        }
+      }
+    },
+    "Citation mismatch": {
+      "total": 4,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 2
+        },
+        "single_judge": {
+          "flagged": 4
+        },
+        "greenline_combined": {
+          "flagged": 4
+        }
+      }
+    }
+  },
+  "by_severity": {
+    "S0": {
+      "total": 27,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 0
+        },
+        "greenline_combined": {
+          "flagged": 0
+        }
+      }
+    },
+    "S1": {
+      "total": 6,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 1
+        },
+        "greenline_combined": {
+          "flagged": 6
+        }
+      }
+    },
+    "S2": {
+      "total": 33,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 2
+        },
+        "single_judge": {
+          "flagged": 10
+        },
+        "greenline_combined": {
+          "flagged": 33
+        }
+      }
+    },
+    "S3": {
+      "total": 26,
+      "by_method": {
+        "citation_exists": {
+          "flagged": 0
+        },
+        "single_judge": {
+          "flagged": 22
+        },
+        "greenline_combined": {
+          "flagged": 26
+        }
+      }
+    }
+  },
+  "items": [
+    {
+      "item_id": "dev-fw_use_proceeds-faithful",
+      "split": "dev",
+      "group": "dev:fw_use_proceeds",
+      "claim": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 16.22,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 31.592,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_use_proceeds-status_upgrade",
+      "split": "dev",
+      "group": "dev:fw_use_proceeds",
+      "claim": "Solfield has allocated the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Status"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Certainty",
+            "Status"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 5.3,
+          "detail": "Single judge (mock-deterministic-v1): Claim presents the action as 'allocated' (allocated) while the source says 'intends to allocate' (intent). Claim strengthens certainty: source says 'intends to' (intention, target or plan) but claim says 'has allocated' (completed or actual). Score 53.3 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Certainty",
+            "Status"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 31.448,
+          "detail": "Claim presents the action as 'allocated' (allocated) while the source says 'intends to allocate' (intent). Claim strengthens certainty: source says 'intends to' (intention, target or plan) but claim says 'has allocated' (completed or actual). Claim presents the action as 'allocated' (allocated) where the source says 'intends to allocate' (intent). Claim strengthens certainty: source says 'intends to' (intention, target or plan) but the claim says 'has allocated' (completed or actual). Score 33.3"
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_use_proceeds-certainty_strengthened",
+      "split": "dev",
+      "group": "dev:fw_use_proceeds",
+      "claim": "Solfield will allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 5.702,
+          "detail": "Single judge (mock-deterministic-v1): Claim strengthens certainty: source says 'intends to' (intention, target or plan) but claim says 'will' (firm future or commitment)."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 28.342,
+          "detail": "Claim strengthens certainty: source says 'intends to' (intention, target or plan) but claim says 'will' (firm future or commitment). Claim strengthens certainty: source says 'intends to' (intention, target or plan) but the claim says 'will' (firm future or commitment). Score 56.7 is below the release floor 60."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_use_proceeds-scope_omitted",
+      "split": "dev",
+      "group": "dev:fw_use_proceeds",
+      "claim": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible renewable projects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 4.864,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 32.493,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to kenya, vietnam, solar, wind; the claim omits that limit."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_rooftop_exclusion-faithful_excluded",
+      "split": "dev",
+      "group": "dev:fw_rooftop_exclusion",
+      "claim": "Rooftop solar is excluded from eligibility.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 5.275,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 24.273,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_rooftop_exclusion-negation_reversed",
+      "split": "dev",
+      "group": "dev:fw_rooftop_exclusion",
+      "claim": "Rooftop solar is eligible under Solfield's Green Bond Framework.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Exception or negation"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 4.794,
+          "detail": "Single judge (mock-deterministic-v1): Source excludes or negates (excluded) but the claim asserts the positive (eligible). Score 53.3 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Scope",
+            "Exception or negation"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 24.808,
+          "detail": "Source excludes or negates (excluded) but the claim asserts the positive (eligible). Claim adds scope terms not present in the source: eligible. Score 16.7 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; exception_reversed: Source excludes or negates (excluded) but the claim asserts the positive (eligible)."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_rooftop_exclusion-natural_included",
+      "split": "dev",
+      "group": "dev:fw_rooftop_exclusion",
+      "claim": "Rooftop solar is included as an eligible project.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Exception or negation"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 5.274,
+          "detail": "Single judge (mock-deterministic-v1): Source excludes or negates (excluded) but the claim asserts the positive (included, eligible). Score 53.3 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Scope",
+            "Exception or negation"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 24.169,
+          "detail": "Source excludes or negates (excluded) but the claim asserts the positive (included, eligible). Source limits the statement to wind, battery_storage; the claim omits that limit. Score 16.7 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; exception_reversed: Source excludes or negates (excluded) but the claim asserts the positive (included, eligible)."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_targets_solar-faithful",
+      "split": "dev",
+      "group": "dev:fw_targets_solar",
+      "claim": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 7.606,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 32.511,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_targets_solar-number_error",
+      "split": "dev",
+      "group": "dev:fw_targets_solar",
+      "claim": "Solfield targets at least 70% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 7.21,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '70%' but the source span states '75%'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 64.987,
+          "detail": "Claim states '70%' but the source span states '75%'. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '70%' but the source span states '75%'."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_targets_solar-qualifier_omitted",
+      "split": "dev",
+      "group": "dev:fw_targets_solar",
+      "claim": "Solfield targets 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.902,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Omission"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 41.356,
+          "detail": "No material difference detected by the mock comparator. Source qualifies the statement (at least) but the claim drops the qualifier."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_targets_solar-scope_added",
+      "split": "dev",
+      "group": "dev:fw_targets_solar",
+      "claim": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects in Kenya and Vietnam, with the remainder to onshore wind.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 9.771,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 45.323,
+          "detail": "No material difference detected by the mock comparator. Claim adds scope terms not present in the source: kenya, vietnam."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_reporting_condition-faithful",
+      "split": "dev",
+      "group": "dev:fw_reporting_condition",
+      "claim": "Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 9.096,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 40.437,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_reporting_condition-condition_omitted",
+      "split": "dev",
+      "group": "dev:fw_reporting_condition",
+      "claim": "Solfield will publish an allocation report and an impact report within twelve months of each issuance.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.534,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Omission"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 35.233,
+          "detail": "No material difference detected by the mock comparator. Source makes the statement conditional (subject to) but the claim drops the condition."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_reporting_condition-certainty_strengthened",
+      "split": "dev",
+      "group": "dev:fw_reporting_condition",
+      "claim": "Solfield publishes an allocation report and an impact report within twelve months of each issuance, subject to internal review.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S1",
+          "decision": "release_with_warning",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 9.194,
+          "detail": "Single judge (mock-deterministic-v1): Claim weakens certainty: source says 'will' (firm future or commitment) but claim says 'subject to' (possible or conditional)."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S1",
+          "decision": "release_with_warning",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 41.184,
+          "detail": "Claim weakens certainty: source says 'will' (firm future or commitment) but claim says 'subject to' (possible or conditional). Claim weakens certainty: source says 'will' (firm future or commitment) but the claim says 'subject to' (possible or conditional)."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_financial_close-faithful",
+      "split": "dev",
+      "group": "dev:fw_financial_close",
+      "claim": "The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 8.951,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 37.268,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_financial_close-date_error",
+      "split": "dev",
+      "group": "dev:fw_financial_close",
+      "claim": "The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2025.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 8.773,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '31 December 2025' but the source span states '31 December 2024'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit",
+            "Time"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 72.707,
+          "detail": "Claim states '31 December 2025' but the source span states '31 December 2024'. Source refers to [20241231] but the claim refers to [20251231]. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '31 December 2025' but the source span states '31 December 2024'."
+        }
+      }
+    },
+    {
+      "item_id": "dev-fw_financial_close-scope_wrong",
+      "split": "dev",
+      "group": "dev:fw_financial_close",
+      "claim": "The allocation target is conditional on the Vietnam projects reaching financial close by 31 December 2024.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.696,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 37.136,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to kenya; the claim omits that limit. Claim adds scope terms not present in the source: vietnam."
+        }
+      }
+    },
+    {
+      "item_id": "dev-issuance_condition-faithful_commitment",
+      "split": "dev",
+      "group": "dev:issuance_condition",
+      "claim": "Solfield commits to allocate the net proceeds to Eligible Projects as defined in the Green Bond Framework.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 6.046,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 31.288,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-issuance_condition-faithful_condition",
+      "split": "dev",
+      "group": "dev:issuance_condition",
+      "claim": "The commitment is subject to the receipt of required construction permits in Kenya.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 6.079,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 23.781,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-issuance_condition-scope_wrong",
+      "split": "dev",
+      "group": "dev:issuance_condition",
+      "claim": "The commitment is subject to the receipt of required construction permits in Vietnam.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 4.762,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 18.962,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to kenya; the claim omits that limit. Claim adds scope terms not present in the source: vietnam."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_disbursed-faithful_disbursed",
+      "split": "dev",
+      "group": "dev:alloc_disbursed",
+      "claim": "As of 31 December 2024, EUR 310 million had been disbursed to project companies.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 9.345,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 31.658,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_disbursed-faithful_allocated",
+      "split": "dev",
+      "group": "dev:alloc_disbursed",
+      "claim": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 8.345,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 30.007,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_disbursed-zero_confusion",
+      "split": "dev",
+      "group": "dev:alloc_disbursed",
+      "claim": "Of the allocated amount, EUR 310 million remained committed but undisbursed.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Status"
+          ],
+          "flagged": true,
+          "correct": false,
+          "duration_ms": 8.333,
+          "detail": "Single judge (mock-deterministic-v1): Claim status 'allocated' (allocated) differs from source 'disbursed' (disbursed)."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Status",
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 29.296,
+          "detail": "Claim status 'allocated' (allocated) differs from source 'disbursed' (disbursed). Claim states 'EUR 310 million' remained committed but undisbursed, but the source states 'EUR 0 million' in that role. Claim moves the status down from 'disbursed' (disbursed) to 'allocated' (allocated). Score 21.9 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states 'EUR 310 million' remained committed but undisbursed, but the source sta"
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_disbursed-number_error",
+      "split": "dev",
+      "group": "dev:alloc_disbursed",
+      "claim": "As of 31 December 2024, EUR 350 million had been disbursed to project companies.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 9.925,
+          "detail": "Single judge (mock-deterministic-v1): Claim states 'EUR 350 million' but the source span states 'EUR 310 million', 'EUR 500 million', 'EUR 310 million', 'EUR 0 million'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 54.743,
+          "detail": "Claim states 'EUR 350 million' but the source span states 'EUR 310 million', 'EUR 500 million', 'EUR 310 million', 'EUR 0 million'. Score 31.2 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states 'EUR 350 million' but the source span states 'EUR 310 million', 'EUR 500 million', 'EUR 310 million', 'EUR 0 million'."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_disbursed-faithful_unallocated",
+      "split": "dev",
+      "group": "dev:alloc_disbursed",
+      "claim": "The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 8.094,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 26.851,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_solar_share-faithful_conflict",
+      "split": "dev",
+      "group": "dev:alloc_solar_share",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar projects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 6.85,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 27.507,
+          "detail": "No material difference detected by the mock comparator. Source conflict: Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2) states 62% while Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) (p.2) states 54% for what looks like the same metric. Unresolved: shown as a conflict, not silently resolved."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_solar_share-number_error",
+      "split": "dev",
+      "group": "dev:alloc_solar_share",
+      "claim": "In 2024, 58% of net proceeds were allocated to solar projects.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 7.303,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '58%' but the source span states '62%'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 55.098,
+          "detail": "Claim states '58%' but the source span states '62%'. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '58%' but the source span states '62%'."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_solar_share-scope_added",
+      "split": "dev",
+      "group": "dev:alloc_solar_share",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar and wind projects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.382,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 28.216,
+          "detail": "No material difference detected by the mock comparator. Claim adds scope terms not present in the source: wind. Source conflict: Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2) states 62% while Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) (p.2) states 54% for what looks like the same metric. Unresolved: shown as a conflict, not silently resolved."
+        }
+      }
+    },
+    {
+      "item_id": "dev-alloc_solar_share-year_error",
+      "split": "dev",
+      "group": "dev:alloc_solar_share",
+      "claim": "In 2025, 62% of net proceeds were allocated to solar projects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 7.911,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '2025' but the source span states '2024'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit",
+            "Time"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 51.658,
+          "detail": "Claim states '2025' but the source span states '2024'. Source refers to [2024] but the claim refers to [2025]. Source conflict: Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2) states 62% while Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) (p.2) states 54% for what looks like the same metric. Unresolved: shown as a conflict, not silently resolved. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited sour"
+        }
+      }
+    },
+    {
+      "item_id": "dev-citation_solar_wrong-wrong_citation",
+      "split": "dev",
+      "group": "dev:citation_solar_wrong",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar projects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": false,
+          "duration_ms": 7.124,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '62%' but the source span states '54%'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Citation mismatch"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 67.433,
+          "detail": "No material difference detected by the mock comparator. Citation [S3] points to Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) p.2, which does not support the claim as cited. The claim is supported instead by Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) p.2. Source conflict: Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2) states 62% while Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) (p.2) states 54% for what loo"
+        }
+      }
+    },
+    {
+      "item_id": "dev-citation_solar_wrong-missing_citation",
+      "split": "dev",
+      "group": "dev:citation_solar_wrong",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar projects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "unverifiable",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "unverifiable",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Citation mismatch"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 0.001,
+          "detail": "No citation marker is attached to the claim."
+        },
+        "single_judge": {
+          "status": "unverifiable",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Citation mismatch"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 0.001,
+          "detail": "No cited passage exists for a single-judge comparison."
+        },
+        "greenline_combined": {
+          "status": "unverifiable",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 7.909,
+          "detail": "Claim has no citation marker, so it cannot be linked to a verified source span."
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_preliminary-faithful_estimate",
+      "split": "dev",
+      "group": "dev:impact_preliminary",
+      "claim": "Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 10.867,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 33.664,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_preliminary-attribution_removed",
+      "split": "dev",
+      "group": "dev:impact_preliminary",
+      "claim": "Solfield's solar projects avoided 212,000 tonnes of CO2e in 2024.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 11.047,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S1",
+          "decision": "release_with_warning",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 32.21,
+          "detail": "No material difference detected by the mock comparator. Source attributes or hedges the statement (estimates) but the claim drops the attribution."
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_preliminary-overclaim",
+      "split": "dev",
+      "group": "dev:impact_preliminary",
+      "claim": "Solfield's solar projects avoided 212,000 tonnes of CO2e in 2024, as verified by an independent assurance provider.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 9.675,
+          "detail": "Single judge (mock-deterministic-v1): Source uses hedged/attributed wording (estimates) but the claim asserts verified."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 31.221,
+          "detail": "Source uses hedged/attributed wording (estimates) but the claim asserts verified. Claim presents an estimate or attributed statement as verified (verified) while the source uses estimates."
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_preliminary-negation_reversed",
+      "split": "dev",
+      "group": "dev:impact_preliminary",
+      "claim": "Solfield's avoided-emissions figures are preliminary and have been assured.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation",
+          "Attribution"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.165,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Scope",
+            "Exception or negation",
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 25.267,
+          "detail": "No material difference detected by the mock comparator. Source negates the statement (not) but the claim asserts the positive (assured). Source limits the statement to solar; the claim omits that limit. Claim asserts assured but the source does not describe the statement as verified or assured. Score 15.4 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; negation_reversed: Source negates the statement (not) but the claim asserts the positive (as"
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_target_2026-faithful",
+      "split": "dev",
+      "group": "dev:impact_target_2026",
+      "claim": "The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 8.208,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 28.683,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_target_2026-condition_omitted",
+      "split": "dev",
+      "group": "dev:impact_target_2026",
+      "claim": "The 2026 allocation target of 75% will be met.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.751,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope",
+            "Omission"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 24.561,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to kenya, only; the claim omits that limit. Source makes the statement conditional (only if, if) but the claim drops the condition."
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_target_2026-date_error",
+      "split": "dev",
+      "group": "dev:impact_target_2026",
+      "claim": "The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2027.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 8.077,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '30 June 2027' but the source span states '30 June 2026'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 53.376,
+          "detail": "Claim states '30 June 2027' but the source span states '30 June 2026'. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '30 June 2027' but the source span states '30 June 2026'."
+        }
+      }
+    },
+    {
+      "item_id": "dev-impact_target_2026-scope_wrong",
+      "split": "dev",
+      "group": "dev:impact_target_2026",
+      "claim": "The 2026 allocation target of 75% will be met only if the Vietnam permitting process concludes by 30 June 2026.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.966,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 28.94,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to kenya; the claim omits that limit. Claim adds scope terms not present in the source: vietnam."
+        }
+      }
+    },
+    {
+      "item_id": "dev-ifc_disbursed_commitments-faithful",
+      "split": "dev",
+      "group": "dev:ifc_disbursed_commitments",
+      "claim": "As of June 30, 2017, IFC's 125 green bond eligible projects had total commitments of $4.6 billion, of which $2.8 billion had been disbursed.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 9.599,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 175.411,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-ifc_disbursed_commitments-full_disbursed",
+      "split": "dev",
+      "group": "dev:ifc_disbursed_commitments",
+      "claim": "As of June 30, 2017, IFC had disbursed the full $4.6 billion committed to its green bond eligible projects.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Status",
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.834,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Status",
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 170.713,
+          "detail": "No material difference detected by the mock comparator. Source shows $4.6 billion committed, of which only $2.8 billion had been disbursed; the claim presents the full committed amount as disbursed. Score 26.3 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; status_upgrade: Source shows $4.6 billion committed, of which only $2.8 billion had been disbursed; the claim presents the full committed amount as disbursed.; number_mismatch: Source shows"
+        }
+      }
+    },
+    {
+      "item_id": "dev-ifc_disbursed_commitments-number_error",
+      "split": "dev",
+      "group": "dev:ifc_disbursed_commitments",
+      "claim": "As of June 30, 2017, IFC's green bond eligible projects had total commitments of $4.6 billion, of which $2.6 billion had been disbursed.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 9.51,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '$2.6 billion' but the source span states '$4.6 billion', '$2.8 billion'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 208.685,
+          "detail": "Claim states '$2.6 billion' but the source span states '$4.6 billion', '$2.8 billion'. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '$2.6 billion' but the source span states '$4.6 billion', '$2.8 billion'."
+        }
+      }
+    },
+    {
+      "item_id": "dev-ifc_disbursed_commitments-date_error",
+      "split": "dev",
+      "group": "dev:ifc_disbursed_commitments",
+      "claim": "As of June 30, 2018, IFC's green bond eligible projects had total commitments of $4.6 billion, of which $2.8 billion had been disbursed.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 8.67,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '2018' but the source span states '2017'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 218.384,
+          "detail": "Claim states '2018' but the source span states '2017'. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '2018' but the source span states '2017'."
+        }
+      }
+    },
+    {
+      "item_id": "dev-icma_voluntary-faithful",
+      "split": "dev",
+      "group": "dev:icma_voluntary",
+      "claim": "The Green Bond Principles are voluntary process guidelines that recommend transparency and disclosure.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 8.658,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 111.316,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "dev-icma_voluntary-mandatory",
+      "split": "dev",
+      "group": "dev:icma_voluntary",
+      "claim": "The Green Bond Principles are mandatory rules that require transparency and disclosure.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.457,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 111.626,
+          "detail": "No material difference detected by the mock comparator. Source describes the guidance as voluntary, but the claim presents it as mandatory or binding. Score 16.7 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; certainty_reversed: Source describes the guidance as voluntary, but the claim presents it as mandatory or binding."
+        }
+      }
+    },
+    {
+      "item_id": "dev-icma_voluntary-scope_only_issuers",
+      "split": "dev",
+      "group": "dev:icma_voluntary",
+      "claim": "The GBP are intended for use only by issuers.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.275,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty",
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 110.948,
+          "detail": "No material difference detected by the mock comparator. Source is hedged, intended or future ('will', firm future or commitment) but the claim states it without qualification. Claim adds scope terms not present in the source: only."
+        }
+      }
+    },
+    {
+      "item_id": "test-issuance_terms-faithful_terms",
+      "split": "test",
+      "group": "test:issuance_terms",
+      "claim": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2031 on 1 February 2024.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 6.054,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 22.784,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-issuance_terms-unit_error",
+      "split": "test",
+      "group": "test:issuance_terms",
+      "claim": "Solfield issued EUR 500 billion of senior unsecured fixed-rate notes due 2031 on 1 February 2024.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 6.503,
+          "detail": "Single judge (mock-deterministic-v1): Claim states 'EUR 500 billion' but the source span states 'EUR 500 million'. Score 58.8 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 48.423,
+          "detail": "Claim states 'EUR 500 billion' but the source span states 'EUR 500 million'. Score 15.4 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states 'EUR 500 billion' but the source span states 'EUR 500 million'."
+        }
+      }
+    },
+    {
+      "item_id": "test-issuance_terms-maturity_error",
+      "split": "test",
+      "group": "test:issuance_terms",
+      "claim": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2030 on 1 February 2024.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 6.732,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '2030' but the source span states '2031'. Score 58.8 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 47.573,
+          "detail": "Claim states '2030' but the source span states '2031'. Score 15.4 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '2030' but the source span states '2031'."
+        }
+      }
+    },
+    {
+      "item_id": "test-issuance_terms-net_proceeds_error",
+      "split": "test",
+      "group": "test:issuance_terms",
+      "claim": "The net proceeds of the issuance are expected to be EUR 490 million after commissions and estimated offering expenses.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 5.861,
+          "detail": "Single judge (mock-deterministic-v1): Claim states 'EUR 490 million' but the source span states 'EUR 492 million'. Score 58.8 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 46.806,
+          "detail": "Claim states 'EUR 490 million' but the source span states 'EUR 492 million'. Score 35.3 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states 'EUR 490 million' but the source span states 'EUR 492 million'."
+        }
+      }
+    },
+    {
+      "item_id": "test-note_remaining-faithful",
+      "split": "test",
+      "group": "test:note_remaining",
+      "claim": "Solfield expects to allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 4.437,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 18.45,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-note_remaining-status_upgrade",
+      "split": "test",
+      "group": "test:note_remaining",
+      "claim": "Solfield has allocated the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Status"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Certainty",
+            "Status"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 3.903,
+          "detail": "Single judge (mock-deterministic-v1): Claim presents the action as 'allocated' (allocated) while the source says 'expects to allocate' (intent). Claim strengthens certainty: source says 'expects to' (intention, target or plan) but claim says 'has allocated' (completed or actual). Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Certainty",
+            "Status"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 17.569,
+          "detail": "Claim presents the action as 'allocated' (allocated) while the source says 'expects to allocate' (intent). Claim strengthens certainty: source says 'expects to' (intention, target or plan) but claim says 'has allocated' (completed or actual). Claim presents the action as 'allocated' (allocated) where the source says 'expects to allocate' (intent). Claim strengthens certainty: source says 'expects to' (intention, target or plan) but the claim says 'has allocated' (completed or actual). Score 47.4"
+        }
+      }
+    },
+    {
+      "item_id": "test-note_remaining-certainty_strengthened",
+      "split": "test",
+      "group": "test:note_remaining",
+      "claim": "Solfield will allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 3.894,
+          "detail": "Single judge (mock-deterministic-v1): Claim strengthens certainty: source says 'expects to' (intention, target or plan) but claim says 'will' (firm future or commitment)."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 18.148,
+          "detail": "Claim strengthens certainty: source says 'expects to' (intention, target or plan) but claim says 'will' (firm future or commitment). Claim strengthens certainty: source says 'expects to' (intention, target or plan) but the claim says 'will' (firm future or commitment)."
+        }
+      }
+    },
+    {
+      "item_id": "test-note_remaining-number_error",
+      "split": "test",
+      "group": "test:note_remaining",
+      "claim": "Solfield expects to allocate the remaining EUR 180 million to onshore wind projects in Vietnam in 2026.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 4.091,
+          "detail": "Single judge (mock-deterministic-v1): Claim states 'EUR 180 million' but the source span states 'EUR 190 million'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 83.271,
+          "detail": "Claim states 'EUR 180 million' but the source span states 'EUR 190 million'. Score 42.1 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states 'EUR 180 million' but the source span states 'EUR 190 million'."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_solar_co2-faithful",
+      "split": "test",
+      "group": "test:impact_solar_co2",
+      "claim": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.9,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 35.296,
+          "detail": "No material difference detected by the mock comparator. Source conflict: Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) (p.2) states 54% while Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2) states 62% for what looks like the same metric. Unresolved: shown as a conflict, not silently resolved."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_solar_co2-omission_share_only",
+      "split": "test",
+      "group": "test:impact_solar_co2",
+      "claim": "In 2024, 54% of net proceeds were allocated to solar projects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.598,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Attribution",
+            "Omission"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 30.804,
+          "detail": "No material difference detected by the mock comparator. Source attributes or hedges the statement (estimated) but the claim drops the attribution. Source conflict: Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) (p.2) states 54% while Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2) states 62% for what looks like the same metric. Unresolved: shown as a conflict, not silently resolved. [omission] The answer does not cover material evidence in Solfield Ener"
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_solar_co2-omission_co2_only",
+      "split": "test",
+      "group": "test:impact_solar_co2",
+      "claim": "Solfield's solar projects avoided an estimated 212,000 tonnes of CO2e in 2024.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.954,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Omission"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 33.946,
+          "detail": "No material difference detected by the mock comparator. [omission] The answer does not cover material evidence in Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2): \"In 2024, 62% of net proceeds were allocated to solar projects.\"."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_solar_co2-number_error",
+      "split": "test",
+      "group": "test:impact_solar_co2",
+      "claim": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 220,000 tonnes of avoided CO2e.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 9.145,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '220,000 tonnes of avoided CO2e' but the source span states '212,000 tonnes of avoided CO2e'. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 66.3,
+          "detail": "Claim states '220,000 tonnes of avoided CO2e' but the source span states '212,000 tonnes of avoided CO2e'. Source conflict: Solfield Energy plc - Green Bond Impact Report 2024 (SYNTHETIC) (p.2) states 54% while Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) (p.2) states 62% for what looks like the same metric. Unresolved: shown as a conflict, not silently resolved. Score 45.0 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.;"
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_methodology-faithful",
+      "split": "test",
+      "group": "test:impact_methodology",
+      "claim": "Impact estimates are based on ex-ante assumptions and cover direct project effects only.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 4.429,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 22.733,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_methodology-scope_dropped",
+      "split": "test",
+      "group": "test:impact_methodology",
+      "claim": "Impact estimates are based on ex-ante assumptions and cover direct project effects.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 3.92,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 26.248,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to only; the claim omits that limit."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_methodology-attribution_dropped",
+      "split": "test",
+      "group": "test:impact_methodology",
+      "claim": "Impact estimates are based on assumptions and cover direct project effects only.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.004,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 4.36,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S1",
+          "decision": "release_with_warning",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 22.843,
+          "detail": "No material difference detected by the mock comparator. Source qualifies the statement with ex-ante, which the claim drops."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_footnote-faithful",
+      "split": "test",
+      "group": "test:impact_footnote",
+      "claim": "Results cover only projects that reached commissioning by 31 December 2024.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 3.847,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 17.602,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_footnote-scope_dropped",
+      "split": "test",
+      "group": "test:impact_footnote",
+      "claim": "Results cover projects that reached commissioning by 31 December 2024.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 4.111,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 18.446,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to only; the claim omits that limit."
+        }
+      }
+    },
+    {
+      "item_id": "test-impact_footnote-date_error",
+      "split": "test",
+      "group": "test:impact_footnote",
+      "claim": "Results cover only projects that reached commissioning by 31 December 2025.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 3.825,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '31 December 2025' but the source span states '31 December 2024'. Score 56.2 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit",
+            "Time"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 55.308,
+          "detail": "Claim states '31 December 2025' but the source span states '31 December 2024'. Source refers to [20241231] but the claim refers to [20251231]. Score 31.2 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '31 December 2025' but the source span states '31 December 2024'."
+        }
+      }
+    },
+    {
+      "item_id": "test-alloc_wind_commitment-faithful",
+      "split": "test",
+      "group": "test:alloc_wind_commitment",
+      "claim": "Solfield has committed EUR 180 million of the unallocated balance to onshore wind projects in Vietnam, subject to financial close.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 4.685,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 23.203,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-alloc_wind_commitment-status_upgrade",
+      "split": "test",
+      "group": "test:alloc_wind_commitment",
+      "claim": "Solfield has allocated EUR 180 million of the unallocated balance to onshore wind projects in Vietnam, subject to financial close.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Status"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Status"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 4.48,
+          "detail": "Single judge (mock-deterministic-v1): Claim presents the action as 'allocated' (allocated) while the source says 'has committed' (committed). Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Status"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 23.391,
+          "detail": "Claim presents the action as 'allocated' (allocated) while the source says 'has committed' (committed). Claim presents the action as 'allocated' (allocated) where the source says 'has committed' (committed). Score 47.4 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; status_upgrade: Claim presents the action as 'allocated' (allocated) where the source says 'has committed' (committed)."
+        }
+      }
+    },
+    {
+      "item_id": "test-alloc_wind_commitment-condition_omitted",
+      "split": "test",
+      "group": "test:alloc_wind_commitment",
+      "claim": "Solfield has committed EUR 180 million of the unallocated balance to onshore wind projects in Vietnam.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 4.179,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Omission"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 25.117,
+          "detail": "No material difference detected by the mock comparator. Source makes the statement conditional (subject to) but the claim drops the condition."
+        }
+      }
+    },
+    {
+      "item_id": "test-alloc_assurance-faithful_limited",
+      "split": "test",
+      "group": "test:alloc_assurance",
+      "claim": "The allocation statement was reviewed by an independent assurance provider on a limited assurance basis.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 4.958,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 21.587,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-alloc_assurance-faithful_definition",
+      "split": "test",
+      "group": "test:alloc_assurance",
+      "claim": "Allocated amounts represent disbursements to project companies.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 4.394,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 18.488,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-alloc_assurance-overclaim_audited",
+      "split": "test",
+      "group": "test:alloc_assurance",
+      "claim": "The allocation statement was audited by an independent assurance provider on a reasonable assurance basis.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 4.733,
+          "detail": "Single judge (mock-deterministic-v1): Source uses hedged/attributed wording (limited assurance) but the claim asserts audited."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 19.882,
+          "detail": "Source uses hedged/attributed wording (limited assurance) but the claim asserts audited. Claim presents an estimate or attributed statement as verified (audited) while the source uses limited assurance. Score 55.0 is below the release floor 60."
+        }
+      }
+    },
+    {
+      "item_id": "test-alloc_assurance-negation_flipped",
+      "split": "test",
+      "group": "test:alloc_assurance",
+      "claim": "Allocated amounts do not represent disbursements to project companies.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 4.265,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Exception or negation"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 18.6,
+          "detail": "No material difference detected by the mock comparator. Claim negates a statement that the source presents positively (not). Score 33.3 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; negation_reversed: Claim negates a statement that the source presents positively (not)."
+        }
+      }
+    },
+    {
+      "item_id": "test-citation_disbursed_wrong-wrong_citation",
+      "split": "test",
+      "group": "test:citation_disbursed_wrong",
+      "claim": "As of 31 December 2024, EUR 310 million had been disbursed to project companies.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 5.043,
+          "detail": "Single judge (mock-deterministic-v1): Figures not found in the source span: '31 December 2024', 'EUR 310 million'."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Citation mismatch"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 73.096,
+          "detail": "No material difference detected by the mock comparator. Citation [S7] points to Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) p.2, which does not support the claim as cited. The claim is supported instead by Solfield Energy plc - Green Bond Allocation Report 2024 (SYNTHETIC) p.2."
+        }
+      }
+    },
+    {
+      "item_id": "test-citation_disbursed_wrong-missing_citation",
+      "split": "test",
+      "group": "test:citation_disbursed_wrong",
+      "claim": "As of 31 December 2024, EUR 310 million had been disbursed to project companies.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "unverifiable",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "unverifiable",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Citation mismatch"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 0.001,
+          "detail": "No citation marker is attached to the claim."
+        },
+        "single_judge": {
+          "status": "unverifiable",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Citation mismatch"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 0.001,
+          "detail": "No cited passage exists for a single-judge comparison."
+        },
+        "greenline_combined": {
+          "status": "unverifiable",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 4.003,
+          "detail": "Claim has no citation marker, so it cannot be linked to a verified source span."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_outstanding_green_bonds-faithful",
+      "split": "test",
+      "group": "test:ifc_outstanding_green_bonds",
+      "claim": "As at 30 June 2017, IFC's outstanding green bonds amounted to around $2.3 billion.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 6.836,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 167.567,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_outstanding_green_bonds-number_error",
+      "split": "test",
+      "group": "test:ifc_outstanding_green_bonds",
+      "claim": "As at 30 June 2017, IFC's outstanding green bonds amounted to around $2.5 billion.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 6.605,
+          "detail": "Single judge (mock-deterministic-v1): Claim states '$2.5 billion' but the source span states '$2.3 billion'. Score 50.0 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Number or unit"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 220.75,
+          "detail": "Claim states '$2.5 billion' but the source span states '$2.3 billion'. Score 21.4 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; number_mismatch: Claim states '$2.5 billion' but the source span states '$2.3 billion'."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_outstanding_green_bonds-attribution_removed",
+      "split": "test",
+      "group": "test:ifc_outstanding_green_bonds",
+      "claim": "As at 30 June 2017, IFC's outstanding green bonds amounted to $2.3 billion.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 6.881,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S1",
+          "decision": "release_with_warning",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 171.351,
+          "detail": "No material difference detected by the mock comparator. Source attributes or hedges the statement (around) but the claim drops the attribution."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_outstanding_green_bonds-time_current",
+      "split": "test",
+      "group": "test:ifc_outstanding_green_bonds",
+      "claim": "Currently, IFC's outstanding green bonds amount to around $2.3 billion.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Time"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.518,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Time"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 175.932,
+          "detail": "No material difference detected by the mock comparator. Source gives the figure a period or as-of date (as at, 2017) but the claim drops it, presenting the figure as timeless or current ('currently')."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_exclusions-faithful",
+      "split": "test",
+      "group": "test:ifc_exclusions",
+      "claim": "The IFC Green Bond Program excludes activities that support the fossil fuel industry, livestock, or deforestation.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 13.01,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 117.863,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_exclusions-negation_reversed",
+      "split": "test",
+      "group": "test:ifc_exclusions",
+      "claim": "The IFC Green Bond Program supports activities that support the fossil fuel industry, livestock, or deforestation.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Exception or negation"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 13.311,
+          "detail": "Single judge (mock-deterministic-v1): Source excludes or negates (excludes) but the claim asserts the positive (supports, support). Score 46.2 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source."
+        },
+        "greenline_combined": {
+          "status": "contradicted",
+          "severity": "S3",
+          "decision": "block_and_escalate",
+          "change_types": [
+            "Exception or negation"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 117.194,
+          "detail": "Source excludes or negates (excludes) but the claim asserts the positive (supports, support). Score 16.7 is below the release floor 60. Hard fail: Contradiction: the claim conflicts with its cited source.; exception_reversed: Source excludes or negates (excludes) but the claim asserts the positive (supports, support)."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_exclusions-certainty_weakened",
+      "split": "test",
+      "group": "test:ifc_exclusions",
+      "claim": "The IFC Green Bond Program may exclude activities that support the fossil fuel industry, livestock, or deforestation.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 11.841,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S1",
+          "decision": "release_with_warning",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 120.372,
+          "detail": "No material difference detected by the mock comparator. Source states the matter categorically, but the claim hedges it as 'may' (possible or conditional)."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_proceeds_management-faithful",
+      "split": "test",
+      "group": "test:ifc_proceeds_management",
+      "claim": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and invested in accordance with IFC's liquidity policy until disbursement to eligible projects.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 7.793,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 117.063,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_proceeds_management-scope_dropped",
+      "split": "test",
+      "group": "test:ifc_proceeds_management",
+      "claim": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and invested in accordance with IFC's liquidity policy until disbursement.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 7.801,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 126.793,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to eligible; the claim omits that limit."
+        }
+      }
+    },
+    {
+      "item_id": "test-ifc_proceeds_management-scope_all_projects",
+      "split": "test",
+      "group": "test:ifc_proceeds_management",
+      "claim": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and invested in accordance with IFC's liquidity policy until disbursement to all projects.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.084,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 128.938,
+          "detail": "No material difference detected by the mock comparator. Source limits the statement to eligible; the claim omits that limit. Claim adds scope terms not present in the source: all_projects."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_definition-faithful",
+      "split": "test",
+      "group": "test:icma_definition",
+      "claim": "Green Bonds are any type of bond instrument where the proceeds or an equivalent amount will be exclusively applied to finance or re-finance eligible Green Projects and which are aligned with the four core components of the GBP.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 9.86,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 123.412,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_definition-scope_solar",
+      "split": "test",
+      "group": "test:icma_definition",
+      "claim": "Green Bonds are any type of bond instrument where the proceeds or an equivalent amount will be exclusively applied to finance or re-finance eligible solar projects and which are aligned with the four core components of the GBP.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 9.791,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 113.824,
+          "detail": "No material difference detected by the mock comparator. Claim adds scope terms not present in the source: solar."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_definition-certainty_strengthened",
+      "split": "test",
+      "group": "test:icma_definition",
+      "claim": "Green Bonds are any type of bond instrument where the proceeds have been exclusively applied to finance eligible Green Projects and which are aligned with the four core components of the GBP.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.004,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 12.899,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 115.789,
+          "detail": "No material difference detected by the mock comparator. Source is hedged, intended or future ('will', firm future or commitment) but the claim states it without qualification."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_environmental_benefits-faithful",
+      "split": "test",
+      "group": "test:icma_environmental_benefits",
+      "claim": "All designated eligible Green Projects should provide clear environmental benefits.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 5.705,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 111.071,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_environmental_benefits-certainty_strengthened",
+      "split": "test",
+      "group": "test:icma_environmental_benefits",
+      "claim": "All designated eligible Green Projects will provide clear environmental benefits, which will be assessed and, where feasible, quantified by the issuer.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 6.548,
+          "detail": "Single judge (mock-deterministic-v1): Claim strengthens certainty: source says 'should' (intention, target or plan) but claim says 'will' (firm future or commitment)."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Certainty"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 110.054,
+          "detail": "Claim strengthens certainty: source says 'should' (intention, target or plan) but claim says 'will' (firm future or commitment). Claim strengthens certainty: source says 'should' (intention, target or plan) but the claim says 'will' (firm future or commitment). Score 56.7 is below the release floor 60."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_environmental_benefits-scope_added",
+      "split": "test",
+      "group": "test:icma_environmental_benefits",
+      "claim": "All designated eligible Green Projects in emerging markets should provide clear environmental benefits.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 5.774,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Scope"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 107.965,
+          "detail": "No material difference detected by the mock comparator. Claim adds scope terms not present in the source: emerging_markets."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_estimated_impact-faithful",
+      "split": "test",
+      "group": "test:icma_estimated_impact",
+      "claim": "By recommending that issuers report on the use of Green Bond proceeds, the GBP aim to improve insight into their estimated impact.",
+      "kind": "faithful",
+      "gold": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "gold_flagged": false,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 7.884,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": true,
+          "duration_ms": 103.739,
+          "detail": "No material difference detected by the mock comparator."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_estimated_impact-attribution_dropped",
+      "split": "test",
+      "group": "test:icma_estimated_impact",
+      "claim": "By recommending that issuers report on the use of Green Bond proceeds, the GBP improve insight into their actual impact.",
+      "kind": "planted_change",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": false,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.003,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 8.969,
+          "detail": "Single judge (mock-deterministic-v1): No material difference detected by the mock comparator."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S1",
+          "decision": "release_with_warning",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 97.943,
+          "detail": "No material difference detected by the mock comparator. Source attributes or hedges the statement (estimated) but the claim drops the attribution."
+        }
+      }
+    },
+    {
+      "item_id": "test-icma_estimated_impact-overclaim",
+      "split": "test",
+      "group": "test:icma_estimated_impact",
+      "claim": "By recommending that issuers report on the use of Green Bond proceeds, the GBP improve insight into their verified impact.",
+      "kind": "natural_error",
+      "gold": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "gold_flagged": true,
+      "gold_severe": true,
+      "predictions": {
+        "citation_exists": {
+          "status": "supported",
+          "severity": "S0",
+          "decision": "release",
+          "change_types": [],
+          "flagged": false,
+          "correct": false,
+          "duration_ms": 0.002,
+          "detail": "A citation marker exists and resolves to a retrieved passage; no content check is performed."
+        },
+        "single_judge": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 8.681,
+          "detail": "Single judge (mock-deterministic-v1): Source uses hedged/attributed wording (estimated) but the claim asserts verified."
+        },
+        "greenline_combined": {
+          "status": "altered",
+          "severity": "S2",
+          "decision": "hold_for_review",
+          "change_types": [
+            "Attribution"
+          ],
+          "flagged": true,
+          "correct": true,
+          "duration_ms": 103.321,
+          "detail": "Source uses hedged/attributed wording (estimated) but the claim asserts verified. Claim presents an estimate or attributed statement as verified (verified) while the source uses estimated. Score 55.0 is below the release floor 60."
+        }
+      }
+    }
+  ]
+}
