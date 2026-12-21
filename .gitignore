@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local runtime state (rebuilt by the ingest and demo commands)
+data/greenline.db
+data/greenline.db-journal
+data/greenline.db-wal
+data/greenline.db-shm
+*.db
+*.sqlite3
+
+# Environment files and secrets (API keys never belong in git)
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
