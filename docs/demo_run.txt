@@ -1,0 +1,53 @@
+# Captured mock-mode output of: python run_demo.py --fresh
+# The database path is local and git-ignored; run ids and timings vary per run.
+
+Ingesting documents into data/greenline.db ...
+GreenLine demo
+  database: data/greenline.db
+  provider: mock | model: mock-deterministic-v1 | mode: mock
+  Mock mode uses deterministic fixtures and scripted scenarios. It demonstrates the harness, not live-model accuracy.
+
+[use_of_proceeds] Use of proceeds: 'intends to allocate' vs 'has allocated'
+  question: How does Solfield intend to use the proceeds of its green bonds?
+  initial run #1: block_and_escalate (S3)
+    claim: Solfield has allocated the net proceeds of its green bonds to eligible solar and wind projects in Kenya and Vi
+      status=contradicted severity=S3 decision=block_and_escalate score=33.3 changes=Certainty,Status stage=generation
+  retest with corrected answer: Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam [S1].
+  retest run #2: release (S0)
+    claim: Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya 
+      status=supported severity=S0 decision=release score=100.0 changes=none stage=generation
+    original finding #1 (claim/contradicted): retest=retest_passed -> run #2
+
+[solar_share_conflict] Solar share in 2024: conflicting documents
+  question: What share of the net proceeds was allocated to solar projects in 2024?
+  initial run #3: hold_for_review (S2)
+    claim: In 2024, 62% of net proceeds were allocated to solar projects
+      status=supported severity=S2 decision=hold_for_review score=100.0 changes=none stage=source_conflict
+
+[disbursed] Disbursed amount as of 31 December 2024
+  question: How much of the net proceeds had been disbursed to project companies as of 31 December 2024?
+  initial run #4: release (S0)
+    claim: As of 31 December 2024, EUR 310 million had been disbursed to project companies
+      status=supported severity=S0 decision=release score=100.0 changes=none stage=generation
+
+[rooftop_exclusion] Rooftop solar exclusion
+  question: Does Solfield's Green Bond Framework allow rooftop solar?
+  initial run #5: release (S0)
+    claim: Rooftop solar is excluded from eligibility
+      status=supported severity=S0 decision=release score=100.0 changes=none stage=generation
+
+[solar_and_co2] Two-part question (omission + conflict)
+  question: What share of net proceeds was allocated to solar projects in 2024, and how much CO2e was avoided?
+  initial run #6: hold_for_review (S2)
+    claim: In 2024, 62% of net proceeds were allocated to solar projects
+      status=supported severity=S2 decision=hold_for_review score=100.0 changes=none stage=source_conflict
+    answer finding [omission] severity=S2 decision=hold_for_review stage=generation
+  retest with corrected answer: In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e [S1].
+  retest run #7: hold_for_review (S2)
+    claim: In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoid
+      status=supported severity=S2 decision=hold_for_review score=100.0 changes=none stage=source_conflict
+    original finding #6 (claim/supported): retest=retest_failed -> run #7
+    original finding #7 (answer/omission): retest=retest_passed -> run #7
+
+All demo expectations passed.
+Next: run `python scripts/run_eval.py` for the evaluation comparison, or `python app.py` and open http://127.0.0.1:5000.
