@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% block title %}Green Bond Intelligence, Engineered for Proof.{% endblock %}
+{% block content %}
+
+<!-- ============================================================ HERO -->
+<section class="bg-hero border-b border-black/10">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full bg-forest text-white px-4 py-1.5 text-[10.5px] font-extrabold tracking-[0.2em] uppercase">
+        <span class="w-1.5 h-1.5 rounded-full bg-hero"></span>
+        Green Bond Intelligence Platform
+      </span>
+      <h1 class="serif-display text-[52px] sm:text-[68px] lg:text-[82px] leading-[0.96] mt-6 text-ink">
+        Green Bond Intelligence,<br>Engineered for Proof.
+      </h1>
+      <p class="mt-6 text-[15.5px] leading-relaxed text-ink/80 max-w-xl">
+        GreenLine reads your green bond framework, allocation report and impact report, then checks every
+        claim in a generated answer against the exact sentence and page it came from. It shows what was claimed,
+        what the source says, how they differ, how much it matters, and what happens next.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="{{ url_for('ask') }}" class="btn btn-dark">
+          Ask a question
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="{{ url_for('findings') }}" class="btn btn-forest">Open the findings register</a>
+      </div>
+
+      <div class="mt-9 pt-6 border-t border-black/20 grid grid-cols-2 sm:grid-cols-4 gap-y-5">
+        <div class="sm:border-r border-black/20 pr-3">
+          <div class="serif-display text-[38px] leading-none text-ink">{{ stats.documents }}</div>
+          <div class="eyebrow text-ink/55 mt-1.5">Source documents</div>
+        </div>
+        <div class="sm:border-r border-black/20 sm:pl-5 pr-3">
+          <div class="serif-display text-[38px] leading-none text-ink">{{ stats.chunks }}</div>
+          <div class="eyebrow text-ink/55 mt-1.5">Indexed passages</div>
+        </div>
+        <div class="sm:border-r border-black/20 sm:pl-5 pr-3">
+          <div class="serif-display text-[38px] leading-none text-ink">{{ stats.claims }}</div>
+          <div class="eyebrow text-ink/55 mt-1.5">Claims checked</div>
+        </div>
+        <div class="sm:pl-5">
+          <div class="serif-display text-[38px] leading-none text-ink">{{ stats.open }}</div>
+          <div class="eyebrow text-ink/55 mt-1.5">Open review items</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Illustration: green arch, prospectus / framework / impact papers and a seal -->
+    <div class="arch-bg relative rounded-[30px] overflow-hidden border border-black/10 min-h-[440px] lg:min-h-[540px] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]">
+      <svg viewBox="0 0 560 560" class="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a green arch holding a prospectus, framework and impact report, stamped with a verified seal">
+        <defs>
+          <linearGradient id="archOuter" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#16653F"/><stop offset="1" stop-color="#0A3D27"/>
+          </linearGradient>
+          <linearGradient id="archMid" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3E9A6C"/><stop offset="1" stop-color="#1E6B47"/>
+          </linearGradient>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#3B3300" flood-opacity="0.22"/>
+          </filter>
+        </defs>
+        <circle cx="452" cy="118" r="54" fill="#0B0B0B" opacity="0.06"/>
+        <circle cx="470" cy="96" r="18" fill="#FFD60A" stroke="#0B0B0B" stroke-width="1.5"/>
+        <!-- outer arch -->
+        <path d="M92 560 L92 300 A188 188 0 0 1 468 300 L468 560 Z" fill="url(#archOuter)" filter="url(#soft)"/>
+        <path d="M124 560 L124 304 A156 156 0 0 1 436 304 L436 560 Z" fill="url(#archMid)"/>
+        <path d="M158 560 L158 308 A122 122 0 0 1 402 308 L402 560 Z" fill="#0E5A3A"/>
+        <path d="M194 560 L194 314 A86 86 0 0 1 366 314 L366 560 Z" fill="#FFEA94" opacity="0.92"/>
+        <!-- arch keystone lines -->
+        <g stroke="#FFEA94" stroke-width="1" opacity="0.35">
+          <line x1="92" y1="360" x2="468" y2="360"/>
+          <line x1="92" y1="420" x2="468" y2="420"/>
+          <line x1="92" y1="480" x2="468" y2="480"/>
+          <line x1="92" y1="540" x2="468" y2="540"/>
+        </g>
+        <!-- horizon / ground -->
+        <rect x="0" y="560" width="560" height="0" fill="none"/>
+        <g opacity="0.5">
+          <path d="M30 470 C 90 440, 150 450, 210 430" stroke="#0B0B0B" stroke-width="1" fill="none" stroke-dasharray="4 6"/>
+          <path d="M350 430 C 420 440, 480 420, 540 450" stroke="#0B0B0B" stroke-width="1" fill="none" stroke-dasharray="4 6"/>
+        </g>
+      </svg>
+
+      <!-- Prospectus card -->
+      <div class="absolute left-[8%] top-[16%] w-[42%] max-w-[220px] rotate-[-7deg] bg-white rounded-xl border border-black/10 shadow-[0_16px_30px_-14px_rgba(0,0,0,0.4)] p-4">
+        <div class="text-[9px] font-extrabold tracking-[0.2em] text-forest uppercase">Prospectus</div>
+        <div class="serif-display text-[24px] leading-[1.02] mt-2 text-ink">EUR 500m<br>Notes due 2031</div>
+        <div class="mt-3 space-y-1.5">
+          <div class="h-1.5 w-full rounded bg-black/10"></div>
+          <div class="h-1.5 w-4/5 rounded bg-black/10"></div>
+          <div class="h-1.5 w-2/3 rounded bg-black/10"></div>
+        </div>
+        <div class="mt-3 inline-flex items-center gap-1 text-[9px] font-bold tracking-[0.12em] uppercase text-ink/60">
+          <span class="w-1.5 h-1.5 bg-hero rounded-[1px]"></span> 4.125% fixed rate
+        </div>
+      </div>
+
+      <!-- Framework card (center, in the arch opening) -->
+      <div class="absolute left-[33%] top-[34%] w-[40%] max-w-[214px] z-10 bg-white rounded-xl border border-black/10 shadow-[0_22px_40px_-18px_rgba(0,0,0,0.5)] p-4">
+        <div class="flex items-center justify-between">
+          <div class="text-[9px] font-extrabold tracking-[0.2em] text-forest uppercase">Framework</div>
+          <span class="text-[8px] font-bold tracking-[0.1em] uppercase text-ink/45">2023</span>
+        </div>
+        <div class="serif-display text-[23px] leading-[1.02] mt-2 text-ink">Use of<br>Proceeds</div>
+        <div class="mt-3 rounded-lg bg-[#F0FDF4] border border-emerald-200 px-2.5 py-2">
+          <div class="text-[9px] font-bold uppercase tracking-[0.12em] text-forest">Eligible</div>
+          <div class="text-[11px] text-ink/80 mt-0.5 leading-snug">Solar PV, onshore wind and battery storage in Kenya and Vietnam</div>
+        </div>
+        <div class="mt-2.5 flex items-center gap-1.5 text-[10px] text-ink/70">
+          <span class="inline-block w-3 h-0.5 bg-amber-500"></span>
+          Rooftop solar excluded
+        </div>
+      </div>
+
+      <!-- Impact card -->
+      <div class="absolute left-[58%] top-[10%] w-[36%] max-w-[190px] rotate-[6deg] bg-white rounded-xl border border-black/10 shadow-[0_16px_30px_-14px_rgba(0,0,0,0.4)] p-4">
+        <div class="text-[9px] font-extrabold tracking-[0.2em] text-forest uppercase">Impact</div>
+        <div class="serif-display text-[23px] leading-[1.02] mt-2 text-ink">Avoided CO2e</div>
+        <div class="mt-3 flex items-end gap-1.5">
+          <span class="serif-display text-[32px] leading-none text-ink">212,000</span>
+          <span class="text-[10px] text-ink/60 mb-1">tCO2e</span>
+        </div>
+        <div class="mt-2 flex items-end gap-1 h-10">
+          <span class="w-3 h-[38%] bg-forest/30 rounded-t-sm"></span>
+          <span class="w-3 h-[58%] bg-forest/50 rounded-t-sm"></span>
+          <span class="w-3 h-[74%] bg-forest/70 rounded-t-sm"></span>
+          <span class="w-3 h-[100%] bg-forest rounded-t-sm"></span>
+        </div>
+        <div class="mt-2 text-[9px] font-semibold text-ink/50">Estimate · preliminary</div>
+      </div>
+
+      <!-- Seal -->
+      <div class="absolute right-[7%] bottom-[8%] w-[128px] h-[128px] sm:w-[148px] sm:h-[148px] z-20">
+        <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.3)]" aria-hidden="true">
+          <circle cx="80" cy="80" r="76" fill="#0B0B0B"/>
+          <circle cx="80" cy="80" r="66" fill="none" stroke="#FFD60A" stroke-width="1.5" stroke-dasharray="3 5"/>
+          <circle cx="80" cy="80" r="50" fill="#FFD60A"/>
+          <path d="M58 82 l14 14 l30 -32" fill="none" stroke="#0B0B0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="sealTop" d="M80 80 m-60 0 a60 60 0 1 1 120 0" fill="none"/>
+          <text font-size="9.5" font-weight="700" letter-spacing="2.6" fill="#FFFFFF" font-family="Inter, sans-serif">
+            <textPath href="#sealTop" startOffset="8%">SPAN VERIFIED · PAGE LINKED</textPath>
+          </text>
+        </svg>
+      </div>
+
+      <!-- small caption -->
+      <div class="absolute left-5 bottom-5 flex flex-wrap gap-1.5 max-w-[52%]">
+        <span class="chip chip-dark">EXACT SPAN</span>
+        <span class="chip bg-white/80 text-ink border-black/10">PAGE LINKED</span>
+        <span class="chip bg-white/80 text-ink border-black/10">AUDIT LOGGED</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MODULES -->
+<section id="modules" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 lg:pt-20">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+    <div>
+      <div class="eyebrow text-forest">Four screens, one proof chain</div>
+      <h2 class="serif-display text-[38px] sm:text-[46px] leading-[1.02] mt-2 text-ink">From a question to a release decision.</h2>
+    </div>
+    <p class="text-[14px] leading-relaxed text-ink/65 max-w-xl">
+      Every answer is split into atomic claims. Each claim is aligned to an exact source span, checked for numbers,
+      certainty, status, scope, exceptions, attribution, time and omissions, scored, rated for severity, and given a
+      decision, failure stage, fix, owner, due date and retest.
+    </p>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+    <a href="{{ url_for('ask') }}" class="card p-6 group hover:border-ink transition">
+      <div class="flex items-center justify-between">
+        <span class="w-9 h-9 rounded-full bg-hero flex items-center justify-center text-[13px] font-extrabold text-ink">01</span>
+        <span class="text-[11px] font-bold text-ink/35 group-hover:text-ink transition">→</span>
+      </div>
+      <h3 class="serif-display text-[27px] mt-5 text-ink">Ask</h3>
+      <p class="text-[13.5px] leading-relaxed text-ink/65 mt-2">Put a question to the document set. Each claim in the answer gets its own colour-coded status, severity, score and decision.</p>
+      <div class="flex flex-wrap gap-1.5 mt-4">
+        <span class="chip chip-supported">supported</span>
+        <span class="chip chip-altered">altered</span>
+        <span class="chip chip-contradicted">contradicted</span>
+      </div>
+    </a>
+    <a href="{{ url_for('evidence') }}" class="card p-6 group hover:border-ink transition">
+      <div class="flex items-center justify-between">
+        <span class="w-9 h-9 rounded-full bg-hero flex items-center justify-center text-[13px] font-extrabold text-ink">02</span>
+        <span class="text-[11px] font-bold text-ink/35 group-hover:text-ink transition">→</span>
+      </div>
+      <h3 class="serif-display text-[27px] mt-5 text-ink">Evidence</h3>
+      <p class="text-[13.5px] leading-relaxed text-ink/65 mt-2">Claim and source page side by side, with the supported span highlighted, related footnotes and definitions, and every difference called out.</p>
+      <div class="flex flex-wrap gap-1.5 mt-4">
+        <span class="chip chip-neutral">exact span</span>
+        <span class="chip chip-neutral">page number</span>
+        <span class="chip chip-neutral">conflict view</span>
+      </div>
+    </a>
+    <a href="{{ url_for('findings') }}" class="card p-6 group hover:border-ink transition">
+      <div class="flex items-center justify-between">
+        <span class="w-9 h-9 rounded-full bg-hero flex items-center justify-center text-[13px] font-extrabold text-ink">03</span>
+        <span class="text-[11px] font-bold text-ink/35 group-hover:text-ink transition">→</span>
+      </div>
+      <h3 class="serif-display text-[27px] mt-5 text-ink">Findings</h3>
+      <p class="text-[13.5px] leading-relaxed text-ink/65 mt-2">A filterable register by severity, change type, failure stage, status and decision, with remediation owners and audited reviewer overrides.</p>
+      <div class="flex flex-wrap gap-1.5 mt-4">
+        <span class="chip chip-block">S3 block</span>
+        <span class="chip chip-hold">S2 hold</span>
+        <span class="chip chip-warning">S1 warn</span>
+      </div>
+    </a>
+    <a href="{{ url_for('evaluation') }}" class="card p-6 group hover:border-ink transition">
+      <div class="flex items-center justify-between">
+        <span class="w-9 h-9 rounded-full bg-hero flex items-center justify-center text-[13px] font-extrabold text-ink">04</span>
+        <span class="text-[11px] font-bold text-ink/35 group-hover:text-ink transition">→</span>
+      </div>
+      <h3 class="serif-display text-[27px] mt-5 text-ink">Evaluation</h3>
+      <p class="text-[13.5px] leading-relaxed text-ink/65 mt-2">Compare citation-exists, a single judge and the combined GreenLine checks on a draft-labelled set, with raw counts beside every percentage.</p>
+      <div class="flex flex-wrap gap-1.5 mt-4">
+        <span class="chip chip-neutral">dev / test</span>
+        <span class="chip chip-neutral">misses</span>
+        <span class="chip chip-neutral">mock labels</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ============================================================ HOW IT WORKS -->
+<section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 lg:pt-20">
+  <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-14">
+    <div>
+      <div class="eyebrow text-forest">The proof chain</div>
+      <h2 class="serif-display text-[38px] sm:text-[44px] leading-[1.02] mt-2 text-ink">Nothing is released without a span.</h2>
+      <p class="text-[14px] leading-relaxed text-ink/65 mt-4">
+        GreenLine keeps verification and generation separate. The answer is not trusted because it sounds fluent; it is
+        trusted only where a retrieved passage on a specific page, at specific character offsets, supports the claim.
+        When a checker cannot decide or a document disagrees with itself, the claim is held, never passed silently.
+      </p>
+      <div class="mt-6 rounded-2xl border border-black/10 bg-white p-5">
+        <div class="eyebrow text-ink/45">The demo trap</div>
+        <p class="text-[14px] leading-relaxed text-ink/80 mt-2">
+          The Solfield framework says it <em class="font-serif text-[17px]">“intends to allocate”</em> net proceeds.
+          A rewritten answer that says it <em class="font-serif text-[17px]">“has allocated”</em> is contradicted by the
+          source, rated S3 and blocked. A retest with the restored wording is released and linked back to the original
+          finding.
+        </p>
+        <a href="{{ url_for('ask', q='How does Solfield intend to use the proceeds of its green bonds?') }}" class="btn btn-dark btn-sm mt-4">Run the trap question</a>
+      </div>
+    </div>
+    <ol class="space-y-3">
+      {% set steps = [
+        ('01', 'Ingest and chunk', 'PDFs keep page, heading, table context, document date and version. Poorly parsed pages and instruction-like text are flagged.'),
+        ('02', 'Retrieve and generate', 'BM25 (or hybrid) retrieval selects cited passages. The model answers with [S#] markers. Prompt injection is quarantined data, never an instruction.'),
+        ('03', 'Split into atomic claims', 'Each sentence-level assertion carries its own citation marker and is checked on its own.'),
+        ('04', 'Align to exact spans', 'The primary supporting sentence is located on the cited page at exact character offsets, with related definitions, footnotes and exceptions.'),
+        ('05', 'Deterministic and semantic checks', 'Numbers, certainty, status, scope, exceptions, attribution, time and omissions are checked separately from the model comparison.'),
+        ('06', 'Score, rate severity, decide', 'Six weighted dimensions on a 0 / 0.5 / 1 scale. Weighted score is separate from severity. Contradictions and material numeric errors fail regardless of score.'),
+        ('07', 'Detect conflicts and omissions', 'Cross-document numeric conflicts are shown side by side as unresolved. Whole-answer omissions are checked against the question and retrieved evidence.'),
+        ('08', 'Log, remediate, retest', 'Every step is logged with model, prompt and document versions. Each finding gets a failure stage, fix, owner and due date. Retests link back to the original.')
+      ] %}
+      {% for num, title, body in steps %}
+        <li class="card px-5 py-4 flex gap-4 items-start">
+          <span class="mono text-[11px] font-medium text-forest pt-0.5">{{ num }}</span>
+          <div>
+            <div class="text-[14.5px] font-bold text-ink">{{ title }}</div>
+            <div class="text-[13px] leading-relaxed text-ink/65 mt-0.5">{{ body }}</div>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ RECENT RUNS + DOCUMENTS -->
+<section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 lg:pt-20">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <div class="eyebrow text-forest">Audit trail</div>
+      <h2 class="serif-display text-[36px] leading-[1.03] mt-1 text-ink">Recent runs</h2>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('findings') }}">All findings</a>
+  </div>
+  {% if recent_runs %}
+  <div class="card mt-5 overflow-x-auto">
+    <table class="grid">
+      <thead><tr><th>Run</th><th>Question</th><th>Mode</th><th>Decision</th><th>Severity</th><th>When</th><th></th></tr></thead>
+      <tbody>
+        {% for r in recent_runs %}
+        <tr>
+          <td class="mono text-[12px] whitespace-nowrap">#{{ r.id }}{% if r.retest_of %} <span class="text-ink/45">retest of #{{ r.retest_of }}</span>{% endif %}</td>
+          <td class="max-w-[420px]">{{ r.question }}</td>
+          <td><span class="chip chip-neutral">{{ r.mode }}</span> <span class="chip chip-neutral">{{ r.answer_mode }}</span></td>
+          <td><span class="chip {{ decision_class(r.decision) }}">{{ decision_label(r.decision) }}</span></td>
+          <td><span class="chip {{ sev_class(r.severity) }}">{{ r.severity }}</span></td>
+          <td class="text-ink/55 whitespace-nowrap text-[12px]">{{ r.created_at[:16].replace('T', ' ') }}</td>
+          <td class="text-right"><a class="font-semibold text-forest hover:underline whitespace-nowrap" href="{{ url_for('ask', run=r.id) }}">Open run</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card mt-5 p-7 text-center">
+    <p class="text-[14px] text-ink/70">No runs yet. Run the scripted trap demo or ask your own question.</p>
+    <a href="{{ url_for('ask') }}" class="btn btn-dark btn-sm mt-4">Open Ask</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <div class="eyebrow text-forest">Source library</div>
+      <h2 class="serif-display text-[36px] leading-[1.03] mt-1 text-ink">Documents in this workspace</h2>
+    </div>
+  </div>
+  <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4 mt-5">
+    {% for d in documents %}
+    <div class="card p-5 flex flex-col">
+      <div class="flex items-center gap-1.5">
+        {% if d.synthetic %}<span class="chip chip-dark">SYNTHETIC</span>{% else %}<span class="chip chip-supported">REAL SOURCE</span>{% endif %}
+        <span class="chip chip-neutral">{{ d.doc_type }}</span>
+      </div>
+      <div class="text-[14px] font-bold leading-snug mt-3 text-ink">{{ d.title }}</div>
+      <div class="text-[12px] text-ink/55 mt-1">{{ d.publisher }} · {{ d.doc_date }}</div>
+      <div class="mt-auto pt-4 text-[11.5px] text-ink/50 flex items-center justify-between gap-2">
+        <span>{{ d.page_count }} pages{% if d.flagged_pages %} · {{ d.flagged_pages }} flagged{% endif %}</span>
+        {% if d.url %}<a class="font-semibold text-forest hover:underline" href="{{ d.url }}" target="_blank" rel="noopener noreferrer">source ↗</a>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="text-[12px] text-ink/50 mt-4 max-w-4xl">
+    Real documents: IFC Green Bond Framework (Jan 2023), IFC Green Bond Impact Report FY17 and ICMA Green Bond Principles (June 2022),
+    accessed 21 December 2026 and recorded with SHA-256 hashes in <span class="mono">data/sources_real.json</span>. The Solfield Energy plc
+    pack is fictional and generated by <span class="mono">scripts/build_synthetic_pack.py</span> to plant known traps. This prototype does not
+    establish accuracy on other documents or domains.
+  </p>
+</section>
+{% endblock %}
