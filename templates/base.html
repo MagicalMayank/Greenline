@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GreenLine{% endblock %} · GreenLine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0B0B0B',
+            hero: '#FFD60A',
+            panel: '#FFEA94',
+            forest: '#0E5A3A',
+            pine: '#0A3D27',
+            paper: '#F7F5EC',
+            line: '#E4E0D2',
+          },
+          boxShadow: {
+            card: '0 1px 0 rgba(17,17,17,0.06), 0 8px 24px rgba(17,17,17,0.05)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root { --ink: #0B0B0B; --paper: #F7F5EC; --forest: #0E5A3A; }
+    body { background: var(--paper); }
+    .chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .2rem .6rem;
+            font-size: 11px; font-weight: 700; letter-spacing: .04em; line-height: 1.35; white-space: nowrap;
+            border: 1px solid transparent; }
+    .chip-release { background: #DCFCE7; color: #14532D; border-color: #86EFAC; }
+    .chip-supported { background: #DCFCE7; color: #14532D; border-color: #4ADE80; }
+    .chip-warning { background: #FEF3C7; color: #78350F; border-color: #FCD34D; }
+    .chip-altered { background: #FEF3C7; color: #78350F; border-color: #F59E0B; }
+    .chip-hold { background: #FFEDD5; color: #7C2D12; border-color: #FB923C; }
+    .chip-unsupported { background: #FFEDD5; color: #7C2D12; border-color: #F97316; }
+    .chip-block { background: #FEE2E2; color: #7F1D1D; border-color: #F87171; }
+    .chip-contradicted { background: #FEE2E2; color: #7F1D1D; border-color: #EF4444; }
+    .chip-unverifiable { background: #E2E8F0; color: #1E293B; border-color: #94A3B8; }
+    .chip-neutral { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+    .chip-dark { background: #0B0B0B; color: #FFD60A; border-color: #0B0B0B; }
+    .hl { border-radius: 3px; padding: 0 .12em; color: #111; }
+    .hl-primary { background: #FDE047; box-shadow: 0 0 0 1px #EAB308 inset; }
+    .hl-definition { background: #BAE6FD; box-shadow: 0 0 0 1px #38BDF8 inset; }
+    .hl-footnote { background: #DDD6FE; box-shadow: 0 0 0 1px #A78BFA inset; }
+    .hl-exception { background: #FECACA; box-shadow: 0 0 0 1px #F87171 inset; }
+    .hl-supporting { background: #BBF7D0; box-shadow: 0 0 0 1px #4ADE80 inset; }
+    .hl-conflict { background: #FED7AA; box-shadow: 0 0 0 1px #FB923C inset; }
+    .page-text { white-space: pre-wrap; font-family: "JetBrains Mono", ui-monospace, monospace;
+                 font-size: 12.5px; line-height: 1.75; overflow-wrap: anywhere; }
+    .claim-text { font-size: 1.35rem; line-height: 1.45; color: #111; }
+    .serif-display { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.015em; }
+    .nav-underline { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px;
+                     background-repeat: no-repeat; background-position: 0 100%; transition: background-size .2s ease; }
+    .nav-underline:hover { background-size: 100% 1px; }
+    .top-link { color: rgba(255,255,255,.82); }
+    .top-link:hover { color: #fff; }
+    .top-link.active { color: #FFD60A; }
+    .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; }
+    .rule { border-top: 1px solid rgba(17,17,17,.14); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px;
+           padding: .8rem 1.35rem; font-size: 13.5px; font-weight: 700; letter-spacing: .01em; transition: transform .15s ease, background .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-dark { background: #0B0B0B; color: #fff; }
+    .btn-dark:hover { background: #222; }
+    .btn-forest { background: #0E5A3A; color: #fff; }
+    .btn-forest:hover { background: #0A3D27; }
+    .btn-outline { border: 1.5px solid #0B0B0B; color: #0B0B0B; background: transparent; }
+    .btn-outline:hover { background: #0B0B0B; color: #fff; }
+    .btn-sm { padding: .45rem .85rem; font-size: 12px; }
+    .field { width: 100%; border: 1px solid #CFC9B8; background: #fff; border-radius: 14px; padding: .75rem .9rem;
+             font-size: 14px; line-height: 1.55; color: #111; outline: none; }
+    .field:focus { border-color: #0E5A3A; box-shadow: 0 0 0 3px rgba(14,90,58,.15); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 1px 0 rgba(17,17,17,.04); }
+    .card-flat { background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .tab { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem; border-radius: 999px;
+           font-size: 12.5px; font-weight: 600; border: 1px solid var(--line); background: #fff; color: #333; }
+    .tab:hover { border-color: #0B0B0B; color: #0B0B0B; }
+    .tab.active { background: #0B0B0B; color: #FFD60A; border-color: #0B0B0B; }
+    .kv-k { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #7A7566; }
+    .kv-v { font-size: 13.5px; color: #111; font-weight: 500; }
+    .diff-claimed { color: #7F1D1D; background: #FEF2F2; }
+    .diff-source { color: #14532D; background: #F0FDF4; }
+    table.grid { width: 100%; border-collapse: collapse; }
+    table.grid th { text-align: left; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #6B6657;
+                    font-weight: 700; padding: .65rem .75rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    table.grid td { padding: .75rem; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13px; }
+    table.grid tr:last-child td { border-bottom: none; }
+    details > summary { cursor: pointer; list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .arrow::after { content: " +"; font-weight: 700; color: #78716C; }
+    details[open] .arrow::after { content: " –"; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .arch-bg { background: #FFEA94; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-ink text-white">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-[70px] grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <nav class="hidden lg:flex items-center gap-7 text-[11px] tracking-[0.18em] uppercase font-semibold" aria-label="Primary">
+        <a class="top-link nav-underline {{ 'active' if active == 'modules' else '' }}" href="{{ url_for('index') }}#modules">Modules</a>
+        <a class="top-link nav-underline {{ 'active' if active == 'comparison' else '' }}" href="{{ url_for('evidence') }}">Comparison</a>
+        <a class="top-link nav-underline {{ 'active' if active == 'findings' else '' }}" href="{{ url_for('findings') }}">Analytics</a>
+        <a class="top-link nav-underline {{ 'active' if active == 'evaluation' else '' }}" href="{{ url_for('evaluation') }}">Evaluation</a>
+      </nav>
+      <div class="lg:hidden"></div>
+      <a href="{{ url_for('index') }}" class="flex items-center gap-2.5 justify-self-center" aria-label="GreenLine home">
+        <span class="inline-block w-3.5 h-3.5 bg-hero rounded-[2px] shadow-[0_0_0_1px_rgba(255,255,255,0.15)]"></span>
+        <span class="font-serif text-[31px] leading-none tracking-[-0.01em] text-white">GreenLine</span>
+      </a>
+      <div class="flex items-center justify-end gap-2.5 justify-self-end">
+        <a href="{{ url_for('ask') }}" title="Ask a question" aria-label="Ask a question"
+           class="w-9 h-9 rounded-full border border-white/25 text-white/85 flex items-center justify-center hover:bg-white/10 hover:text-white transition">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        </a>
+        <a href="{{ url_for('findings') }}" title="Open findings register" aria-label="Open findings register"
+           class="w-9 h-9 rounded-full border border-white/25 text-white/85 flex items-center justify-center hover:bg-white/10 hover:text-white transition">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto text-[11px] tracking-[0.14em] uppercase font-semibold">
+        <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'ask' else 'text-white/65 hover:text-white' }}" href="{{ url_for('ask') }}">Ask</a>
+        <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'comparison' else 'text-white/65 hover:text-white' }}" href="{{ url_for('evidence') }}">Evidence</a>
+        <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'findings' else 'text-white/65 hover:text-white' }}" href="{{ url_for('findings') }}">Findings</a>
+        <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'evaluation' else 'text-white/65 hover:text-white' }}" href="{{ url_for('evaluation') }}">Evaluation</a>
+        <span class="ml-auto hidden sm:inline text-[10px] tracking-[0.16em] text-white/40">Proof of concept · mock mode by default</span>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+        {% for category, msg in messages %}
+          <div class="rounded-xl px-4 py-3 text-sm border {{ 'bg-red-50 border-red-200 text-red-900' if category == 'error' else 'bg-emerald-50 border-emerald-200 text-emerald-900' }}" role="status">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mt-14 border-t border-line bg-[#F1EEE2]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-[12.5px] text-[#5B5648]">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block w-2.5 h-2.5 bg-ink rounded-[2px]"></span>
+        <span class="font-serif text-lg text-ink leading-none">GreenLine</span>
+        <span class="ml-1">Source-faithful verification for green bond answers.</span>
+      </div>
+      <p class="max-w-2xl md:text-right leading-relaxed">
+        Research prototype. Not investment advice. Mock-mode answers and scores are scripted demonstrations, not model output.
+        The Solfield Energy plc pack is fictional and every page is stamped SYNTHETIC.
+      </p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
