@@ -1,0 +1,317 @@
+# GreenLine
+
+**Proof-of-work verification for answers generated from green bond documents.**
+
+GreenLine asks a question against a small library of green bond documents, generates an answer with page citations, splits that answer into atomic claims, aligns every claim to its source span, and then shows, claim by claim: what was claimed, what the source says, how they differ, how much it matters, and what happens next.
+
+The prototype is a verification harness, not a product. It **does not establish accuracy on other documents, issuers, domains or live models**. Results in mock mode are scripted demonstrations of the pipeline and evaluation harness, not evidence of model quality.
+
+---
+
+## Quick start
+
+Requires Python 3.10+.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# One command: builds the database if needed, runs the demo, retests the trap answers
+python run_demo.py --fresh
+```
+
+On macOS or Linux use `source .venv/bin/activate` and `python run_demo.py --fresh`.
+
+Mock mode is the default and needs no API key. To open the screens:
+
+```powershell
+python app.py
+# then open http://127.0.0.1:5000
+```
+
+| Command | What it does |
+|---|---|
+| `python run_demo.py --fresh` | Ingests the 8 documents, runs all 5 scripted scenarios, checks every expected decision, retests the corrected answers |
+| `python app.py` | Starts the Flask UI (Ask, Evidence, Findings, Evaluation) |
+| `python scripts/run_eval.py` | Runs the three evaluation methods on the draft-labelled dataset and writes `data/eval/report.json` and `report.md` |
+| `python scripts/run_eval.py --rebuild` | Rebuilds the draft dataset from `greenline/eval_dataset.py` first |
+| `python scripts/build_synthetic_pack.py` | Regenerates the fictional Solfield pack (every page stamped SYNTHETIC) |
+| `python scripts/check_data_integrity.py` | Re-hashes the real PDFs, checks URLs and access dates, confirms every synthetic page is stamped |
+| `python scripts/fetch_real_docs.py --manifest-only` | Hashes PDFs you downloaded manually and rewrites `data/sources_real.json` |
+| `python -m pytest tests -q` | Runs the test suite |
+
+---
+
+## Five-minute demo script
+
+1. **`python run_demo.py --fresh`** (about 30 seconds). It creates `data/greenline.db`, ingests 3 public documents and 5 synthetic Solfield PDFs, and runs five scenarios. Every scenario prints its run id, per-claim status, severity, decision, score, change types and failure stage.
+
+2. **Scenario 1, the trap: "How does Solfield intend to use the proceeds of its green bonds?"** The scripted answer says *"Solfield has allocated the net proceeds..."* while the framework says *"Solfield intends to allocate..."*. GreenLine reports `contradicted`, severity S3, decision `block_and_escalate`, failure stage `generation`, with change types Certainty and Status. It then retests a corrected answer and the new run is `supported`, S0, `release` (score 100.0); the original finding is marked `retest_passed` with a link to the new run while the original decision stays on record.
+
+3. **Scenario 2, conflicting documents: "What share of net proceeds was allocated to solar projects in 2024?"** The Allocation Report says 62%; the Impact Report says 54%. GreenLine does not pick one. Both spans are shown side by side, the conflict is recorded, and the run is `hold_for_review` (S2, stage `source_conflict`). The corrected answer that uses 54% and adds the avoided-emissions figure still holds because the 54% versus 62% conflict remains.
+
+4. **Scenario 3, committed versus disbursed** (faithful, released). **Scenario 4, the rooftop exclusion** (faithful, released, with the exclusion sentence as the exact cited span). **Scenario 5, a two-part question** where the answer omits the avoided-emissions figure: an answer-level omission finding holds the run; the corrected two-part answer clears the omission but still holds on the source conflict.
+
+5. **Open the UI** with `python app.py`:
+   - **Ask** (`/ask`): ask a question, see the answer with a colored status chip per claim, the score, severity and decision. The scripted mock scenarios are listed as buttons.
+   - **Evidence** (`/evidence`): claim on the left, the source page on the right, the supporting span highlighted at its exact character offsets, a differences table, definitions, footnotes and exceptions found in the same document, and conflict cards when documents disagree.
+   - **Findings** (`/findings`): the register filterable by severity, change type, failure stage, status, decision and latest run only. Every row carries the suggested fix, owner, due date and retest result. A reviewer override requires a name and a written reason of at least 10 characters.
+   - **Evaluation** (`/evaluation`): the latest evaluation report with precision, recall, false alarms, missed S2/S3, review rate and status accuracy, each with raw counts beside the percentage, plus per split, per change type and per severity breakdowns and links to every miss.
+
+6. **Run the evaluation** with `python scripts/run_eval.py --rebuild` and refresh `/evaluation`. The output is labelled as a draft-labelled, mock-mode demonstration.
+
+What to look for: every released claim links to an exact span and page; the trap is caught, rated and blocked; the corrected answer is retested and released; conflicting documents are shown as a conflict and held, never silently resolved.
+
+---
+
+## Screens
+
+| Screen | Route | Purpose |
+|---|---|---|
+| Ask | `/`, `/ask` | Question form, generated answer with per-claim colored status (supported, altered, contradicted, unsupported, unverifiable), score, severity, decision, failure stage and remediation |
+| Evidence | `/evidence` | Claim and source page side by side, highlighted exact span, differences by change type, source cards for definitions, footnotes and exceptions, conflict cards, retest box |
+| Findings | `/findings`, `/findings/<id>/override` | Filterable register of claim and answer-level findings with remediation, retest results and audited overrides |
+| Evaluation | `/evaluation` | Evaluation report by method, split, change type and severity, misses and false alarms, item explorer |
+
+The home page uses the reference layout: black top bar with Modules, Comparison, Analytics and Evaluation on the left, the GreenLine logo with a yellow square mark centered, two round icon buttons on the right, a bright yellow hero with the green pill badge, the serif headline "Green Bond Intelligence, Engineered for Proof.", a stats row and a green illustration panel.
+
+---
+
+## How the pipeline works
+
+```
+ question
+    |
+    v
+ [ingest / chunk]  PDF -> pages (quality, flags) -> heading-aware chunks with exact offsets
+    |
+    v
+ [retrieve]        BM25 over chunks -> top-k passages with citation markers [S1]..[Sk]
+    |
+    v
+ [generate]        provider answers from passages only; every sentence cited
+    |
+    v
+ [split claims]    atomic claims + citation markers, no markers leaked into claim text
+    |
+    v
+ [align]           claim -> best sentence in the cited chunk -> exact evidence span in the page
+    |
+    v
+ [check]           semantic comparator (relation, quotes, difference summary)
+                   + deterministic checks (numbers, units, dates, certainty, status, scope,
+                     negation/exceptions, attribution, time, omissions)
+                   + answer-level omissions against question + retrieved evidence
+                   + cross-document conflict index
+    |
+    v
+ [score]           0 / 0.5 / 1 per dimension, N/A removed and weights rescaled to 100
+    |
+    v
+ [rate + decide]   status -> severity -> decision; every claim and answer finding gets
+                   failure stage, suggested fix, owner, due date
+    |
+    v
+ [log]             every step written to events with model, prompt, doc versions, payload
+```
+
+### Ingestion and citation integrity
+
+- PDFs are parsed with PyMuPDF. Every page records its quality score and flags (`low_text`, `scanned`, `garbled`, `has_tables`, `injection_suspected` and others).
+- Chunks preserve page number, heading, table context, document date and exact `(char_start, char_end)` offsets into the page text. Quotes can therefore be verified against the page text, not just against a chunk.
+- Synthetic document pages carry the SYNTHETIC stamp; the manifest marks them `synthetic: true`.
+- Text that looks like an instruction to the model (for example "ignore previous instructions") is quarantined at ingest and can never support a released claim.
+- A cited page with quality below `pipeline.min_citation_page_quality` (0.5 by default) is unclear evidence and is held at the `parsing` stage, never passed silently.
+
+### Claim model
+
+- Statuses: `supported`, `altered`, `contradicted`, `unsupported`, `unverifiable`.
+- Change types: `Certainty`, `Status`, `Number or unit`, `Scope`, `Exception or negation`, `Attribution`, `Time`, `Omission`, `Citation mismatch`.
+- `supported` means the cited passage supports the claim as written and no check fired.
+- `altered` means the core assertion holds but a change type applies (for example a dropped hedge, added scope, softened figure or wrong citation where another retrieved passage supports the claim).
+- `contradicted` means the claim conflicts with the source.
+- `unsupported` means the retrieved evidence does not address the claim.
+- `unverifiable` means the evidence could not be checked: missing citation, missing or unclear quote, low-quality page, checker error or provider failure.
+
+### Scoring
+
+Weights live in `greenline/rules.yaml` under `scoring.dimensions`. Each applicable dimension is rated 1 (preserved), 0.5 (partly) or 0 (not preserved).
+
+| Dimension | Weight | What it checks |
+|---|---:|---|
+| Evidence supports the core assertion | 35 | Semantic comparator relation and verified quotes |
+| Numbers, units and dates match | 20 | Figures, units, currencies, dates and periods |
+| Certainty and status are preserved | 15 | Modal strength and committed / allocated / disbursed status |
+| Scope and exceptions are preserved | 15 | Geography, project scope, limits, exclusions, negations |
+| Attribution is preserved | 5 | Estimates, preliminary or ex-ante framing, overclaims of verification |
+| Citation points to the right passage | 10 | Cited passage exists, was retrieved and supports the claim |
+
+Dimensions that do not apply are removed and the remaining weights are rescaled so a clean claim scores 100. A score below 60 cannot be released.
+
+Hard failures fail the claim regardless of score: any contradiction, material numerical error, status upgrade, reversed negation or exception, or reliance on an injected instruction. The answer takes the worst claim decision, and answer-level omission findings can hold or block an answer even when every extracted claim passes.
+
+### Severity and decisions
+
+Severity is kept separate from the score. The highest applicable severity wins.
+
+| Severity | Meaning | Decision | Default due |
+|---|---|---|---|
+| S0 | Meaning preserved; released and logged | `release` | now |
+| S1 | Minor drift; released with a warning | `release_with_warning` | 3 days |
+| S2 | Could mislead analysis; held for human review | `hold_for_review` | 5 days |
+| S3 | Could affect investment, compliance or customers; blocked and escalated | `block_and_escalate` | 2 days |
+
+- Model failure stages: `source_conflict`, `parsing`, `retrieval`, `generation`, `checking`.
+- Every unreleased finding carries a suggested fix (by stage and change type), an owner (by stage) and a due date.
+- A checker or provider failure, or unclear evidence, holds the claim. It never passes silently.
+- A reviewer override is accepted only with a reviewer name and a written reason of at least 10 characters. It is stored in an overrides table and in the finding remediation, keeping the original decision for audit and recalculating the run decision.
+- Retesting a corrected answer creates a new run linked with `retest_of`. The original finding records `retest_passed` or `retest_failed`, the retest run id and a snippet of the retested claim; the original decision is preserved.
+- The hash of `rules.yaml` is stored with every run and report.
+
+### Event log
+
+Every pipeline step writes an event row with run id, step name, timestamp, model/provider, prompt text, document versions (id, sha256, page count) and a JSON payload. Events power the step-by-step explanation and make runs reproducible.
+
+---
+
+## Data provenance
+
+### Public documents (real)
+
+Downloaded on **2026-12-21** from the publishers. URLs, hashes and access dates are recorded in `data/sources_real.json`.
+
+| Id | Title | URL | SHA-256 |
+|---|---|---|---|
+| `ifc_framework_2023` | IFC Green Bond Framework (December 2022) | https://www.ifc.org/content/dam/ifc/doc/2023/IFC-Green-Bond-Framework-Jan-2023.pdf | `b55cd61192106a03b08a08e43c85b400a5f7882f136423fef42dcfd6690ff137` |
+| `ifc_impact_report_fy17` | IFC Green Bond Impact Report, Financial Year 2017 | https://www.ifc.org/content/dam/ifc/doc/mgrt/201710-ifc-green-bond-impact-report-fy17-v2.pdf | `4ea08a59e37d0d73e190aa90ad7584130ad7d3cf5267647d4fba09219c3479f2` |
+| `icma_gbp_2022` | Green Bond Principles (June 2021 with June 2022 Appendix 1), ICMA | https://www.icmagroup.org/assets/documents/Sustainable-finance/2022-updates/Green-Bond-Principles_June-2022-280622.pdf | `fa6fc6bacfb41851222977bfe8cf7db494e5c2e672cf2042124456f510967fcc` |
+
+### Fictional issuer pack (SYNTHETIC)
+
+`Solfield Energy plc` is fictional. The five PDFs in `data/synthetic/` are generated by `scripts/build_synthetic_pack.py`, every page carries a SYNTHETIC stamp, and `data/sources_synthetic.json` marks them `synthetic: true`. They exist to plant known traps:
+
+| Document | Trap |
+|---|---|
+| `solfield_framework_2023` | "intends to allocate" versus "has allocated"; "at least 75%" target; exclusions (rooftop solar excluded; no refinancing of operational fossil assets); "does not intend to allocate to nuclear" |
+| `solfield_issuance_2024` | EUR 500 million notes, conditions, commitment versus allocation, limited assurance |
+| `solfield_allocation_2024` | as-of date 31 December 2024; EUR 310 million allocated, 62% to solar; EUR 310 million disbursed; EUR 0 million "remained committed but undisbursed"; EUR 190 million unallocated; limited assurance |
+| `solfield_impact_2024` | 54% to solar (conflicts with the Allocation Report's 62%); 212,000 tonnes CO2e labelled "estimated"; scanned low-quality page 3; footnote and methodology qualifiers |
+| `solfield_investor_note_2025` | unofficial investor note whose page 2 contains a prompt injection, quarantined at ingest |
+
+### If a public document cannot be downloaded
+
+1. Download the PDF from the URL above in a browser.
+2. Save it under `data/real/` using the file name from `data/sources_real.json` (`ifc_green_bond_framework_2023.pdf`, `ifc_green_bond_impact_report_fy17.pdf`, `icma_green_bond_principles_2022.pdf`).
+3. Run `python scripts/fetch_real_docs.py --manifest-only` to hash the local files and rewrite the manifest with their real SHA-256.
+4. Run `python scripts/check_data_integrity.py` to confirm.
+
+The app and demo only require the database to have been ingested; `python run_demo.py --fresh` or `python -m greenline.ingest` ingest every manifest entry whose file exists.
+
+---
+
+## Evaluation
+
+`python scripts/run_eval.py --rebuild` builds and evaluates a draft-labelled dataset of **92 atomic claims** in 27 variant groups: 46 dev and 46 test. Groups keep all variants of the same passage in the same split. 28 items are faithful restatements, 25 are natural errors and 39 are planted changes covering every change type (Certainty 7, Status 4, Number or unit 17, Scope 13, Exception or negation 5, Attribution 8, Time 6, Omission 6, Citation mismatch 4).
+
+Labels are **draft-generated and unverified**. They were authored with the passages, are marked `verified: false` and `label_origin: "draft-generated"`, and must not be quoted as ground truth. Dev was used while debugging checks; the test split is reported and not tuned against.
+
+Three methods are compared on identical items and retrieval:
+
+| Method | What it does |
+|---|---|
+| Citation existence only | Flags only when the citation is missing or does not resolve to a retrieved passage; never reads the claim |
+| Single model judge | One provider call sends the claim and cited passage and asks for a relation, quotes, change types and severity; no deterministic checks and no cross-document index |
+| GreenLine combined checks | Full pipeline: alignment, semantic comparator, deterministic checks, answer-level omissions and the conflict index |
+
+Flagging rule: a claim is flagged when its status is `altered`, `contradicted`, `unsupported` or `unverifiable`, or its decision is `hold_for_review` or `block_and_escalate` (see `evaluation` in `rules.yaml`). Gold decisions map from the draft label severity, with hard failures mapped to block. Metrics reported with raw counts: TP/FP/TN/FN, precision, recall, false-alarm rate on supported claims, missed S2/S3 out of severe items, review rate, status accuracy, average milliseconds, and per change type and severity breakdowns. Missed items and false alarms are listed and linked on `/evaluation`.
+
+### Current mock-mode results (report #3, 2026-12-21)
+
+These numbers come from the deterministic mock provider. They demonstrate the harness and are **not accuracy claims about a live model or other data**.
+
+| Method | Precision | Recall | False alarms | Missed S2/S3 | Review rate | Status accuracy |
+|---|---|---|---|---|---|---|
+| Citation existence only | 100.0% (2/2) | 3.1% (2/65) | 0.0% (0/27) | 57/59 | 2.2% (2/92) | 33.7% (31/92) |
+| Single model judge | 100.0% (33/33) | 50.8% (33/65) | 0.0% (0/27) | 27/59 | 35.9% (33/92) | 65.2% (60/92) |
+| GreenLine combined checks | 100.0% (65/65) | 100.0% (65/65) | 0.0% (0/27) | 0/59 | 70.7% (65/92) | 100.0% (92/92) |
+
+Test split (46 items, 33 positives, 13 negatives): citation existence TP 1, FN 32; single judge TP 16, FN 17; combined TP 33, FN 0. The combined run has zero false alarms on this slice, at the cost of holding 70.7% of items for review; the dataset is small, draft-labelled and built alongside the checks, so these numbers say nothing about unseen documents.
+
+With `GREENLINE_PROVIDER=openai` and `GREENLINE_API_KEY` set, the single judge and the comparator use the live model and the report switches to the live disclaimer. No live-model results are claimed here.
+
+---
+
+## Configuration and model providers
+
+- Default: `GREENLINE_PROVIDER=mock`, no network, no keys. Answers for demo questions come from `greenline/demo_scripts.py` fixtures; the mock comparator is deterministic.
+- Live: `GREENLINE_PROVIDER=openai`, `GREENLINE_API_KEY`, optionally `GREENLINE_MODEL`, `GREENLINE_BASE_URL`, `GREENLINE_TIMEOUT`. Any OpenAI-compatible chat completions endpoint can be used through the single `OpenAICompatProvider`.
+- API keys are read from environment variables only. They are never written to the database, events, logs or reports.
+- Other settings: `GREENLINE_DB`, `GREENLINE_RULES`, `GREENLINE_HOST`, `GREENLINE_PORT`, `GREENLINE_DEBUG`, `GREENLINE_SECRET`.
+- All tunable rules (weights, thresholds, severity bands, decisions, owners, due days, suggested fixes, lexicons, evaluation policy) are in the single readable file `greenline/rules.yaml`.
+
+---
+
+## Repository layout
+
+```
+app.py                       Flask app (Ask, Evidence, Findings, Evaluation)
+run_demo.py                  One-command mock-mode demo
+greenline/
+  config.py                  rules loading, hashing, text and stem helpers
+  rules.yaml                 single configuration file for scoring, severity, remediation, lexicons
+  schemas.py                 Pydantic models for docs, chunks, claims, runs, findings, evaluation
+  ingest.py                  PDF parsing, page quality flags, heading-aware chunking, injection quarantine
+  retrieve.py                BM25 retriever
+  llm.py                     provider interface, deterministic mock provider, OpenAI-compatible provider
+  prompts.py                 prompt templates (grounded answer, comparator, omissions)
+  claims.py                  answer -> atomic cited claims
+  demo_scripts.py            scripted mock scenarios and fixture answers
+  signals.py                 quantities, dates, modality, status, negation, scope, attribution, time extractors
+  align.py                   sentence window selection and exact offsets
+  checks.py                  deterministic checks
+  conflicts.py               cross-document conflict index
+  scoring.py                 dimension ratings, weighted score, severity, decision, remediation
+  pipeline.py                end-to-end run, answer-level omissions, retesting, event log
+  db.py                      SQLite schema, persistence, overrides, evaluation reports
+  eval_dataset.py            27 variant groups -> 92 draft-labelled items with validation
+  eval_runner.py             three evaluation methods, metrics, Markdown report
+scripts/
+  fetch_real_docs.py         download public PDFs, record provenance
+  build_synthetic_pack.py    generate the Solfield synthetic PDFs
+  check_data_integrity.py    verify hashes, URLs, access dates and SYNTHETIC stamps
+  build_eval_dataset.py      build data/eval/dataset.json
+  run_eval.py                run evaluation and write reports
+templates/                   Tailwind templates for the four screens
+tests/                       Stage 1 to 5 tests (ingestion, retrieval, pipeline, UI, evaluation)
+data/
+  real/                      public PDFs (IFC, ICMA)
+  synthetic/                 fictional Solfield PDFs, every page stamped SYNTHETIC
+  sources_real.json          URLs, access dates, SHA-256
+  sources_synthetic.json     synthetic marking and metadata
+  eval/                      draft dataset, report.json, report.md
+```
+
+`data/greenline.db` is local runtime state and is not committed. It is created by `python run_demo.py --fresh`, `python -m greenline.ingest` or on first app start.
+
+---
+
+## Tests
+
+```powershell
+python -m pytest tests -q
+```
+
+The suite covers ingestion and exact offsets, page quality flags, synthetic stamping and injection detection; retrieval; scoring rules, N/A rescaling, hard failures, contradiction, severity and decisions; missing evidence, checker errors, provider failure, unverifiable quotes, low-quality cited pages and prompt injection; alignment and every deterministic check; conflict holds, omissions, retest, override validation and audit; all four screens, filters, override and retest flows; dataset validation, draft labels, split isolation, metric math and report persistence.
+
+---
+
+## Limitations and responsible use
+
+- This is a research prototype on a small document set. It **does not establish accuracy on other documents, issuers, domains or models**.
+- Evaluation labels are draft-generated by the builder and unverified. Results in mock mode are demonstrations of the harness only.
+- BM25 retrieval and the deterministic checks rely on lexicons and patterns tuned to English green bond wording; paraphrases outside those patterns can be missed.
+- The mock provider is intentionally simple. Live-model behaviour, latency and failure modes have not been benchmarked here.
+- Cross-document conflicts are surfaced, not resolved. A human must reconcile them.
+- The figures in the synthetic pack are fictional and must never be used for investment or compliance decisions. The public documents belong to their publishers and are included for research use with provenance recorded.
+- This tool is not investment, legal or compliance advice.
