@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ifc_framework_2023",
+    "url": "https://www.ifc.org/content/dam/ifc/doc/2023/IFC-Green-Bond-Framework-Jan-2023.pdf",
+    "title": "IFC Green Bond Framework (December 2022)",
+    "doc_type": "framework",
+    "doc_date": "December 2022",
+    "publisher": "International Finance Corporation (World Bank Group)",
+    "synthetic": false,
+    "source_note": "Downloaded from ifc.org; cover states 'Green Bond Framework December 2022'.",
+    "path": "data/real/ifc_green_bond_framework_2023.pdf",
+    "access_date": "2026-12-21",
+    "sha256": "b55cd61192106a03b08a08e43c85b400a5f7882f136423fef42dcfd6690ff137",
+    "bytes": 815211
+  },
+  {
+    "id": "ifc_impact_report_fy17",
+    "url": "https://www.ifc.org/content/dam/ifc/doc/mgrt/201710-ifc-green-bond-impact-report-fy17-v2.pdf",
+    "title": "IFC Green Bond Impact Report - Financial Year 2017",
+    "doc_type": "impact_report",
+    "doc_date": "October 2017 (fiscal year 2017)",
+    "publisher": "International Finance Corporation (World Bank Group)",
+    "synthetic": false,
+    "source_note": "Downloaded from ifc.org; file name records FY17 impact report.",
+    "path": "data/real/ifc_green_bond_impact_report_fy17.pdf",
+    "access_date": "2026-12-21",
+    "sha256": "4ea08a59e37d0d73e190aa90ad7584130ad7d3cf5267647d4fba09219c3479f2",
+    "bytes": 11598525
+  },
+  {
+    "id": "icma_gbp_2022",
+    "url": "https://www.icmagroup.org/assets/documents/Sustainable-finance/2022-updates/Green-Bond-Principles_June-2022-280622.pdf",
+    "title": "Green Bond Principles - Voluntary Process Guidelines for Issuing Green Bonds (June 2021 with June 2022 Appendix 1)",
+    "doc_type": "principles",
+    "doc_date": "June 2022",
+    "publisher": "International Capital Market Association (ICMA)",
+    "synthetic": false,
+    "source_note": "Downloaded from icmagroup.org; cover and PDF metadata date June 2022.",
+    "path": "data/real/icma_green_bond_principles_2022.pdf",
+    "access_date": "2026-12-21",
+    "sha256": "fa6fc6bacfb41851222977bfe8cf7db494e5c2e672cf2042124456f510967fcc",
+    "bytes": 4391378
+  }
+]
