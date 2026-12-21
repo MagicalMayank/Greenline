@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Findings{% endblock %}
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div>
+      <div class="eyebrow text-forest">Screen 03 · Findings register</div>
+      <h1 class="serif-display text-[44px] sm:text-[54px] leading-[1] mt-2 text-ink">Every finding has an owner<br>and a next step.</h1>
+    </div>
+    <p class="text-[14px] leading-relaxed text-ink/65 max-w-xl">
+      Filter by severity, change type, failure stage, status or decision. Each row carries its score, severity and decision,
+      the suggested fix, the owner, the due date and any retest result. A reviewer can override a decision only with a written
+      reason, and the original decision stays in the audit trail.
+    </p>
+  </div>
+
+  <!-- severity / stage summary -->
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-7">
+    {% for s in severities %}
+    <div class="card px-4 py-3.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="chip {{ sev_class(s) }}">{{ s }}</span>
+          <span class="text-[12px] font-semibold text-ink/65">{{ {'S0': 'Meaning preserved · release', 'S1': 'Minor difference · warn', 'S2': 'Could mislead · hold', 'S3': 'Material harm · block'}[s] }}</span>
+        </div>
+      </div>
+      <div class="serif-display text-[30px] leading-none text-ink">{{ sev_counts[s] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="flex flex-wrap items-center gap-2 mt-3 text-[11.5px] text-ink/55">
+    <span class="font-semibold text-ink/70">{{ total }} findings on record</span>
+    {% for st in failure_stages %}
+      {% if by_stage[st] %}<span class="chip chip-neutral">{{ stage_label(st) }}: {{ by_stage[st] }}</span>{% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- filters -->
+  <form method="get" action="{{ url_for('findings') }}" class="card mt-6 p-4 lg:p-5">
+    {% if run_id %}<input type="hidden" name="run" value="{{ run_id }}">{% endif %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+      <div>
+        <label class="kv-k" for="f-severity">Severity</label>
+        <select id="f-severity" name="severity" class="field mt-1 !py-2 text-[13px]">
+          <option value="">All severities</option>
+          {% for s in severities %}<option value="{{ s }}" {{ 'selected' if filters.severity == s else '' }}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="kv-k" for="f-change">Change type</label>
+        <select id="f-change" name="change_type" class="field mt-1 !py-2 text-[13px]">
+          <option value="">All change types</option>
+          {% for ct in change_types %}<option value="{{ ct }}" {{ 'selected' if filters.change_type == ct else '' }}>{{ ct }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="kv-k" for="f-stage">Failure stage</label>
+        <select id="f-stage" name="failure_stage" class="field mt-1 !py-2 text-[13px]">
+          <option value="">All stages</option>
+          {% for st in failure_stages %}<option value="{{ st }}" {{ 'selected' if filters.failure_stage == st else '' }}>{{ stage_label(st) }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="kv-k" for="f-status">Status</label>
+        <select id="f-status" name="status" class="field mt-1 !py-2 text-[13px]">
+          <option value="">All statuses</option>
+          {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s else '' }}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="kv-k" for="f-decision">Decision</label>
+        <select id="f-decision" name="decision" class="field mt-1 !py-2 text-[13px]">
+          <option value="">All decisions</option>
+          {% for d in decisions %}<option value="{{ d }}" {{ 'selected' if filters.decision == d else '' }}>{{ decision_label(d) }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="submit" class="btn btn-dark btn-sm">Apply filters</button>
+        <a href="{{ url_for('findings') }}" class="btn btn-outline btn-sm">Reset</a>
+        <label class="inline-flex items-center gap-1.5 text-[12px] text-ink/70 ml-1 cursor-pointer">
+          <input type="checkbox" name="latest" value="1" {{ 'checked' if latest else '' }} class="accent-black"> latest run only
+        </label>
+      </div>
+    </div>
+  </form>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 mt-5">
+    <div class="text-[12.5px] text-ink/60">
+      Showing <strong class="text-ink">{{ rows|length }}</strong> finding{{ 's' if rows|length != 1 }} of {{ total }}
+      {% if latest %}<span class="chip chip-neutral ml-1">latest run only</span>{% endif %}
+      {% if run_id %}<span class="chip chip-neutral ml-1">run #{{ run_id }}</span>{% endif %}
+    </div>
+    <div class="text-[11.5px] text-ink/45">Sorted by severity, then newest first</div>
+  </div>
+
+  {% if not rows %}
+  <div class="card mt-4 p-8 text-center">
+    <h2 class="serif-display text-[30px] text-ink">No findings match these filters</h2>
+    <p class="text-[13px] text-ink/60 mt-2">Clear the filters or run a question on the Ask screen. Released claims are recorded here too, as S0 with no remediation needed.</p>
+    <div class="flex justify-center gap-2 mt-4">
+      <a href="{{ url_for('findings') }}" class="btn btn-outline btn-sm">Clear filters</a>
+      <a href="{{ url_for('ask') }}" class="btn btn-dark btn-sm">Open Ask</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="space-y-4 mt-4">
+    {% for row in rows %}
+    {% set r = row.result %}
+    {% set rem = r.remediation %}
+    <article class="card overflow-hidden" id="finding-{{ row.id }}">
+      <div class="p-5 lg:p-6">
+        <div class="grid lg:grid-cols-[1fr_360px] gap-5 lg:gap-7">
+          <!-- left: finding -->
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              {% if row.kind == 'claim' %}
+                <span class="chip {{ status_class(row.status) }}">{{ row.status }}</span>
+                <span class="chip {{ sev_class(r.severity) }}">{{ r.severity }}</span>
+                <span class="chip {{ decision_class(r.decision) }}">{{ decision_label(r.decision) }}</span>
+                {% if r.score is not none %}<span class="chip chip-neutral">score {{ '%.1f'|format(r.score) }}/100</span>{% endif %}
+                {% for ct in r.change_types %}<span class="chip bg-white text-ink border-black/20">{{ ct }}</span>{% endfor %}
+              {% else %}
+                <span class="chip chip-neutral">{{ kind_label(row.status) }}</span>
+                <span class="chip {{ sev_class(r.severity) }}">{{ r.severity }}</span>
+                <span class="chip {{ decision_class(r.decision) }}">{{ decision_label(r.decision) }}</span>
+                <span class="chip chip-neutral">answer-level check</span>
+              {% endif %}
+              <span class="chip chip-neutral">stage: {{ stage_label(r.failure_stage) }}</span>
+              {% if row.kind == 'claim' and r.score_breakdown.hard_fail %}<span class="chip chip-block">hard fail</span>{% endif %}
+            </div>
+
+            {% if row.kind == 'claim' %}
+              <p class="claim-text font-medium mt-3">{{ r.claim.text }}</p>
+              <p class="text-[13px] leading-relaxed text-ink/70 mt-2">{{ r.rationale }}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-3 text-[12px] text-ink/55">
+                <span class="mono">finding #{{ row.id }}</span>
+                <span>·</span>
+                <span class="mono">claim {{ r.claim.id }}</span>
+                {% if r.claim.citation_markers %}<span>· markers {% for m in r.claim.citation_markers %}[{{ m }}]{% if not loop.last %} {% endif %}{% endfor %}</span>{% else %}<span class="text-red-700 font-semibold">· no citation</span>{% endif %}
+                {% if not r.cited_ok %}<span class="text-red-700 font-semibold">· citation penalised</span>{% endif %}
+                <a class="font-semibold text-forest hover:underline" href="{{ url_for('ask', run=row.run_id) }}">run #{{ row.run_id }} →</a>
+              </div>
+            {% else %}
+              <p class="text-[14px] leading-relaxed text-ink/85 mt-3">{{ r.detail }}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-3 text-[12px] text-ink/55">
+                <span class="mono">finding #{{ row.id }}</span>
+                <span>·</span>
+                <a class="font-semibold text-forest hover:underline" href="{{ url_for('ask', run=row.run_id) }}">run #{{ row.run_id }} →</a>
+              </div>
+            {% endif %}
+
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <a class="btn btn-outline btn-sm" href="{{ row.evidence_url }}">Claim and source side by side</a>
+              {% if row.kind == 'claim' and r.evidence %}
+                {% for ev in r.evidence if ev.role == 'primary' %}
+                <span class="chip chip-neutral">p.{{ ev.page_no }} · {{ ev.doc_id }}</span>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            {% if row.kind == 'claim' and r.differences %}
+            <details class="mt-4">
+              <summary class="arrow text-[12.5px] font-semibold text-forest">What differs ({{ r.differences|length }})</summary>
+              <div class="mt-2 overflow-x-auto border border-line rounded-xl">
+                <table class="grid">
+                  <thead><tr><th>Change type</th><th>Claim</th><th>Source</th><th>Note</th></tr></thead>
+                  <tbody>
+                    {% for d in r.differences %}
+                    <tr>
+                      <td class="whitespace-nowrap"><span class="chip chip-neutral">{{ d.change_type or 'Difference' }}</span></td>
+                      <td class="diff-claimed max-w-[240px] text-[12px]">{{ d.claimed }}</td>
+                      <td class="diff-source max-w-[240px] text-[12px]">{{ d.source_says }}</td>
+                      <td class="text-[12px] text-ink/60 max-w-[300px]">{{ d.note }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+            {% endif %}
+          </div>
+
+          <!-- right: remediation + override -->
+          <div class="rounded-2xl bg-[#FBF9F1] border border-line p-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="eyebrow text-ink/45">Remediation</div>
+              {% if rem.status == 'not_required' %}
+                <span class="chip chip-release">not required</span>
+              {% elif rem.status == 'retest_passed' %}
+                <span class="chip chip-release">retest passed</span>
+              {% elif rem.status == 'retest_failed' %}
+                <span class="chip chip-block">retest failed</span>
+              {% elif rem.status == 'overridden' %}
+                <span class="chip chip-warning">overridden</span>
+              {% else %}
+                <span class="chip chip-hold">open</span>
+              {% endif %}
+            </div>
+            {% if rem.status == 'not_required' %}
+              <p class="text-[12.5px] text-ink/60 mt-2">No action required. Claim released and logged with its verified source span.</p>
+            {% else %}
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+              <div><div class="kv-k">Failure stage</div><div class="kv-v !text-[12.5px]">{{ stage_label(rem.failure_stage) }}</div></div>
+              <div><div class="kv-k">Owner</div><div class="kv-v !text-[12.5px]">{{ rem.owner }}</div></div>
+              <div><div class="kv-k">Due date</div><div class="kv-v !text-[12.5px]">{{ rem.due_date }}</div></div>
+              <div><div class="kv-k">Decision</div><div class="kv-v !text-[12.5px]">{{ decision_label(r.decision) }}</div></div>
+            </div>
+            <div class="mt-2.5"><div class="kv-k">Suggested fix</div><div class="text-[12.5px] leading-relaxed text-ink/80 mt-0.5">{{ rem.suggested_fix }}</div></div>
+            {% if rem.retest_result %}
+            <div class="mt-2.5 rounded-lg bg-white border border-line px-3 py-2">
+              <div class="kv-k">Retest · run #{{ rem.retest_run_id }}</div>
+              <div class="text-[12px] leading-relaxed text-ink/75 mt-0.5">{{ rem.retest_result }}</div>
+            </div>
+            {% endif %}
+            {% if rem.status == 'overridden' %}
+            <div class="mt-2.5 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[12px] leading-relaxed text-amber-950">
+              <strong>Overridden by {{ rem.overridden_by }}.</strong>
+              {{ decision_label(rem.original_decision) }} → {{ decision_label(rem.override_decision) }}.
+              Written reason: “{{ rem.override_reason }}”
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <details class="mt-3">
+              <summary class="arrow text-[12px] font-semibold text-forest">Reviewer override</summary>
+              <form method="post" action="{{ url_for('override_finding', finding_id=row.id) }}" class="mt-3 space-y-2">
+                <input type="hidden" name="next" value="{{ request.full_path }}">
+                <input name="reviewer" required placeholder="Reviewer name" class="field !py-2 !rounded-lg text-[12.5px]" aria-label="Reviewer name">
+                <textarea name="reason" required minlength="10" rows="2" placeholder="Written reason (required, at least 10 characters)" class="field !py-2 !rounded-lg text-[12.5px]" aria-label="Written reason"></textarea>
+                <select name="decision" class="field !py-2 !rounded-lg text-[12.5px]" aria-label="Override decision">
+                  {% for d in decisions if d != r.decision %}
+                    <option value="{{ d }}" {{ 'selected' if (d == 'release' and r.decision != 'release') or (r.decision == 'release' and d == 'hold_for_review') else '' }}>{{ decision_label(d) }}</option>
+                  {% endfor %}
+                  <option value="{{ r.decision }}">Keep current decision ({{ decision_label(r.decision) }})</option>
+                </select>
+                <button type="submit" class="btn btn-forest btn-sm w-full">Record override</button>
+                <p class="text-[11px] text-ink/45 leading-snug">Overrides are logged with reviewer, reason, time and the original decision.</p>
+              </form>
+            </details>
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
