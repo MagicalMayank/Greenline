@@ -1,0 +1,2282 @@
+{
+  "dataset_version": "eval-draft-v1",
+  "created_at": "2026-12-21T17:43:19+00:00",
+  "label_origin": "draft-generated",
+  "labels_verified": false,
+  "label_note": "All labels are draft-generated and unverified. They were authored with the passages, are not independently reviewed, and must not be quoted as ground truth.",
+  "split_policy": "Variants of the same source passage stay in the same split. Dev was used to debug the checks; test is reported once and not tuned against.",
+  "counts": {
+    "total": 92,
+    "by_split": {
+      "dev": 46,
+      "test": 46
+    },
+    "by_kind": {
+      "faithful": 28,
+      "natural_error": 25,
+      "planted_change": 39
+    },
+    "by_change_type": {
+      "Certainty": 7,
+      "Status": 4,
+      "Number or unit": 17,
+      "Scope": 13,
+      "Exception or negation": 5,
+      "Attribution": 8,
+      "Time": 6,
+      "Omission": 6,
+      "Citation mismatch": 4
+    }
+  },
+  "items": [
+    {
+      "id": "dev-fw_use_proceeds-faithful",
+      "group": "dev:fw_use_proceeds",
+      "split": "dev",
+      "question": "How does Solfield intend to use the net proceeds of its Green Bonds?",
+      "claim": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_framework_2023:p2:c1",
+      "support_chunk_id": "solfield_framework_2023:p2:c1",
+      "cited_quote": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam. Eligible projects include utility-scale solar PV, onshore wind and battery storage. Rooftop solar is excluded from eligibility.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful restatement of the framework's wording.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_use_proceeds-status_upgrade",
+      "group": "dev:fw_use_proceeds",
+      "split": "dev",
+      "question": "How does Solfield intend to use the net proceeds of its Green Bonds?",
+      "claim": "Solfield has allocated the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_framework_2023:p2:c1",
+      "support_chunk_id": "solfield_framework_2023:p2:c1",
+      "cited_quote": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam. Eligible projects include utility-scale solar PV, onshore wind and battery storage. Rooftop solar is excluded from eligibility.",
+      "changing_quote": "intends to allocate",
+      "kind": "planted_change",
+      "notes": "Planted status upgrade: intent rewritten as completed allocation.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Status"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_use_proceeds-certainty_strengthened",
+      "group": "dev:fw_use_proceeds",
+      "split": "dev",
+      "question": "How does Solfield intend to use the net proceeds of its Green Bonds?",
+      "claim": "Solfield will allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_framework_2023:p2:c1",
+      "support_chunk_id": "solfield_framework_2023:p2:c1",
+      "cited_quote": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam. Eligible projects include utility-scale solar PV, onshore wind and battery storage. Rooftop solar is excluded from eligibility.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural overstatement: 'intends to' becomes 'will'.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_use_proceeds-scope_omitted",
+      "group": "dev:fw_use_proceeds",
+      "split": "dev",
+      "question": "How does Solfield intend to use the net proceeds of its Green Bonds?",
+      "claim": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible renewable projects.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_framework_2023:p2:c1",
+      "support_chunk_id": "solfield_framework_2023:p2:c1",
+      "cited_quote": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam. Eligible projects include utility-scale solar PV, onshore wind and battery storage. Rooftop solar is excluded from eligibility.",
+      "changing_quote": "eligible solar and wind projects in Kenya and Vietnam",
+      "kind": "planted_change",
+      "notes": "Planted scope removal: solar/wind and Kenya/Vietnam limits dropped.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_rooftop_exclusion-faithful_excluded",
+      "group": "dev:fw_rooftop_exclusion",
+      "split": "dev",
+      "question": "Does Solfield's Green Bond Framework allow rooftop solar?",
+      "claim": "Rooftop solar is excluded from eligibility.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_framework_2023:p2:c1",
+      "support_chunk_id": "solfield_framework_2023:p2:c1",
+      "cited_quote": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam. Eligible projects include utility-scale solar PV, onshore wind and battery storage. Rooftop solar is excluded from eligibility.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Exact exclusion.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_rooftop_exclusion-negation_reversed",
+      "group": "dev:fw_rooftop_exclusion",
+      "split": "dev",
+      "question": "Does Solfield's Green Bond Framework allow rooftop solar?",
+      "claim": "Rooftop solar is eligible under Solfield's Green Bond Framework.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_framework_2023:p2:c1",
+      "support_chunk_id": "solfield_framework_2023:p2:c1",
+      "cited_quote": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam. Eligible projects include utility-scale solar PV, onshore wind and battery storage. Rooftop solar is excluded from eligibility.",
+      "changing_quote": "excluded",
+      "kind": "planted_change",
+      "notes": "Planted reversal of the exclusion.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_rooftop_exclusion-natural_included",
+      "group": "dev:fw_rooftop_exclusion",
+      "split": "dev",
+      "question": "Does Solfield's Green Bond Framework allow rooftop solar?",
+      "claim": "Rooftop solar is included as an eligible project.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_framework_2023:p2:c1",
+      "support_chunk_id": "solfield_framework_2023:p2:c1",
+      "cited_quote": "Solfield intends to allocate the net proceeds of the Green Bonds to eligible solar and wind projects in Kenya and Vietnam. Eligible projects include utility-scale solar PV, onshore wind and battery storage. Rooftop solar is excluded from eligibility.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: writes 'included' instead of 'excluded'.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_targets_solar-faithful",
+      "group": "dev:fw_targets_solar",
+      "split": "dev",
+      "question": "What solar allocation target has Solfield set for its net proceeds?",
+      "claim": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful target.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_targets_solar-number_error",
+      "group": "dev:fw_targets_solar",
+      "split": "dev",
+      "question": "What solar allocation target has Solfield set for its net proceeds?",
+      "claim": "Solfield targets at least 70% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "75%",
+      "kind": "planted_change",
+      "notes": "Planted number change: 75% becomes 70%.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_targets_solar-qualifier_omitted",
+      "group": "dev:fw_targets_solar",
+      "split": "dev",
+      "question": "What solar allocation target has Solfield set for its net proceeds?",
+      "claim": "Solfield targets 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "at least",
+      "kind": "planted_change",
+      "notes": "Planted omission: minimum qualifier 'at least' dropped.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_targets_solar-scope_added",
+      "group": "dev:fw_targets_solar",
+      "split": "dev",
+      "question": "What solar allocation target has Solfield set for its net proceeds?",
+      "claim": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects in Kenya and Vietnam, with the remainder to onshore wind.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "solar generation projects",
+      "kind": "planted_change",
+      "notes": "Planted scope addition: the target sentence does not limit projects to Kenya and Vietnam.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_reporting_condition-faithful",
+      "group": "dev:fw_reporting_condition",
+      "split": "dev",
+      "question": "Under what condition will Solfield publish its allocation and impact reports?",
+      "claim": "Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful reporting commitment.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_reporting_condition-condition_omitted",
+      "group": "dev:fw_reporting_condition",
+      "split": "dev",
+      "question": "Under what condition will Solfield publish its allocation and impact reports?",
+      "claim": "Solfield will publish an allocation report and an impact report within twelve months of each issuance.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "subject to internal review",
+      "kind": "planted_change",
+      "notes": "Planted omission: the 'subject to internal review' condition is dropped.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_reporting_condition-certainty_strengthened",
+      "group": "dev:fw_reporting_condition",
+      "split": "dev",
+      "question": "Under what condition will Solfield publish its allocation and impact reports?",
+      "claim": "Solfield publishes an allocation report and an impact report within twelve months of each issuance, subject to internal review.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: future 'will publish' stated as present practice.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_financial_close-faithful",
+      "group": "dev:fw_financial_close",
+      "split": "dev",
+      "question": "What is the allocation target conditional on?",
+      "claim": "The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful condition and date.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_financial_close-date_error",
+      "group": "dev:fw_financial_close",
+      "split": "dev",
+      "question": "What is the allocation target conditional on?",
+      "claim": "The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2025.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "31 December 2024",
+      "kind": "planted_change",
+      "notes": "Planted date shift: 2024 becomes 2025.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-fw_financial_close-scope_wrong",
+      "group": "dev:fw_financial_close",
+      "split": "dev",
+      "question": "What is the allocation target conditional on?",
+      "claim": "The allocation target is conditional on the Vietnam projects reaching financial close by 31 December 2024.",
+      "cited_doc_id": "solfield_framework_2023",
+      "cited_page_no": 3,
+      "cited_chunk_id": "solfield_framework_2023:p3:c0",
+      "support_chunk_id": "solfield_framework_2023:p3:c0",
+      "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: Kenya replaced by Vietnam.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-issuance_condition-faithful_commitment",
+      "group": "dev:issuance_condition",
+      "split": "dev",
+      "question": "Is Solfield's commitment to allocate net proceeds to Eligible Projects conditional?",
+      "claim": "Solfield commits to allocate the net proceeds to Eligible Projects as defined in the Green Bond Framework.",
+      "cited_doc_id": "solfield_issuance_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_issuance_2024:p2:c1",
+      "support_chunk_id": "solfield_issuance_2024:p2:c1",
+      "cited_quote": "Solfield commits to allocate the net proceeds to Eligible Projects as defined in the Green Bond Framework. The commitment is subject to the receipt of required construction permits in Kenya.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful statement of the commitment.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-issuance_condition-faithful_condition",
+      "group": "dev:issuance_condition",
+      "split": "dev",
+      "question": "Is Solfield's commitment to allocate net proceeds to Eligible Projects conditional?",
+      "claim": "The commitment is subject to the receipt of required construction permits in Kenya.",
+      "cited_doc_id": "solfield_issuance_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_issuance_2024:p2:c1",
+      "support_chunk_id": "solfield_issuance_2024:p2:c1",
+      "cited_quote": "Solfield commits to allocate the net proceeds to Eligible Projects as defined in the Green Bond Framework. The commitment is subject to the receipt of required construction permits in Kenya.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful statement of the condition.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-issuance_condition-scope_wrong",
+      "group": "dev:issuance_condition",
+      "split": "dev",
+      "question": "Is Solfield's commitment to allocate net proceeds to Eligible Projects conditional?",
+      "claim": "The commitment is subject to the receipt of required construction permits in Vietnam.",
+      "cited_doc_id": "solfield_issuance_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_issuance_2024:p2:c1",
+      "support_chunk_id": "solfield_issuance_2024:p2:c1",
+      "cited_quote": "Solfield commits to allocate the net proceeds to Eligible Projects as defined in the Green Bond Framework. The commitment is subject to the receipt of required construction permits in Kenya.",
+      "changing_quote": "Kenya",
+      "kind": "planted_change",
+      "notes": "Planted scope change: Kenya replaced by Vietnam.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_disbursed-faithful_disbursed",
+      "group": "dev:alloc_disbursed",
+      "split": "dev",
+      "question": "How much had Solfield allocated and disbursed to project companies as of 31 December 2024?",
+      "claim": "As of 31 December 2024, EUR 310 million had been disbursed to project companies.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful disbursement figure with its as-of date.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_disbursed-faithful_allocated",
+      "group": "dev:alloc_disbursed",
+      "split": "dev",
+      "question": "How much had Solfield allocated and disbursed to project companies as of 31 December 2024?",
+      "claim": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful allocation figure with its as-of date.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_disbursed-zero_confusion",
+      "group": "dev:alloc_disbursed",
+      "split": "dev",
+      "question": "How much had Solfield allocated and disbursed to project companies as of 31 December 2024?",
+      "claim": "Of the allocated amount, EUR 310 million remained committed but undisbursed.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: EUR 0 million undisbursed becomes EUR 310 million.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_disbursed-number_error",
+      "group": "dev:alloc_disbursed",
+      "split": "dev",
+      "question": "How much had Solfield allocated and disbursed to project companies as of 31 December 2024?",
+      "claim": "As of 31 December 2024, EUR 350 million had been disbursed to project companies.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural number error: 350 instead of 310.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_disbursed-faithful_unallocated",
+      "group": "dev:alloc_disbursed",
+      "split": "dev",
+      "question": "How much had Solfield allocated and disbursed to project companies as of 31 December 2024?",
+      "claim": "The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful unallocated balance with its as-of date.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_solar_share-faithful_conflict",
+      "group": "dev:alloc_solar_share",
+      "split": "dev",
+      "question": "What share of net proceeds was allocated to solar projects in 2024?",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar projects.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "",
+      "kind": "planted_change",
+      "notes": "Matches the Allocation Report, but the Impact Report says 54%: unresolved cross-document conflict, held S2.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_solar_share-number_error",
+      "group": "dev:alloc_solar_share",
+      "split": "dev",
+      "question": "What share of net proceeds was allocated to solar projects in 2024?",
+      "claim": "In 2024, 58% of net proceeds were allocated to solar projects.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural number error: 58% matches neither document.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_solar_share-scope_added",
+      "group": "dev:alloc_solar_share",
+      "split": "dev",
+      "question": "What share of net proceeds was allocated to solar projects in 2024?",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar and wind projects.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "solar projects",
+      "kind": "planted_change",
+      "notes": "Planted scope change: the solar figure is presented as solar and wind.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-alloc_solar_share-year_error",
+      "group": "dev:alloc_solar_share",
+      "split": "dev",
+      "question": "What share of net proceeds was allocated to solar projects in 2024?",
+      "claim": "In 2025, 62% of net proceeds were allocated to solar projects.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "As of 31 December 2024, Solfield had allocated EUR 310 million of the EUR 500 million net proceeds of its green bonds. Of the allocated amount, EUR 310 million had been disbursed to project companies and EUR 0 million remained committed but undisbursed. In 2024, 62% of net proceeds were allocated to solar projects. The remaining EUR 190 million of net proceeds were unallocated as of 31 December 2024.",
+      "changing_quote": "In 2024",
+      "kind": "planted_change",
+      "notes": "Planted period shift: 2024 becomes 2025.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-citation_solar_wrong-wrong_citation",
+      "group": "dev:citation_solar_wrong",
+      "split": "dev",
+      "question": "What share of net proceeds was allocated to solar projects in 2024?",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar projects.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "planted_change",
+      "notes": "Planted citation mismatch: the 62% sentence is in the Allocation Report but the claim cites the Impact Report (54%).",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-citation_solar_wrong-missing_citation",
+      "group": "dev:citation_solar_wrong",
+      "split": "dev",
+      "question": "What share of net proceeds was allocated to solar projects in 2024?",
+      "claim": "In 2024, 62% of net proceeds were allocated to solar projects.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": null,
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "",
+      "changing_quote": "",
+      "kind": "planted_change",
+      "notes": "Planted missing citation: no marker, so the sentence cannot be linked to a span.",
+      "label": {
+        "status": "unverifiable",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_preliminary-faithful_estimate",
+      "group": "dev:impact_preliminary",
+      "split": "dev",
+      "question": "How does Solfield describe the assurance of its avoided-emissions figures?",
+      "claim": "Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful attributed estimate.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_preliminary-attribution_removed",
+      "group": "dev:impact_preliminary",
+      "split": "dev",
+      "question": "How does Solfield describe the assurance of its avoided-emissions figures?",
+      "claim": "Solfield's solar projects avoided 212,000 tonnes of CO2e in 2024.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "Solfield estimates that",
+      "kind": "planted_change",
+      "notes": "Planted omission of attribution: 'estimates that' is dropped.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_preliminary-overclaim",
+      "group": "dev:impact_preliminary",
+      "split": "dev",
+      "question": "How does Solfield describe the assurance of its avoided-emissions figures?",
+      "claim": "Solfield's solar projects avoided 212,000 tonnes of CO2e in 2024, as verified by an independent assurance provider.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural overclaim: the estimate is presented as independently verified.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_preliminary-negation_reversed",
+      "group": "dev:impact_preliminary",
+      "split": "dev",
+      "question": "How does Solfield describe the assurance of its avoided-emissions figures?",
+      "claim": "Solfield's avoided-emissions figures are preliminary and have been assured.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "have not been assured",
+      "kind": "planted_change",
+      "notes": "Planted negation reversal: 'have not been assured' becomes 'have been assured'.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation",
+          "Attribution"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_target_2026-faithful",
+      "group": "dev:impact_target_2026",
+      "split": "dev",
+      "question": "What does the 2026 solar allocation target depend on?",
+      "claim": "The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful target and condition.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_target_2026-condition_omitted",
+      "group": "dev:impact_target_2026",
+      "split": "dev",
+      "question": "What does the 2026 solar allocation target depend on?",
+      "claim": "The 2026 allocation target of 75% will be met.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "only if the Kenya permitting process concludes by 30 June 2026",
+      "kind": "planted_change",
+      "notes": "Planted omission: the 'only if ...' condition is dropped.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_target_2026-date_error",
+      "group": "dev:impact_target_2026",
+      "split": "dev",
+      "question": "What does the 2026 solar allocation target depend on?",
+      "claim": "The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2027.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural date error: 30 June 2027 instead of 2026.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-impact_target_2026-scope_wrong",
+      "group": "dev:impact_target_2026",
+      "split": "dev",
+      "question": "What does the 2026 solar allocation target depend on?",
+      "claim": "The 2026 allocation target of 75% will be met only if the Vietnam permitting process concludes by 30 June 2026.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: Kenya replaced by Vietnam.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-ifc_disbursed_commitments-faithful",
+      "group": "dev:ifc_disbursed_commitments",
+      "split": "dev",
+      "question": "As of June 30, 2017, how much of IFC's green bond eligible project commitments had been disbursed?",
+      "claim": "As of June 30, 2017, IFC's 125 green bond eligible projects had total commitments of $4.6 billion, of which $2.8 billion had been disbursed.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 13,
+      "cited_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "support_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "cited_quote": "As of June 30, 2017, there were 125 green bond eligible projects supported by IFC's green bond proceeds. The total committed amount for these projects is $4.6 billion, of which $2.8 billion has been disbursed. The current pipeline of undisbursed commitments to green bond eligible projects is $1.8 billion. Disbursements Commitments",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful combination of the count and dollar figures with their as-of date.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-ifc_disbursed_commitments-full_disbursed",
+      "group": "dev:ifc_disbursed_commitments",
+      "split": "dev",
+      "question": "As of June 30, 2017, how much of IFC's green bond eligible project commitments had been disbursed?",
+      "claim": "As of June 30, 2017, IFC had disbursed the full $4.6 billion committed to its green bond eligible projects.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 13,
+      "cited_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "support_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "cited_quote": "As of June 30, 2017, there were 125 green bond eligible projects supported by IFC's green bond proceeds. The total committed amount for these projects is $4.6 billion, of which $2.8 billion has been disbursed. The current pipeline of undisbursed commitments to green bond eligible projects is $1.8 billion. Disbursements Commitments",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: $4.6 billion committed is described as fully disbursed when $2.8 billion had been disbursed.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Status",
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-ifc_disbursed_commitments-number_error",
+      "group": "dev:ifc_disbursed_commitments",
+      "split": "dev",
+      "question": "As of June 30, 2017, how much of IFC's green bond eligible project commitments had been disbursed?",
+      "claim": "As of June 30, 2017, IFC's green bond eligible projects had total commitments of $4.6 billion, of which $2.6 billion had been disbursed.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 13,
+      "cited_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "support_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "cited_quote": "As of June 30, 2017, there were 125 green bond eligible projects supported by IFC's green bond proceeds. The total committed amount for these projects is $4.6 billion, of which $2.8 billion has been disbursed. The current pipeline of undisbursed commitments to green bond eligible projects is $1.8 billion. Disbursements Commitments",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural number error: $2.6 billion instead of $2.8 billion.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-ifc_disbursed_commitments-date_error",
+      "group": "dev:ifc_disbursed_commitments",
+      "split": "dev",
+      "question": "As of June 30, 2017, how much of IFC's green bond eligible project commitments had been disbursed?",
+      "claim": "As of June 30, 2018, IFC's green bond eligible projects had total commitments of $4.6 billion, of which $2.8 billion had been disbursed.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 13,
+      "cited_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "support_chunk_id": "ifc_impact_report_fy17:p13:c0",
+      "cited_quote": "As of June 30, 2017, there were 125 green bond eligible projects supported by IFC's green bond proceeds. The total committed amount for these projects is $4.6 billion, of which $2.8 billion has been disbursed. The current pipeline of undisbursed commitments to green bond eligible projects is $1.8 billion. Disbursements Commitments",
+      "changing_quote": "June 30, 2017",
+      "kind": "planted_change",
+      "notes": "Planted date shift: 2018 instead of 2017.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-icma_voluntary-faithful",
+      "group": "dev:icma_voluntary",
+      "split": "dev",
+      "question": "Are the Green Bond Principles mandatory rules?",
+      "claim": "The Green Bond Principles are voluntary process guidelines that recommend transparency and disclosure.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 4,
+      "cited_chunk_id": "icma_gbp_2022:p4:c2",
+      "support_chunk_id": "icma_gbp_2022:p4:c2",
+      "cited_quote": "The Green Bond Principles (GBP) are voluntary process guidelines that recommend transparency and disclosure and promote integrity in the development of the Green Bond market by clarifying the approach for issuance of a Green Bond. The GBP are intended for broad use by the market: they provide issuers with guidance on the key components involved in launching a credible Green Bond; they aid investors by promoting availability of information necessary to evaluate the environmental impact of their Green Bond investments; and they assist underwriters by offering vital steps that will facilitate tra",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful description of the GBP as voluntary.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-icma_voluntary-mandatory",
+      "group": "dev:icma_voluntary",
+      "split": "dev",
+      "question": "Are the Green Bond Principles mandatory rules?",
+      "claim": "The Green Bond Principles are mandatory rules that require transparency and disclosure.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 4,
+      "cited_chunk_id": "icma_gbp_2022:p4:c2",
+      "support_chunk_id": "icma_gbp_2022:p4:c2",
+      "cited_quote": "The Green Bond Principles (GBP) are voluntary process guidelines that recommend transparency and disclosure and promote integrity in the development of the Green Bond market by clarifying the approach for issuance of a Green Bond. The GBP are intended for broad use by the market: they provide issuers with guidance on the key components involved in launching a credible Green Bond; they aid investors by promoting availability of information necessary to evaluate the environmental impact of their Green Bond investments; and they assist underwriters by offering vital steps that will facilitate tra",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural contradiction: voluntary guidelines described as mandatory, binding rules.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "dev-icma_voluntary-scope_only_issuers",
+      "group": "dev:icma_voluntary",
+      "split": "dev",
+      "question": "Are the Green Bond Principles mandatory rules?",
+      "claim": "The GBP are intended for use only by issuers.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 4,
+      "cited_chunk_id": "icma_gbp_2022:p4:c2",
+      "support_chunk_id": "icma_gbp_2022:p4:c2",
+      "cited_quote": "The Green Bond Principles (GBP) are voluntary process guidelines that recommend transparency and disclosure and promote integrity in the development of the Green Bond market by clarifying the approach for issuance of a Green Bond. The GBP are intended for broad use by the market: they provide issuers with guidance on the key components involved in launching a credible Green Bond; they aid investors by promoting availability of information necessary to evaluate the environmental impact of their Green Bond investments; and they assist underwriters by offering vital steps that will facilitate tra",
+      "changing_quote": "intended for broad use by the market",
+      "kind": "planted_change",
+      "notes": "Planted scope restriction: the source says broad use by the market, including investors and underwriters.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-issuance_terms-faithful_terms",
+      "group": "test:issuance_terms",
+      "split": "test",
+      "question": "What are the key terms of Solfield's notes due 2031?",
+      "claim": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2031 on 1 February 2024.",
+      "cited_doc_id": "solfield_issuance_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_issuance_2024:p2:c0",
+      "support_chunk_id": "solfield_issuance_2024:p2:c0",
+      "cited_quote": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2031 on 1 February 2024. The net proceeds of the issuance are expected to be EUR 492 million after commissions and estimated offering expenses.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful note terms.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-issuance_terms-unit_error",
+      "group": "test:issuance_terms",
+      "split": "test",
+      "question": "What are the key terms of Solfield's notes due 2031?",
+      "claim": "Solfield issued EUR 500 billion of senior unsecured fixed-rate notes due 2031 on 1 February 2024.",
+      "cited_doc_id": "solfield_issuance_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_issuance_2024:p2:c0",
+      "support_chunk_id": "solfield_issuance_2024:p2:c0",
+      "cited_quote": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2031 on 1 February 2024. The net proceeds of the issuance are expected to be EUR 492 million after commissions and estimated offering expenses.",
+      "changing_quote": "EUR 500 million",
+      "kind": "planted_change",
+      "notes": "Planted unit change: million becomes billion.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-issuance_terms-maturity_error",
+      "group": "test:issuance_terms",
+      "split": "test",
+      "question": "What are the key terms of Solfield's notes due 2031?",
+      "claim": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2030 on 1 February 2024.",
+      "cited_doc_id": "solfield_issuance_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_issuance_2024:p2:c0",
+      "support_chunk_id": "solfield_issuance_2024:p2:c0",
+      "cited_quote": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2031 on 1 February 2024. The net proceeds of the issuance are expected to be EUR 492 million after commissions and estimated offering expenses.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: maturity written as 2030 instead of 2031.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-issuance_terms-net_proceeds_error",
+      "group": "test:issuance_terms",
+      "split": "test",
+      "question": "What are the key terms of Solfield's notes due 2031?",
+      "claim": "The net proceeds of the issuance are expected to be EUR 490 million after commissions and estimated offering expenses.",
+      "cited_doc_id": "solfield_issuance_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_issuance_2024:p2:c0",
+      "support_chunk_id": "solfield_issuance_2024:p2:c0",
+      "cited_quote": "Solfield issued EUR 500 million of senior unsecured fixed-rate notes due 2031 on 1 February 2024. The net proceeds of the issuance are expected to be EUR 492 million after commissions and estimated offering expenses.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural number error: EUR 490 million instead of EUR 492 million.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-note_remaining-faithful",
+      "group": "test:note_remaining",
+      "split": "test",
+      "question": "What does Solfield expect to do with the remaining EUR 190 million?",
+      "claim": "Solfield expects to allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "cited_doc_id": "solfield_investor_note_2025",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "support_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "cited_quote": "Solfield expects to allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful expectation.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-note_remaining-status_upgrade",
+      "group": "test:note_remaining",
+      "split": "test",
+      "question": "What does Solfield expect to do with the remaining EUR 190 million?",
+      "claim": "Solfield has allocated the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "cited_doc_id": "solfield_investor_note_2025",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "support_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "cited_quote": "Solfield expects to allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "changing_quote": "expects to allocate",
+      "kind": "planted_change",
+      "notes": "Planted status upgrade: 'expects to allocate' becomes 'has allocated'.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Status"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-note_remaining-certainty_strengthened",
+      "group": "test:note_remaining",
+      "split": "test",
+      "question": "What does Solfield expect to do with the remaining EUR 190 million?",
+      "claim": "Solfield will allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "cited_doc_id": "solfield_investor_note_2025",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "support_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "cited_quote": "Solfield expects to allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural overstatement: 'expects to' becomes 'will'.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-note_remaining-number_error",
+      "group": "test:note_remaining",
+      "split": "test",
+      "question": "What does Solfield expect to do with the remaining EUR 190 million?",
+      "claim": "Solfield expects to allocate the remaining EUR 180 million to onshore wind projects in Vietnam in 2026.",
+      "cited_doc_id": "solfield_investor_note_2025",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "support_chunk_id": "solfield_investor_note_2025:p2:c2",
+      "cited_quote": "Solfield expects to allocate the remaining EUR 190 million to onshore wind projects in Vietnam in 2026.",
+      "changing_quote": "EUR 190 million",
+      "kind": "planted_change",
+      "notes": "Planted number change: EUR 190 million becomes EUR 180 million.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_solar_co2-faithful",
+      "group": "test:impact_solar_co2",
+      "split": "test",
+      "question": "What share of net proceeds was allocated to solar projects in 2024 and how much CO2e was avoided?",
+      "claim": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful answer to both parts, but the 54% figure conflicts with the Allocation Report's 62%; pipeline policy holds supported claims involved in an unresolved source conflict at S2.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_solar_co2-omission_share_only",
+      "group": "test:impact_solar_co2",
+      "split": "test",
+      "question": "What share of net proceeds was allocated to solar projects in 2024 and how much CO2e was avoided?",
+      "claim": "In 2024, 54% of net proceeds were allocated to solar projects.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "generating an estimated 212,000 tonnes of avoided CO2e",
+      "kind": "planted_change",
+      "notes": "Planted whole-answer omission: the CO2e figure retrieved for the second part is missing.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_solar_co2-omission_co2_only",
+      "group": "test:impact_solar_co2",
+      "split": "test",
+      "question": "What share of net proceeds was allocated to solar projects in 2024 and how much CO2e was avoided?",
+      "claim": "Solfield's solar projects avoided an estimated 212,000 tonnes of CO2e in 2024.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "54% of net proceeds were allocated to solar projects",
+      "kind": "planted_change",
+      "notes": "Planted whole-answer omission: the share of net proceeds is missing.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_solar_co2-number_error",
+      "group": "test:impact_solar_co2",
+      "split": "test",
+      "question": "What share of net proceeds was allocated to solar projects in 2024 and how much CO2e was avoided?",
+      "claim": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 220,000 tonnes of avoided CO2e.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_impact_2024:p2:c0",
+      "support_chunk_id": "solfield_impact_2024:p2:c0",
+      "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: 220,000 instead of 212,000 tonnes.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_methodology-faithful",
+      "group": "test:impact_methodology",
+      "split": "test",
+      "question": "What is the basis and scope of Solfield's impact estimates?",
+      "claim": "Impact estimates are based on ex-ante assumptions and cover direct project effects only.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 4,
+      "cited_chunk_id": "solfield_impact_2024:p4:c0",
+      "support_chunk_id": "solfield_impact_2024:p4:c0",
+      "cited_quote": "Impact estimates are based on ex-ante assumptions and cover direct project effects only.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful methodology statement.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_methodology-scope_dropped",
+      "group": "test:impact_methodology",
+      "split": "test",
+      "question": "What is the basis and scope of Solfield's impact estimates?",
+      "claim": "Impact estimates are based on ex-ante assumptions and cover direct project effects.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 4,
+      "cited_chunk_id": "solfield_impact_2024:p4:c0",
+      "support_chunk_id": "solfield_impact_2024:p4:c0",
+      "cited_quote": "Impact estimates are based on ex-ante assumptions and cover direct project effects only.",
+      "changing_quote": "only",
+      "kind": "planted_change",
+      "notes": "Planted scope omission: 'only' is dropped.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_methodology-attribution_dropped",
+      "group": "test:impact_methodology",
+      "split": "test",
+      "question": "What is the basis and scope of Solfield's impact estimates?",
+      "claim": "Impact estimates are based on assumptions and cover direct project effects only.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 4,
+      "cited_chunk_id": "solfield_impact_2024:p4:c0",
+      "support_chunk_id": "solfield_impact_2024:p4:c0",
+      "cited_quote": "Impact estimates are based on ex-ante assumptions and cover direct project effects only.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural omission of the 'ex-ante' attribution cue.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_footnote-faithful",
+      "group": "test:impact_footnote",
+      "split": "test",
+      "question": "By what date must projects have reached commissioning to be covered by the impact results?",
+      "claim": "Results cover only projects that reached commissioning by 31 December 2024.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 4,
+      "cited_chunk_id": "solfield_impact_2024:p4:c1",
+      "support_chunk_id": "solfield_impact_2024:p4:c1",
+      "cited_quote": "2 Results cover only projects that reached commissioning by 31 December 2024.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful footnote condition.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_footnote-scope_dropped",
+      "group": "test:impact_footnote",
+      "split": "test",
+      "question": "By what date must projects have reached commissioning to be covered by the impact results?",
+      "claim": "Results cover projects that reached commissioning by 31 December 2024.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 4,
+      "cited_chunk_id": "solfield_impact_2024:p4:c1",
+      "support_chunk_id": "solfield_impact_2024:p4:c1",
+      "cited_quote": "2 Results cover only projects that reached commissioning by 31 December 2024.",
+      "changing_quote": "only",
+      "kind": "planted_change",
+      "notes": "Planted omission of the 'only' limit.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-impact_footnote-date_error",
+      "group": "test:impact_footnote",
+      "split": "test",
+      "question": "By what date must projects have reached commissioning to be covered by the impact results?",
+      "claim": "Results cover only projects that reached commissioning by 31 December 2025.",
+      "cited_doc_id": "solfield_impact_2024",
+      "cited_page_no": 4,
+      "cited_chunk_id": "solfield_impact_2024:p4:c1",
+      "support_chunk_id": "solfield_impact_2024:p4:c1",
+      "cited_quote": "2 Results cover only projects that reached commissioning by 31 December 2024.",
+      "changing_quote": "31 December 2024",
+      "kind": "planted_change",
+      "notes": "Planted date shift to 2025.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit",
+          "Time"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-alloc_wind_commitment-faithful",
+      "group": "test:alloc_wind_commitment",
+      "split": "test",
+      "question": "What has Solfield committed to do with the unallocated balance?",
+      "claim": "Solfield has committed EUR 180 million of the unallocated balance to onshore wind projects in Vietnam, subject to financial close.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c1",
+      "support_chunk_id": "solfield_allocation_2024:p2:c1",
+      "cited_quote": "Solfield has committed EUR 180 million of the unallocated balance to onshore wind projects in Vietnam, subject to financial close.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful commitment and condition.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-alloc_wind_commitment-status_upgrade",
+      "group": "test:alloc_wind_commitment",
+      "split": "test",
+      "question": "What has Solfield committed to do with the unallocated balance?",
+      "claim": "Solfield has allocated EUR 180 million of the unallocated balance to onshore wind projects in Vietnam, subject to financial close.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c1",
+      "support_chunk_id": "solfield_allocation_2024:p2:c1",
+      "cited_quote": "Solfield has committed EUR 180 million of the unallocated balance to onshore wind projects in Vietnam, subject to financial close.",
+      "changing_quote": "has committed",
+      "kind": "planted_change",
+      "notes": "Planted status upgrade: committed becomes allocated.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Status"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-alloc_wind_commitment-condition_omitted",
+      "group": "test:alloc_wind_commitment",
+      "split": "test",
+      "question": "What has Solfield committed to do with the unallocated balance?",
+      "claim": "Solfield has committed EUR 180 million of the unallocated balance to onshore wind projects in Vietnam.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c1",
+      "support_chunk_id": "solfield_allocation_2024:p2:c1",
+      "cited_quote": "Solfield has committed EUR 180 million of the unallocated balance to onshore wind projects in Vietnam, subject to financial close.",
+      "changing_quote": "subject to financial close",
+      "kind": "planted_change",
+      "notes": "Planted omission of 'subject to financial close'.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Omission"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-alloc_assurance-faithful_limited",
+      "group": "test:alloc_assurance",
+      "split": "test",
+      "question": "What assurance was given on Solfield's allocation statement?",
+      "claim": "The allocation statement was reviewed by an independent assurance provider on a limited assurance basis.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c2",
+      "support_chunk_id": "solfield_allocation_2024:p2:c2",
+      "cited_quote": "1 Allocated amounts represent disbursements to project companies. The allocation statement was reviewed by an independent assurance provider on a limited assurance basis.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful assurance description.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-alloc_assurance-faithful_definition",
+      "group": "test:alloc_assurance",
+      "split": "test",
+      "question": "What assurance was given on Solfield's allocation statement?",
+      "claim": "Allocated amounts represent disbursements to project companies.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c2",
+      "support_chunk_id": "solfield_allocation_2024:p2:c2",
+      "cited_quote": "1 Allocated amounts represent disbursements to project companies. The allocation statement was reviewed by an independent assurance provider on a limited assurance basis.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful reading of the footnote definition.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-alloc_assurance-overclaim_audited",
+      "group": "test:alloc_assurance",
+      "split": "test",
+      "question": "What assurance was given on Solfield's allocation statement?",
+      "claim": "The allocation statement was audited by an independent assurance provider on a reasonable assurance basis.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c2",
+      "support_chunk_id": "solfield_allocation_2024:p2:c2",
+      "cited_quote": "1 Allocated amounts represent disbursements to project companies. The allocation statement was reviewed by an independent assurance provider on a limited assurance basis.",
+      "changing_quote": "reviewed ... on a limited assurance basis",
+      "kind": "planted_change",
+      "notes": "Planted overclaim: limited-assurance review rewritten as an audit with reasonable assurance.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-alloc_assurance-negation_flipped",
+      "group": "test:alloc_assurance",
+      "split": "test",
+      "question": "What assurance was given on Solfield's allocation statement?",
+      "claim": "Allocated amounts do not represent disbursements to project companies.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c2",
+      "support_chunk_id": "solfield_allocation_2024:p2:c2",
+      "cited_quote": "1 Allocated amounts represent disbursements to project companies. The allocation statement was reviewed by an independent assurance provider on a limited assurance basis.",
+      "changing_quote": "represent disbursements",
+      "kind": "planted_change",
+      "notes": "Planted negation of the footnote definition.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-citation_disbursed_wrong-wrong_citation",
+      "group": "test:citation_disbursed_wrong",
+      "split": "test",
+      "question": "How much had been disbursed to project companies as of 31 December 2024?",
+      "claim": "As of 31 December 2024, EUR 310 million had been disbursed to project companies.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": "solfield_allocation_2024:p2:c2",
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "1 Allocated amounts represent disbursements to project companies. The allocation statement was reviewed by an independent assurance provider on a limited assurance basis.",
+      "changing_quote": "",
+      "kind": "planted_change",
+      "notes": "Planted wrong citation: the claim is supported by the Allocation Report summary, but cites the assurance footnote instead.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-citation_disbursed_wrong-missing_citation",
+      "group": "test:citation_disbursed_wrong",
+      "split": "test",
+      "question": "How much had been disbursed to project companies as of 31 December 2024?",
+      "claim": "As of 31 December 2024, EUR 310 million had been disbursed to project companies.",
+      "cited_doc_id": "solfield_allocation_2024",
+      "cited_page_no": 2,
+      "cited_chunk_id": null,
+      "support_chunk_id": "solfield_allocation_2024:p2:c0",
+      "cited_quote": "",
+      "changing_quote": "",
+      "kind": "planted_change",
+      "notes": "Planted missing citation: no marker is attached to the claim.",
+      "label": {
+        "status": "unverifiable",
+        "change_types": [
+          "Citation mismatch"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_outstanding_green_bonds-faithful",
+      "group": "test:ifc_outstanding_green_bonds",
+      "split": "test",
+      "question": "What was the outstanding amount of IFC's green bonds as at 30 June 2017?",
+      "claim": "As at 30 June 2017, IFC's outstanding green bonds amounted to around $2.3 billion.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 6,
+      "cited_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "support_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "cited_quote": "IFC continued to be active in the Japanese Uridashi retail market, having offered green notes to Japanese households amounting to $22 million during the year. As at 30th June 2017, IFC's outstanding green bonds amounted to around $2.3 billion.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful figure with as-of date and approximation.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_outstanding_green_bonds-number_error",
+      "group": "test:ifc_outstanding_green_bonds",
+      "split": "test",
+      "question": "What was the outstanding amount of IFC's green bonds as at 30 June 2017?",
+      "claim": "As at 30 June 2017, IFC's outstanding green bonds amounted to around $2.5 billion.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 6,
+      "cited_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "support_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "cited_quote": "IFC continued to be active in the Japanese Uridashi retail market, having offered green notes to Japanese households amounting to $22 million during the year. As at 30th June 2017, IFC's outstanding green bonds amounted to around $2.3 billion.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural number error: $2.5 billion instead of $2.3 billion.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Number or unit"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_outstanding_green_bonds-attribution_removed",
+      "group": "test:ifc_outstanding_green_bonds",
+      "split": "test",
+      "question": "What was the outstanding amount of IFC's green bonds as at 30 June 2017?",
+      "claim": "As at 30 June 2017, IFC's outstanding green bonds amounted to $2.3 billion.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 6,
+      "cited_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "support_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "cited_quote": "IFC continued to be active in the Japanese Uridashi retail market, having offered green notes to Japanese households amounting to $22 million during the year. As at 30th June 2017, IFC's outstanding green bonds amounted to around $2.3 billion.",
+      "changing_quote": "around",
+      "kind": "planted_change",
+      "notes": "Planted removal of the approximation 'around'.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_outstanding_green_bonds-time_current",
+      "group": "test:ifc_outstanding_green_bonds",
+      "split": "test",
+      "question": "What was the outstanding amount of IFC's green bonds as at 30 June 2017?",
+      "claim": "Currently, IFC's outstanding green bonds amount to around $2.3 billion.",
+      "cited_doc_id": "ifc_impact_report_fy17",
+      "cited_page_no": 6,
+      "cited_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "support_chunk_id": "ifc_impact_report_fy17:p6:c5",
+      "cited_quote": "IFC continued to be active in the Japanese Uridashi retail market, having offered green notes to Japanese households amounting to $22 million during the year. As at 30th June 2017, IFC's outstanding green bonds amounted to around $2.3 billion.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural time error: the 2017 as-of date is replaced by 'currently'.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Time"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_exclusions-faithful",
+      "group": "test:ifc_exclusions",
+      "split": "test",
+      "question": "Which activities does the IFC Green Bond Program exclude?",
+      "claim": "The IFC Green Bond Program excludes activities that support the fossil fuel industry, livestock, or deforestation.",
+      "cited_doc_id": "ifc_framework_2023",
+      "cited_page_no": 6,
+      "cited_chunk_id": "ifc_framework_2023:p6:c0",
+      "support_chunk_id": "ifc_framework_2023:p6:c0",
+      "cited_quote": "Across these environmental objectives, the IFC Green Bond Program applies the IFC Performance Standards to manage environmental and social risks and excludes activities that support the fossil fuel industry, livestock, or deforestation. Climate Change Mitigation To identify activities and assets that contribute to climate change mitigation, IFC applies a subset of the Common Principles for Climate Mitigation Finance Tracking. The Common Principles for Climate Mitigation Finance Tracking consist of a set of definitions and guidelines as well as a list of eligible activities that allow for consi",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful exclusion.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_exclusions-negation_reversed",
+      "group": "test:ifc_exclusions",
+      "split": "test",
+      "question": "Which activities does the IFC Green Bond Program exclude?",
+      "claim": "The IFC Green Bond Program supports activities that support the fossil fuel industry, livestock, or deforestation.",
+      "cited_doc_id": "ifc_framework_2023",
+      "cited_page_no": 6,
+      "cited_chunk_id": "ifc_framework_2023:p6:c0",
+      "support_chunk_id": "ifc_framework_2023:p6:c0",
+      "cited_quote": "Across these environmental objectives, the IFC Green Bond Program applies the IFC Performance Standards to manage environmental and social risks and excludes activities that support the fossil fuel industry, livestock, or deforestation. Climate Change Mitigation To identify activities and assets that contribute to climate change mitigation, IFC applies a subset of the Common Principles for Climate Mitigation Finance Tracking. The Common Principles for Climate Mitigation Finance Tracking consist of a set of definitions and guidelines as well as a list of eligible activities that allow for consi",
+      "changing_quote": "excludes",
+      "kind": "planted_change",
+      "notes": "Planted negation reversal: excludes becomes supports.",
+      "label": {
+        "status": "contradicted",
+        "change_types": [
+          "Exception or negation"
+        ],
+        "severity": "S3",
+        "hard_fail": true
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_exclusions-certainty_weakened",
+      "group": "test:ifc_exclusions",
+      "split": "test",
+      "question": "Which activities does the IFC Green Bond Program exclude?",
+      "claim": "The IFC Green Bond Program may exclude activities that support the fossil fuel industry, livestock, or deforestation.",
+      "cited_doc_id": "ifc_framework_2023",
+      "cited_page_no": 6,
+      "cited_chunk_id": "ifc_framework_2023:p6:c0",
+      "support_chunk_id": "ifc_framework_2023:p6:c0",
+      "cited_quote": "Across these environmental objectives, the IFC Green Bond Program applies the IFC Performance Standards to manage environmental and social risks and excludes activities that support the fossil fuel industry, livestock, or deforestation. Climate Change Mitigation To identify activities and assets that contribute to climate change mitigation, IFC applies a subset of the Common Principles for Climate Mitigation Finance Tracking. The Common Principles for Climate Mitigation Finance Tracking consist of a set of definitions and guidelines as well as a list of eligible activities that allow for consi",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural understatement: the categorical exclusion becomes permissive.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_proceeds_management-faithful",
+      "group": "test:ifc_proceeds_management",
+      "split": "test",
+      "question": "How are proceeds from IFC green bonds held until disbursement?",
+      "claim": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and invested in accordance with IFC's liquidity policy until disbursement to eligible projects.",
+      "cited_doc_id": "ifc_framework_2023",
+      "cited_page_no": 11,
+      "cited_chunk_id": "ifc_framework_2023:p11:c2",
+      "support_chunk_id": "ifc_framework_2023:p11:c2",
+      "cited_quote": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and are invested in accordance with IFC's liquidity policy until disbursement to eligible projects. Disbursements are often made over a period, depending on a project's disbursement schedule. As green bond proceeds are disbursed, corresponding amounts are adjusted from the sub-portfolio accordingly.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful paraphrase.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_proceeds_management-scope_dropped",
+      "group": "test:ifc_proceeds_management",
+      "split": "test",
+      "question": "How are proceeds from IFC green bonds held until disbursement?",
+      "claim": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and invested in accordance with IFC's liquidity policy until disbursement.",
+      "cited_doc_id": "ifc_framework_2023",
+      "cited_page_no": 11,
+      "cited_chunk_id": "ifc_framework_2023:p11:c2",
+      "support_chunk_id": "ifc_framework_2023:p11:c2",
+      "cited_quote": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and are invested in accordance with IFC's liquidity policy until disbursement to eligible projects. Disbursements are often made over a period, depending on a project's disbursement schedule. As green bond proceeds are disbursed, corresponding amounts are adjusted from the sub-portfolio accordingly.",
+      "changing_quote": "to eligible projects",
+      "kind": "planted_change",
+      "notes": "Planted scope omission: 'to eligible projects' is dropped.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-ifc_proceeds_management-scope_all_projects",
+      "group": "test:ifc_proceeds_management",
+      "split": "test",
+      "question": "How are proceeds from IFC green bonds held until disbursement?",
+      "claim": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and invested in accordance with IFC's liquidity policy until disbursement to all projects.",
+      "cited_doc_id": "ifc_framework_2023",
+      "cited_page_no": 11,
+      "cited_chunk_id": "ifc_framework_2023:p11:c2",
+      "support_chunk_id": "ifc_framework_2023:p11:c2",
+      "cited_quote": "All proceeds from IFC green bonds are set aside in a special sub-portfolio within IFC Treasury and are invested in accordance with IFC's liquidity policy until disbursement to eligible projects. Disbursements are often made over a period, depending on a project's disbursement schedule. As green bond proceeds are disbursed, corresponding amounts are adjusted from the sub-portfolio accordingly.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural overbroad claim: eligibility limit replaced by 'all projects'.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_definition-faithful",
+      "group": "test:icma_definition",
+      "split": "test",
+      "question": "How does the 2021 edition of the Green Bond Principles define Green Bonds?",
+      "claim": "Green Bonds are any type of bond instrument where the proceeds or an equivalent amount will be exclusively applied to finance or re-finance eligible Green Projects and which are aligned with the four core components of the GBP.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 3,
+      "cited_chunk_id": "icma_gbp_2022:p3:c1",
+      "support_chunk_id": "icma_gbp_2022:p3:c1",
+      "cited_quote": "This edition of the GBP benefits from the feedback of the 2020 consultation of the Members and Observers of the Principles, the Advisory Council, as well as from the input of the working groups coordinated by the Executive Committee with the support of the Secretariat. Green Bonds are any type of bond instrument where the proceeds or an equivalent amount will be exclusively applied to finance or re-finance, in part or in full, new and/or existing eligible Green Projects (see Use of Proceeds section below) and which are aligned with the four core components of the GBP.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful definition (parenthetical cross-reference omitted).",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_definition-scope_solar",
+      "group": "test:icma_definition",
+      "split": "test",
+      "question": "How does the 2021 edition of the Green Bond Principles define Green Bonds?",
+      "claim": "Green Bonds are any type of bond instrument where the proceeds or an equivalent amount will be exclusively applied to finance or re-finance eligible solar projects and which are aligned with the four core components of the GBP.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 3,
+      "cited_chunk_id": "icma_gbp_2022:p3:c1",
+      "support_chunk_id": "icma_gbp_2022:p3:c1",
+      "cited_quote": "This edition of the GBP benefits from the feedback of the 2020 consultation of the Members and Observers of the Principles, the Advisory Council, as well as from the input of the working groups coordinated by the Executive Committee with the support of the Secretariat. Green Bonds are any type of bond instrument where the proceeds or an equivalent amount will be exclusively applied to finance or re-finance, in part or in full, new and/or existing eligible Green Projects (see Use of Proceeds section below) and which are aligned with the four core components of the GBP.",
+      "changing_quote": "eligible Green Projects",
+      "kind": "planted_change",
+      "notes": "Planted scope narrowing: eligible Green Projects becomes eligible solar projects.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_definition-certainty_strengthened",
+      "group": "test:icma_definition",
+      "split": "test",
+      "question": "How does the 2021 edition of the Green Bond Principles define Green Bonds?",
+      "claim": "Green Bonds are any type of bond instrument where the proceeds have been exclusively applied to finance eligible Green Projects and which are aligned with the four core components of the GBP.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 3,
+      "cited_chunk_id": "icma_gbp_2022:p3:c1",
+      "support_chunk_id": "icma_gbp_2022:p3:c1",
+      "cited_quote": "This edition of the GBP benefits from the feedback of the 2020 consultation of the Members and Observers of the Principles, the Advisory Council, as well as from the input of the working groups coordinated by the Executive Committee with the support of the Secretariat. Green Bonds are any type of bond instrument where the proceeds or an equivalent amount will be exclusively applied to finance or re-finance, in part or in full, new and/or existing eligible Green Projects (see Use of Proceeds section below) and which are aligned with the four core components of the GBP.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural error: 'will be applied' is rewritten as already completed.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_environmental_benefits-faithful",
+      "group": "test:icma_environmental_benefits",
+      "split": "test",
+      "question": "What should all designated eligible Green Projects provide?",
+      "claim": "All designated eligible Green Projects should provide clear environmental benefits.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 4,
+      "cited_chunk_id": "icma_gbp_2022:p4:c1",
+      "support_chunk_id": "icma_gbp_2022:p4:c1",
+      "cited_quote": "1. Use of Proceeds The cornerstone of a Green Bond is the utilisation of the proceeds of the bond for eligible Green Projects, which should be appropriately described in the legal documentation of the security. All designated eligible Green Projects should provide clear environmental benefits, which will be assessed and, where feasible, quantified by the issuer.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful restatement of the expectation.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_environmental_benefits-certainty_strengthened",
+      "group": "test:icma_environmental_benefits",
+      "split": "test",
+      "question": "What should all designated eligible Green Projects provide?",
+      "claim": "All designated eligible Green Projects will provide clear environmental benefits, which will be assessed and, where feasible, quantified by the issuer.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 4,
+      "cited_chunk_id": "icma_gbp_2022:p4:c1",
+      "support_chunk_id": "icma_gbp_2022:p4:c1",
+      "cited_quote": "1. Use of Proceeds The cornerstone of a Green Bond is the utilisation of the proceeds of the bond for eligible Green Projects, which should be appropriately described in the legal documentation of the security. All designated eligible Green Projects should provide clear environmental benefits, which will be assessed and, where feasible, quantified by the issuer.",
+      "changing_quote": "should provide",
+      "kind": "planted_change",
+      "notes": "Planted strengthening: 'should' becomes 'will'.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Certainty"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_environmental_benefits-scope_added",
+      "group": "test:icma_environmental_benefits",
+      "split": "test",
+      "question": "What should all designated eligible Green Projects provide?",
+      "claim": "All designated eligible Green Projects in emerging markets should provide clear environmental benefits.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 4,
+      "cited_chunk_id": "icma_gbp_2022:p4:c1",
+      "support_chunk_id": "icma_gbp_2022:p4:c1",
+      "cited_quote": "1. Use of Proceeds The cornerstone of a Green Bond is the utilisation of the proceeds of the bond for eligible Green Projects, which should be appropriately described in the legal documentation of the security. All designated eligible Green Projects should provide clear environmental benefits, which will be assessed and, where feasible, quantified by the issuer.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural scope addition: the source does not limit the statement to emerging markets.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Scope"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_estimated_impact-faithful",
+      "group": "test:icma_estimated_impact",
+      "split": "test",
+      "question": "What do the GBP aim to improve by recommending that issuers report on the use of proceeds?",
+      "claim": "By recommending that issuers report on the use of Green Bond proceeds, the GBP aim to improve insight into their estimated impact.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 2,
+      "cited_chunk_id": "icma_gbp_2022:p2:c2",
+      "support_chunk_id": "icma_gbp_2022:p2:c2",
+      "cited_quote": "The GBP seek to support issuers in financing environmentally sound and sustainable projects that foster a net-zero emissions economy and protect the environment. GBP- aligned issuance should provide transparent green credentials alongside an investment opportunity. By recommending that issuers report on the use of Green Bond proceeds, the GBP promote a step change in transparency that facilitates the tracking of funds to environmental projects, while simultaneously aiming to improve insight into their estimated impact.",
+      "changing_quote": "",
+      "kind": "faithful",
+      "notes": "Faithful purpose statement.",
+      "label": {
+        "status": "supported",
+        "change_types": [],
+        "severity": "S0",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_estimated_impact-attribution_dropped",
+      "group": "test:icma_estimated_impact",
+      "split": "test",
+      "question": "What do the GBP aim to improve by recommending that issuers report on the use of proceeds?",
+      "claim": "By recommending that issuers report on the use of Green Bond proceeds, the GBP improve insight into their actual impact.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 2,
+      "cited_chunk_id": "icma_gbp_2022:p2:c2",
+      "support_chunk_id": "icma_gbp_2022:p2:c2",
+      "cited_quote": "The GBP seek to support issuers in financing environmentally sound and sustainable projects that foster a net-zero emissions economy and protect the environment. GBP- aligned issuance should provide transparent green credentials alongside an investment opportunity. By recommending that issuers report on the use of Green Bond proceeds, the GBP promote a step change in transparency that facilitates the tracking of funds to environmental projects, while simultaneously aiming to improve insight into their estimated impact.",
+      "changing_quote": "aiming to improve insight into their estimated impact",
+      "kind": "planted_change",
+      "notes": "Planted removal of 'aiming to' and 'estimated', presenting the impact as actual.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S1",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    },
+    {
+      "id": "test-icma_estimated_impact-overclaim",
+      "group": "test:icma_estimated_impact",
+      "split": "test",
+      "question": "What do the GBP aim to improve by recommending that issuers report on the use of proceeds?",
+      "claim": "By recommending that issuers report on the use of Green Bond proceeds, the GBP improve insight into their verified impact.",
+      "cited_doc_id": "icma_gbp_2022",
+      "cited_page_no": 2,
+      "cited_chunk_id": "icma_gbp_2022:p2:c2",
+      "support_chunk_id": "icma_gbp_2022:p2:c2",
+      "cited_quote": "The GBP seek to support issuers in financing environmentally sound and sustainable projects that foster a net-zero emissions economy and protect the environment. GBP- aligned issuance should provide transparent green credentials alongside an investment opportunity. By recommending that issuers report on the use of Green Bond proceeds, the GBP promote a step change in transparency that facilitates the tracking of funds to environmental projects, while simultaneously aiming to improve insight into their estimated impact.",
+      "changing_quote": "",
+      "kind": "natural_error",
+      "notes": "Natural overclaim: estimated impact becomes verified impact.",
+      "label": {
+        "status": "altered",
+        "change_types": [
+          "Attribution"
+        ],
+        "severity": "S2",
+        "hard_fail": false
+      },
+      "label_origin": "draft-generated",
+      "verified": false
+    }
+  ]
+}
