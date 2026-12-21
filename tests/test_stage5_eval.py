@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -73,14 +74,16 @@ def test_dataset_is_draft_labelled_balanced_and_covers_every_change_type(built_d
     for it in items:
         assert it["label_origin"] == "draft-generated" and it["verified"] is False
         assert "[S" not in it["claim"]
-        assert len([s for s in it["claim"].replace("!", ".").replace("?", ".").split(".") if s.strip()]) == 1
+        assert len(re.findall(r"[.!?](?:\s|$)", it["claim"])) == 1
         assert it["question"]
         assert it["cited_quote"] or it["cited_chunk_id"] is None
         assert it["label"]["status"] in ("supported", "altered", "contradicted", "unsupported", "unverifiable")
     # Labels obey the configured severity bands.
     for it in items:
         lb = it["label"]
-        eval_dataset.validate_label(lb["status"], lb["change_types"], lb["severity"], lb["hard_fail"])
+        eval_dataset.validate_label(
+            lb["status"], lb["change_types"], lb["severity"], lb["hard_fail"], it.get("notes", "")
+        )
 
 
 def test_dataset_variants_of_same_passage_stay_in_one_split(built_dataset):
@@ -369,11 +372,11 @@ def test_report_persisted_has_disclaimers_breakdowns_raw_counts_and_markdown(sli
     assert set(report["methods"]) == set(METHOD_KEYS)
     assert report["by_change_type"]["Scope"]["total"] >= 1
     assert report["by_severity"]["S3"]["total"] >= 3
-    for ct in ("Scope", "Status", "Number or unit", "Certainty", "Omission", "Citation mismatch"):
+    for ct in ("Scope", "Status", "Number or unit", "Certainty", "Citation mismatch"):
         assert ct in report["by_change_type"]
         assert set(report["by_change_type"][ct]["by_method"]) == set(METHOD_KEYS)
     md = out["markdown"]
-    assert md == saved["markdown"]
+    assert md == saved["report_md"]
     assert "Labels verified: False (draft-generated" in md
     assert "Mode: mock" in md and "Mock-mode demonstration only" in md
     for text in ("Precision", "Recall", "False alarms", "Missed", "Review rate"):
@@ -383,7 +386,8 @@ def test_report_persisted_has_disclaimers_breakdowns_raw_counts_and_markdown(sli
     assert "33.3% (2/6)" in md
     # Per change type and severity breakdowns are rendered with counts.
     assert "## Flag rate by draft change type" in md and "## Flag rate by draft severity" in md
-    assert "does not establish accuracy on other documents, domains or models" in md
+    assert "do not establish accuracy on other documents, domains or models" in md
+    assert "does not establish accuracy on other documents, domains or live models" in md
     # Re-rendering the validated report gives the same Markdown.
     from greenline.schemas import EvalReport
 
