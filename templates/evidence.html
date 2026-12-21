@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+{% block title %}Evidence{% endblock %}
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div>
+      <div class="eyebrow text-forest">Screen 02 · Evidence</div>
+      <h1 class="serif-display text-[44px] sm:text-[54px] leading-[1] mt-2 text-ink">What was claimed.<br>What the source says.</h1>
+    </div>
+    <p class="text-[14px] leading-relaxed text-ink/65 max-w-xl">
+      Claim and source page side by side. The supported span is highlighted at its exact character offsets. Footnotes,
+      definitions and exceptions found in the same document are linked next to the primary sentence. Every difference
+      is shown with its change type and severity.
+    </p>
+  </div>
+
+  {% if empty or not run %}
+  <div class="card mt-8 p-8 text-center">
+    <h2 class="serif-display text-[32px] text-ink">Nothing to compare yet</h2>
+    <p class="text-[13.5px] text-ink/60 mt-2 max-w-xl mx-auto">Run a question on the Ask screen first. Released and held claims then appear here with their exact source spans and highlighted differences.</p>
+    <a class="btn btn-dark btn-sm mt-5" href="{{ url_for('ask') }}">Open Ask</a>
+  </div>
+  {% else %}
+
+  <!-- run strip -->
+  <div class="card mt-7 p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="eyebrow text-forest">Run #{{ run.meta.id }}</span>
+      <span class="chip {{ decision_class(run.decision) }}">{{ decision_label(run.decision) }}</span>
+      <span class="chip {{ sev_class(run.severity) }}">{{ run.severity }}</span>
+      <span class="chip chip-neutral">{{ run.meta.mode }} mode</span>
+      {% if run.meta.retest_of %}<a class="chip chip-neutral hover:border-ink" href="{{ url_for('ask', run=run.meta.retest_of) }}">Retest of run #{{ run.meta.retest_of }}</a>{% endif %}
+      <a class="ml-auto text-[12px] font-semibold text-forest hover:underline" href="{{ url_for('ask', run=run.meta.id) }}">Open full run →</a>
+    </div>
+    <div class="text-[14.5px] font-semibold text-ink mt-2">{{ run.meta.question }}</div>
+    <div class="text-[12.5px] text-ink/55 mt-0.5">{{ run.meta.provider }} / {{ run.meta.model }} · {{ run.meta.created_at[:16].replace('T', ' ') }} · {{ run.meta.duration_ms }} ms</div>
+  </div>
+
+  <!-- claim tabs -->
+  {% if run.claims|length > 1 or (claim is none and run.claims) %}
+  <div class="flex flex-wrap gap-2 mt-5">
+    {% for cc in run.claims %}
+    <a class="tab {{ 'active' if claim and cc.claim.index == claim.claim.index else '' }}" href="{{ url_for('evidence', run=run.meta.id, claim=cc.claim.index) }}">
+      <span class="mono">{{ cc.claim.id }}</span>
+      {{ cc.status }} · {{ cc.severity }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ============================================================ CLAIM VIEW -->
+  {% if claim %}
+  <div class="mt-6">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="chip {{ status_class(claim.status) }}">{{ claim.status }}</span>
+      <span class="chip {{ sev_class(claim.severity) }}">{{ claim.severity }}</span>
+      <span class="chip {{ decision_class(claim.decision) }}">{{ decision_label(claim.decision) }}</span>
+      <span class="chip chip-neutral">Score {{ '%.1f'|format(claim.score) if claim.score is not none else 'n/a' }} / 100</span>
+      {% for ct in claim.change_types %}<span class="chip bg-white text-ink border-black/20">{{ ct }}</span>{% endfor %}
+      <span class="chip chip-neutral">Failure stage: {{ stage_label(claim.remediation.failure_stage) }}</span>
+    </div>
+    <h2 class="serif-display text-[34px] sm:text-[42px] leading-[1.08] mt-3 text-ink max-w-5xl">{{ claim.claim.text }}</h2>
+    <p class="text-[13px] text-ink/55 mt-2">
+      Claim <span class="mono">{{ claim.claim.id }}</span> · markers
+      {% if claim.claim.citation_markers %}{% for m in claim.claim.citation_markers %}[{{ m }}]{% if not loop.last %} {% endif %}{% endfor %}{% else %}<span class="text-red-700 font-semibold">none</span>{% endif %}
+      · cited {{ claim.claim.cited_chunk_ids|join(', ') if claim.claim.cited_chunk_ids else 'n/a' }}
+      {% if not claim.cited_ok %}· <span class="text-red-700 font-semibold">citation does not point at the supporting passage</span>{% endif %}
+    </p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-5 mt-6 items-start">
+    <!-- LEFT: claim, differences, checks -->
+    <div class="space-y-5">
+      <div class="card p-5 lg:p-6">
+        <div class="flex items-center justify-between gap-3">
+          <div class="eyebrow text-ink/50">Claim analysis</div>
+          <span class="chip chip-neutral">semantic: {{ claim.semantic.relation if claim.semantic else 'n/a' }}{% if claim.semantic_verified %} · quotes verified{% endif %}</span>
+        </div>
+        <p class="text-[14px] leading-relaxed text-ink/80 mt-3">{{ claim.rationale }}</p>
+        {% if claim.semantic_error %}
+        <div class="mt-3 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-[12.5px] text-red-900">
+          Semantic checker error: {{ claim.semantic_error }}. The claim is held and cannot be released.
+        </div>
+        {% endif %}
+        {% if claim.semantic and claim.semantic.difference_summary %}
+        <div class="mt-3 rounded-xl bg-[#FBF9F1] border border-line px-3.5 py-2.5">
+          <div class="kv-k">Checker summary</div>
+          <div class="text-[12.5px] text-ink/75 leading-relaxed mt-1">{{ claim.semantic.difference_summary }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card p-5 lg:p-6">
+        <div class="eyebrow text-ink/50">Differences · how much it matters</div>
+        {% if claim.differences %}
+        <div class="mt-3 overflow-x-auto border border-line rounded-xl">
+          <table class="grid">
+            <thead><tr><th>Change type</th><th>Claim says</th><th>Source says</th><th>Severity &amp; note</th></tr></thead>
+            <tbody>
+              {% for d in claim.differences %}
+              <tr>
+                <td class="whitespace-nowrap"><span class="chip chip-neutral">{{ d.change_type or 'Difference' }}</span></td>
+                <td class="diff-claimed max-w-[210px] text-[12.5px]">{{ d.claimed }}</td>
+                <td class="diff-source max-w-[210px] text-[12.5px]">{{ d.source_says }}</td>
+                <td class="min-w-[190px]">
+                  {% if d.severity %}<span class="chip {{ sev_class(d.severity) }}">{{ d.severity }} · {{ decision_label({'S0': 'release', 'S1': 'release_with_warning', 'S2': 'hold_for_review', 'S3': 'block_and_escalate'}[d.severity]) }}</span>{% endif %}
+                  <div class="text-[12px] text-ink/60 mt-1">{{ d.note }}</div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-[13px] text-ink/60 mt-3">No meaning-changing difference was detected. The claim still needs a verified span and a completed checker run before it can be released.</p>
+        {% endif %}
+
+        {% if claim.det_findings %}
+        <div class="mt-5">
+          <div class="eyebrow text-ink/50">Checks that fired</div>
+          <ul class="mt-2 space-y-2">
+            {% for f in claim.det_findings %}
+            <li class="rounded-xl border border-line px-3.5 py-2.5 text-[12.5px] leading-relaxed bg-[#FCFBF6]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="mono text-[11px] text-ink/55">{{ f.code }}</span>
+                {% if f.change_type %}<span class="chip chip-neutral">{{ f.change_type }}</span>{% endif %}
+                <span class="chip chip-neutral">{{ f.dimension.replace('_', ' ') }}</span>
+                {% if f.rating is not none %}<span class="chip chip-neutral">rating {{ '%.1f'|format(f.rating) }}</span>{% endif %}
+                {% if f.severity %}<span class="chip {{ sev_class(f.severity) }}">{{ f.severity }}</span>{% endif %}
+                {% if f.hard_fail %}<span class="chip chip-block">hard fail</span>{% endif %}
+              </div>
+              <div class="text-ink/75 mt-1">{{ f.detail }}</div>
+              {% if f.claimed_value or f.source_value %}
+              <div class="mt-1 text-[12px] text-ink/55">claimed: <span class="diff-claimed px-1 rounded">{{ f.claimed_value or '(none)' }}</span> · source: <span class="diff-source px-1 rounded">{{ f.source_value or '(none)' }}</span></div>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+
+      <details class="card p-5 lg:p-6">
+        <summary class="arrow eyebrow text-ink/50">Score breakdown · score {{ '%.1f'|format(claim.score) if claim.score is not none else 'n/a' }} / 100 · applicable weight {{ claim.score_breakdown.applicable_weight|int }}</summary>
+        <div class="mt-3 overflow-x-auto border border-line rounded-xl">
+          <table class="grid">
+            <thead><tr><th>Dimension</th><th>Weight</th><th>Rating</th><th>Weighted</th><th>Why</th></tr></thead>
+            <tbody>
+              {% for d in claim.score_breakdown.dimensions %}
+              <tr class="{{ 'opacity-45' if d.rating is none else '' }}">
+                <td class="font-semibold">{{ d.label }}<div class="mono text-[10.5px] text-ink/45 font-normal">{{ d.dimension }}</div></td>
+                <td class="mono">{{ d.weight }}</td>
+                <td class="mono">{{ '%.1f'|format(d.rating) if d.rating is not none else 'n/a' }}</td>
+                <td class="mono">{{ '%.1f'|format(d.weighted) if d.weighted is not none else 'removed' }}</td>
+                <td class="text-[12px] text-ink/60">{{ d.note }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if claim.score_breakdown.hard_fail %}
+        <div class="mt-3 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-[12.5px] text-red-900">
+          <strong>Hard fail.</strong> The claim cannot be released regardless of score.
+          <ul class="list-disc pl-5 mt-1">{% for r in claim.score_breakdown.hard_fail_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        <p class="text-[12px] text-ink/50 mt-3">Ratings are 0, 0.5 or 1. Dimensions that do not apply are removed and the remaining weights are rescaled to 100. Severity is configured separately in <span class="mono">greenline/rules.yaml</span>.</p>
+      </details>
+
+      <div class="card p-5 lg:p-6">
+        <div class="eyebrow text-ink/50">Remediation and next action</div>
+        {% if claim.remediation.status == 'not_required' %}
+        <p class="text-[13.5px] text-ink/70 mt-2">No action required. The claim was released and logged with its verified span.</p>
+        {% else %}
+        <div class="grid sm:grid-cols-2 gap-3 mt-3">
+          <div><div class="kv-k">Failure stage</div><div class="kv-v">{{ stage_label(claim.remediation.failure_stage) }}</div></div>
+          <div><div class="kv-k">Owner</div><div class="kv-v">{{ claim.remediation.owner }}</div></div>
+          <div><div class="kv-k">Due date</div><div class="kv-v">{{ claim.remediation.due_date }}</div></div>
+          <div><div class="kv-k">Status</div><div class="kv-v">{{ claim.remediation.status.replace('_', ' ') }}</div></div>
+        </div>
+        <div class="mt-3"><div class="kv-k">Suggested fix</div><div class="text-[13px] text-ink/80 mt-1 leading-relaxed">{{ claim.remediation.suggested_fix }}</div></div>
+        {% if claim.remediation.retest_result %}
+        <div class="mt-3 rounded-xl bg-[#FBF9F1] border border-line px-3.5 py-2.5">
+          <div class="kv-k">Latest retest (run #{{ claim.remediation.retest_run_id }})</div>
+          <div class="text-[12.5px] text-ink/75 mt-1">{{ claim.remediation.retest_result }}</div>
+        </div>
+        {% endif %}
+        {% if claim.remediation.status == 'overridden' %}
+        <div class="mt-3 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-[12.5px] text-amber-950">
+          <strong>Reviewer override.</strong> {{ claim.remediation.overridden_by }} changed the decision from
+          {{ decision_label(claim.remediation.original_decision) }} to {{ decision_label(claim.remediation.override_decision) }}.
+          Written reason: “{{ claim.remediation.override_reason }}”
+        </div>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RIGHT: source pages with highlights -->
+    <div class="space-y-5">
+      <div class="eyebrow text-ink/50">Source pages · exact highlighted spans</div>
+      {% if not source_cards %}
+      <div class="card p-5 text-[13px] text-ink/60 border-amber-300 bg-amber-50">
+        No verified source span is attached to this claim. It cannot be released until it links to an exact passage on a parsed page.
+      </div>
+      {% endif %}
+      {% for card in source_cards %}
+      <article class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-line flex flex-wrap items-start justify-between gap-3 bg-[#FCFBF6]">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="chip chip-dark">PAGE {{ card.page_no }}</span>
+              {% if 'SYNTHETIC' in card.doc_title %}<span class="chip chip-neutral">SYNTHETIC</span>{% endif %}
+              {% for sp in card.spans %}<span class="chip hl-chip-{{ sp.role }} chip-neutral">{{ role_label(sp.role) }}</span>{% endfor %}
+            </div>
+            <div class="text-[14px] font-bold text-ink mt-2 leading-snug">{{ card.doc_title }}</div>
+            <div class="text-[12px] text-ink/55 mt-0.5">{{ card.doc_date or 'date not stated' }} · doc <span class="mono">{{ card.doc_id }}</span></div>
+          </div>
+          <div class="text-right text-[11px] text-ink/50">
+            <div>page quality <span class="mono font-semibold {{ 'text-red-700' if card.quality < 0.5 else 'text-emerald-700' }}">{{ '%.2f'|format(card.quality) }}</span></div>
+            {% if card.flags %}<div class="mt-0.5">flags: {{ card.flags|join(', ') }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="p-5">
+          {% if card.page_missing %}
+          <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-[12.5px] text-red-900">The cited page is missing from the document store. This evidence cannot be verified.</div>
+          {% else %}
+          <div class="rounded-xl border border-line bg-[#FDFCF7] p-4 page-text">{{ card.excerpt_html }}</div>
+          <div class="flex flex-wrap gap-1.5 mt-3">
+            <span class="hl hl-primary px-1.5 py-0.5 rounded text-[11px] font-semibold">primary</span>
+            <span class="hl hl-definition px-1.5 py-0.5 rounded text-[11px] font-semibold">definition</span>
+            <span class="hl hl-footnote px-1.5 py-0.5 rounded text-[11px] font-semibold">footnote</span>
+            <span class="hl hl-exception px-1.5 py-0.5 rounded text-[11px] font-semibold">exception / condition</span>
+            <span class="hl hl-supporting px-1.5 py-0.5 rounded text-[11px] font-semibold">supporting</span>
+          </div>
+          <details class="mt-3">
+            <summary class="arrow text-[12px] font-semibold text-forest">Show the full page text ({{ card.char_count }} characters)</summary>
+            <div class="rounded-xl border border-line bg-[#FDFCF7] p-4 page-text mt-2 max-h-[420px] overflow-y-auto">{{ card.full_html }}</div>
+          </details>
+          <div class="mt-4 space-y-2">
+            {% for sp in card.spans %}
+            <div class="rounded-xl border border-line px-3.5 py-2.5 text-[12px] leading-relaxed bg-white">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="chip chip-neutral">{{ role_label(sp.role) }}</span>
+                <span class="chip {{ 'chip-release' if sp.verified else 'chip-block' }}">{{ 'span verified' if sp.verified else 'span NOT verified' }}</span>
+                <span class="mono text-[10.5px] text-ink/50">chars {{ sp.char_start }}–{{ sp.char_end }}</span>
+              </div>
+              <div class="mt-1.5 text-ink/75">“{{ sp.quote[:420] }}{% if sp.quote|length > 420 %}…{% endif %}”</div>
+              {% if sp.note %}<div class="mt-1 text-[11.5px] text-ink/50">{{ sp.note }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+
+      {% if conflict_cards %}
+      <div class="card border-amber-300 bg-amber-50/60 p-5 lg:p-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="chip chip-hold">SOURCE CONFLICT · UNRESOLVED</span>
+          <span class="chip chip-hold">S2 · hold for review</span>
+        </div>
+        <h3 class="serif-display text-[28px] leading-none mt-3 text-ink">The documents disagree. GreenLine shows both.</h3>
+        <p class="text-[12.5px] text-ink/65 mt-2">A cross-document numeric conflict is never silently resolved. The claim stays on hold until an issuer reconciliation with as-of dates is published.</p>
+        {% for cc in conflict_cards %}
+        <div class="mt-4">
+          <div class="text-[12px] font-bold text-amber-950">{{ cc.metric }}</div>
+          <div class="grid sm:grid-cols-2 gap-3 mt-2">
+            <div class="rounded-xl bg-white border border-amber-200 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="serif-display text-[32px] leading-none text-ink">{{ cc.a.value }}</span>
+                <span class="chip chip-neutral">p.{{ cc.a.page_no }}</span>
+              </div>
+              <div class="text-[11.5px] text-ink/55 mt-1">{{ cc.a.doc_title }}</div>
+              <div class="text-[12px] leading-relaxed text-ink/75 mt-2">{{ cc.a.html }}</div>
+            </div>
+            <div class="rounded-xl bg-white border border-amber-200 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="serif-display text-[32px] leading-none text-ink">{{ cc.b.value }}</span>
+                <span class="chip chip-neutral">p.{{ cc.b.page_no }}</span>
+              </div>
+              <div class="text-[11.5px] text-ink/55 mt-1">{{ cc.b.doc_title }}</div>
+              <div class="text-[12px] leading-relaxed text-ink/75 mt-2">{{ cc.b.html }}</div>
+            </div>
+          </div>
+          {% if cc.detail %}<div class="text-[12px] text-ink/60 mt-2">{{ cc.detail }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- retest -->
+  <form method="post" action="{{ url_for('retest', run_id=run.meta.id) }}" class="card p-6 mt-8" id="retest">
+    <div class="grid lg:grid-cols-[1fr_1.2fr] gap-6 items-start">
+      <div>
+        <div class="eyebrow text-forest">Retest the corrected answer</div>
+        <h3 class="serif-display text-[30px] leading-[1.02] mt-1 text-ink">Fix the wording, rerun the proof, keep the audit trail.</h3>
+        <p class="text-[12.5px] leading-relaxed text-ink/60 mt-3">Submitting a corrected answer creates a new run linked to run #{{ run.meta.id }}. The retest outcome is written next to every open finding on this run. The original decision is not overwritten.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('findings', run=run.meta.id) }}">Findings for this run</a>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('ask', run=run.meta.id) }}">Full run and audit log</a>
+        </div>
+      </div>
+      <div>
+        <label for="corrected_answer" class="eyebrow text-ink/50">Corrected answer</label>
+        <textarea id="corrected_answer" name="corrected_answer" rows="4" required class="field mt-2 text-[13.5px]">{{ retest_prefill }}</textarea>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <button type="submit" class="btn btn-forest">Retest corrected answer</button>
+          {% if retest_prefill %}<span class="text-[12px] text-ink/50">Prefilled with the scripted corrected answer for this demo.</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {% elif answer_finding %}
+  <!-- ============================================================ ANSWER-LEVEL FINDING VIEW -->
+  {% set f = answer_finding %}
+  <div class="mt-6">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="chip chip-neutral">{{ kind_label(f.kind) }}</span>
+      <span class="chip {{ sev_class(f.severity) }}">{{ f.severity }}</span>
+      <span class="chip {{ decision_class(f.decision) }}">{{ decision_label(f.decision) }}</span>
+      <span class="chip chip-neutral">Failure stage: {{ stage_label(f.failure_stage) }}</span>
+      <span class="chip chip-neutral">Remediation: {{ f.remediation.status.replace('_', ' ') }}</span>
+    </div>
+    <h2 class="serif-display text-[32px] sm:text-[40px] leading-[1.1] mt-3 text-ink max-w-5xl">
+      {% if f.kind == 'omission' %}The answer leaves out material evidence.
+      {% elif f.kind == 'conflict' %}The sources disagree and the answer does not say so.
+      {% else %}The check could not be completed.{% endif %}
+    </h2>
+    <p class="text-[14.5px] leading-relaxed text-ink/80 mt-3 max-w-4xl">{{ f.detail }}</p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-5 mt-6 items-start">
+    <div class="space-y-5">
+      <div class="card p-5 lg:p-6">
+        <div class="eyebrow text-ink/50">What happens next</div>
+        {% if f.remediation.status == 'not_required' %}
+        <p class="text-[13.5px] text-ink/70 mt-2">No action required.</p>
+        {% else %}
+        <div class="grid sm:grid-cols-2 gap-3 mt-3">
+          <div><div class="kv-k">Failure stage</div><div class="kv-v">{{ stage_label(f.remediation.failure_stage) }}</div></div>
+          <div><div class="kv-k">Owner</div><div class="kv-v">{{ f.remediation.owner }}</div></div>
+          <div><div class="kv-k">Due date</div><div class="kv-v">{{ f.remediation.due_date }}</div></div>
+          <div><div class="kv-k">Status</div><div class="kv-v">{{ f.remediation.status.replace('_', ' ') }}</div></div>
+        </div>
+        <div class="mt-3"><div class="kv-k">Suggested fix</div><div class="text-[13px] text-ink/80 mt-1 leading-relaxed">{{ f.remediation.suggested_fix }}</div></div>
+        {% if f.remediation.retest_result %}
+        <div class="mt-3 rounded-xl bg-[#FBF9F1] border border-line px-3.5 py-2.5">
+          <div class="kv-k">Latest retest (run #{{ f.remediation.retest_run_id }})</div>
+          <div class="text-[12.5px] text-ink/75 mt-1">{{ f.remediation.retest_result }}</div>
+        </div>
+        {% endif %}
+        {% endif %}
+        <div class="rule my-4"></div>
+        <div class="text-[12px] text-ink/55">Full answer for this run:</div>
+        <p class="text-[13.5px] leading-relaxed text-ink/85 mt-1 whitespace-pre-wrap">{{ run.meta.answer }}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('ask', run=run.meta.id) }}">Open full run</a>
+          {% if answer_row %}<a class="btn btn-outline btn-sm" href="{{ url_for('findings', run=run.meta.id) }}">Findings for this run</a>{% endif %}
+        </div>
+      </div>
+
+      {% if conflict_cards %}
+      <div class="card border-amber-300 bg-amber-50/60 p-5 lg:p-6">
+        <div class="flex flex-wrap items-center gap-2"><span class="chip chip-hold">SOURCE CONFLICT · UNRESOLVED</span></div>
+        {% for cc in conflict_cards %}
+        <div class="mt-3">
+          <div class="text-[12px] font-bold text-amber-950">{{ cc.metric }}</div>
+          <div class="grid sm:grid-cols-2 gap-3 mt-2">
+            <div class="rounded-xl bg-white border border-amber-200 p-3.5">
+              <div class="flex items-center justify-between"><span class="serif-display text-[28px] leading-none">{{ cc.a.value }}</span><span class="chip chip-neutral">p.{{ cc.a.page_no }}</span></div>
+              <div class="text-[11.5px] text-ink/55 mt-1">{{ cc.a.doc_title }}</div>
+              <div class="text-[12px] leading-relaxed text-ink/75 mt-2">{{ cc.a.html }}</div>
+            </div>
+            <div class="rounded-xl bg-white border border-amber-200 p-3.5">
+              <div class="flex items-center justify-between"><span class="serif-display text-[28px] leading-none">{{ cc.b.value }}</span><span class="chip chip-neutral">p.{{ cc.b.page_no }}</span></div>
+              <div class="text-[11.5px] text-ink/55 mt-1">{{ cc.b.doc_title }}</div>
+              <div class="text-[12px] leading-relaxed text-ink/75 mt-2">{{ cc.b.html }}</div>
+            </div>
+          </div>
+          {% if cc.detail %}<div class="text-[12px] text-ink/60 mt-2">{{ cc.detail }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="space-y-5">
+      <div class="eyebrow text-ink/50">Retrieved evidence behind this finding</div>
+      {% if not source_cards %}
+      <div class="card p-5 text-[13px] text-ink/60 border-slate-300 bg-slate-50">No verified source span is attached. The finding stays on hold.</div>
+      {% endif %}
+      {% for card in source_cards %}
+      <article class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-line flex flex-wrap items-start justify-between gap-3 bg-[#FCFBF6]">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="chip chip-dark">PAGE {{ card.page_no }}</span>
+              {% if 'SYNTHETIC' in card.doc_title %}<span class="chip chip-neutral">SYNTHETIC</span>{% endif %}
+            </div>
+            <div class="text-[14px] font-bold text-ink mt-2 leading-snug">{{ card.doc_title }}</div>
+            <div class="text-[12px] text-ink/55 mt-0.5">{{ card.doc_date or 'date not stated' }} · doc <span class="mono">{{ card.doc_id }}</span></div>
+          </div>
+          <div class="text-right text-[11px] text-ink/50">
+            <div>page quality <span class="mono font-semibold {{ 'text-red-700' if card.quality < 0.5 else 'text-emerald-700' }}">{{ '%.2f'|format(card.quality) }}</span></div>
+            {% if card.flags %}<div class="mt-0.5">flags: {{ card.flags|join(', ') }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="p-5">
+          {% if card.page_missing %}
+          <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-[12.5px] text-red-900">The cited page is missing from the document store.</div>
+          {% else %}
+          <div class="rounded-xl border border-line bg-[#FDFCF7] p-4 page-text">{{ card.excerpt_html }}</div>
+          <details class="mt-3">
+            <summary class="arrow text-[12px] font-semibold text-forest">Show the full page text ({{ card.char_count }} characters)</summary>
+            <div class="rounded-xl border border-line bg-[#FDFCF7] p-4 page-text mt-2 max-h-[420px] overflow-y-auto">{{ card.full_html }}</div>
+          </details>
+          <div class="mt-4 space-y-2">
+            {% for sp in card.spans %}
+            <div class="rounded-xl border border-line px-3.5 py-2.5 text-[12px] leading-relaxed bg-white">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="chip chip-neutral">{{ role_label(sp.role) }}</span>
+                <span class="chip {{ 'chip-release' if sp.verified else 'chip-block' }}">{{ 'span verified' if sp.verified else 'span NOT verified' }}</span>
+                <span class="mono text-[10.5px] text-ink/50">chars {{ sp.char_start }}–{{ sp.char_end }}</span>
+              </div>
+              <div class="mt-1.5 text-ink/75">“{{ sp.quote[:420] }}{% if sp.quote|length > 420 %}…{% endif %}”</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('retest', run_id=run.meta.id) }}" class="card p-6 mt-8" id="retest">
+    <div class="grid lg:grid-cols-[1fr_1.2fr] gap-6 items-start">
+      <div>
+        <div class="eyebrow text-forest">Retest the corrected answer</div>
+        <h3 class="serif-display text-[30px] leading-[1.02] mt-1 text-ink">Answer every part of the question, then rerun.</h3>
+        <p class="text-[12.5px] leading-relaxed text-ink/60 mt-3">The retest creates a new run linked to run #{{ run.meta.id }} and records whether this finding is resolved. The original decision stays on record.</p>
+      </div>
+      <div>
+        <label for="corrected_answer" class="eyebrow text-ink/50">Corrected answer</label>
+        <textarea id="corrected_answer" name="corrected_answer" rows="4" required class="field mt-2 text-[13.5px]">{{ retest_prefill }}</textarea>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <button type="submit" class="btn btn-forest">Retest corrected answer</button>
+          <span class="text-[12px] text-ink/50">Citation markers refer to passages retrieved for the question in this run, for example [S1].</span>
+        </div>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
