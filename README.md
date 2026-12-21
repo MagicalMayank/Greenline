@@ -290,6 +290,9 @@ data/
   sources_real.json          URLs, access dates, SHA-256
   sources_synthetic.json     synthetic marking and metadata
   eval/                      draft dataset, report.json, report.md
+docs/
+  design_decisions.md        assumptions, status semantics, conflict policy, limitations
+  demo_run.txt               captured output of python run_demo.py --fresh in mock mode
 ```
 
 `data/greenline.db` is local runtime state and is not committed. It is created by `python run_demo.py --fresh`, `python -m greenline.ingest` or on first app start.
