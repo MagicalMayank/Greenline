@@ -66,6 +66,12 @@ Each unreleased finding gets a due date from `channel.due_days`, a suggested fix
 - Mock-mode results demonstrate that the harness runs and that different methods behave as expected on the draft set. They are not accuracy claims.
 - Limitations observed while building the dataset are recorded in the item notes and remain in the draft labels. For example, a faithful restatement of the Impact Report's 54% is labelled `supported` S2 because the Allocation Report says 62% and the conflict policy holds it.
 
+## Live provider path
+
+- The single live provider is `OpenAICompatProvider`: one JSON-mode chat completions client used for grounded generation, semantic comparison and omission checks. `get_provider()` reads `GREENLINE_PROVIDER`, `GREENLINE_API_KEY` (or `OPENAI_API_KEY`), `GREENLINE_MODEL`, `GREENLINE_BASE_URL` and `GREENLINE_TIMEOUT` from the environment.
+- `tests/test_live_provider.py` starts a local OpenAI-compatible stub HTTP server and verifies the full live path without calling a real model: request shape, bearer auth header, response parsing for all three call types, one retry after invalid JSON, held claims when the comparator or generator is unavailable, model names in the event log, API keys absent from the SQLite file and logged payloads, and a live-mode evaluation report that carries the live disclaimer.
+- No live-model accuracy, latency or cost result is reported: no API key was configured in the build environment. Running `scripts/run_eval.py` with a real provider key writes a separate report under `data/eval/live/` and its own database so the committed mock-mode report is untouched.
+
 ## Known limitations and next steps
 
 - Lexicon-based checks are conservative and English-only; broader coverage would need more varied documents and independently reviewed labels.
