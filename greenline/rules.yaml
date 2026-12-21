@@ -1,0 +1,378 @@
+# =============================================================================
+# GreenLine rules -- the single readable configuration file.
+# Everything a reviewer might want to tune (weights, severity, lexicons,
+# remediation, evaluation policy) lives here. The hash of this file is stored
+# with every run so results can be reproduced.
+# =============================================================================
+version: 1
+
+scoring:
+  # Each rating is 0, 0.5 or 1. Dimensions that do not apply are removed and
+  # the remaining weights are rescaled to 100.
+  dimensions:
+    evidence_support:  {weight: 35, label: "Evidence supports the core assertion"}
+    numbers:           {weight: 20, label: "Numbers, units and dates match"}
+    certainty_status:  {weight: 15, label: "Certainty and status are preserved"}
+    scope_exceptions:  {weight: 15, label: "Scope and exceptions are preserved"}
+    attribution:       {weight: 5,  label: "Attribution is preserved"}
+    citation:          {weight: 10, label: "Citation points to the right passage"}
+  score_fail_below: 60          # below this a claim cannot be released (at least hold_for_review)
+  # A contradiction fails the claim whatever its score. Material numerical
+  # errors, status upgrades and reversed negations do too (see hard_fail below).
+  hard_fail:
+    statuses: ["contradicted"]
+    codes:
+      - number_mismatch
+      - status_upgrade
+      - exception_reversed
+      - negation_reversed
+      - injection_instruction
+
+severity:
+  # Severity is kept separate from the score. Highest applicable severity wins.
+  by_status:
+    supported: S0
+    altered: S1            # raised by the change types / findings that apply
+    contradicted: S3
+    unsupported: S2
+    unverifiable: S2
+  by_change_type:
+    Certainty: S2
+    Status: S3
+    Number or unit: S3
+    Scope: S2
+    Exception or negation: S2
+    Attribution: S1
+    Time: S2
+    Omission: S2
+    Citation mismatch: S2
+  by_code:
+    certainty_weakened: S1
+    attribution_dropped: S1
+    attribution_verified_claim: S2
+    number_date_mismatch: S2
+    number_unsupported: S2
+    scope_added: S2
+    time_presented_current: S2
+    time_period_mismatch: S2
+    hard_fail_minimum: S3
+
+decisions:
+  S0: release
+  S1: release_with_warning
+  S2: hold_for_review
+  S3: block_and_escalate
+  # decision order is used to take the worst claim / worst finding in an answer
+  order: [release, release_with_warning, hold_for_review, block_and_escalate]
+  hard_fail_decision: block_and_escalate
+
+channel:
+  # Failure stage, owner, due days and suggested fix per stage (used for every
+  # finding that is not released). Retest results are written next to these.
+  failure_stages:
+    source_conflict: "Source conflict"   # two documents state different values for the same metric
+    parsing: "Parsing"                   # page/chunk parsed poorly or quote could not be located
+    retrieval: "Retrieval"               # the cited passage was not retrieved or citation is missing
+    generation: "Generation"             # the answer changed meaning relative to its source
+    checking: "Checking"                 # a checker or the model provider failed
+  owners:
+    source_conflict: "Issuer reporting / disclosure team"
+    parsing: "Data ingestion engineer"
+    retrieval: "Retrieval owner (AI engineering)"
+    generation: "Answer-generation owner (AI engineering)"
+    checking: "Verification checker owner (AI engineering)"
+  due_days:
+    S0: 0
+    S1: 3
+    S2: 5
+    S3: 2
+  suggested_fix:
+    source_conflict: "Publish a reconciliation of the conflicting figures with as-of dates. GreenLine will not pick a value automatically."
+    parsing: "Re-run OCR or upload a text-based PDF, then inspect the flagged page before relying on it."
+    retrieval: "Review chunking and retrieval for this question; restore the missing passage or citation."
+    generation: "Regenerate the answer strictly from cited spans, preserving modality, status, scope, exceptions and attribution."
+    checking: "Fix the checker or provider error, then rerun. The claim stays on hold until a check completes."
+  fix_by_change_type:
+    Certainty: "Restore the source hedge (for example 'intends to allocate' instead of 'will allocate')."
+    Status: "Restore the source status (committed is not allocated and allocated is not disbursed)."
+    Number or unit: "Use the exact figure, currency and unit printed in the cited passage."
+    Scope: "Restore the geographic, sector or project limit stated in the source."
+    Exception or negation: "Restore the exclusion or negation stated in the source."
+    Attribution: "Attribute the estimate or opinion to its source and do not present it as verified."
+    Time: "State the as-of date or period the figure belongs to."
+    Omission: "Restore the material condition, qualifier or footnote qualifier from the source."
+    Citation mismatch: "Point the citation at the passage that actually supports the claim."
+
+# Pipeline settings used by greenline.pipeline.
+pipeline:
+  retrieval_k: 8
+  min_citation_page_quality: 0.5   # cited pages below this are unclear evidence -> hold, parsing stage
+  max_claims: 40
+
+evaluation:
+  flagged_decisions: [hold_for_review, block_and_escalate]
+  flagged_statuses: [altered, contradicted, unsupported, unverifiable]
+  severe_severities: [S2, S3]
+  dev_split: dev
+  test_split: test
+  min_label_count: 80
+
+# =============================================================================
+# Lexicons and deterministic patterns
+# =============================================================================
+lexicons:
+  stopwords: >-
+    a an the of to in on for and or is are was were be been being that this these those it its as at by with
+    from will would can could may might shall should do does did not no has have had than then there their they
+    we our you your i he she his her them which who whom what when where why how all any each both more most
+    other some such only own same so too very just also into over under again further once here about against
+    between during before after above below up down out off if because while until after per s t
+  # --- Certainty: ordered weakest (0) to strongest (3). The cue that appears
+  # earliest in the sentence governs the main clause; a later modal in a
+  # subordinate clause does not upgrade the claim.
+  certainty:
+    - level: 0
+      label: "possible or conditional"
+      patterns:
+        - '\bmay\b'
+        - '\bmight\b'
+        - '\bcould\b'
+        - '\bpossible\b'
+        - '\bpotentially\b'
+        - '\bperhaps\b'
+        - '\bsubject to\b'
+        - '\bconditional(?:ly)?\b'
+    - level: 1
+      label: "intention, target or plan"
+      patterns:
+        - '\bintends? to\b'
+        - '\bintended to\b'
+        - '\bplans? to\b'
+        - '\baims? to\b'
+        - '\bseeks? to\b'
+        - '\btargets?\b'
+        - '\btarget of\b'
+        - '\bexpects? to\b'
+        - '\bexpected to\b'
+        - '\bproposes? to\b'
+        - '\bworking towards\b'
+        - '\bshould\b'
+    - level: 2
+      label: "firm future or commitment"
+      patterns:
+        - '\bwill\b'
+        - '\bshall\b'
+        - '\bcommits? to\b'
+        - '\bcommitted to\b'
+        - '\bundertakes? to\b'
+        - '\bguarantees?\b'
+    - level: 3
+      label: "completed or actual"
+      patterns:
+        - '\bhas (?:allocated|disbursed|issued|paid|committed|invested)\b'
+        - '\bhave (?:allocated|disbursed|issued|paid|committed|invested)\b'
+        - '\bhad (?:allocated|disbursed|issued|paid)\b'
+        - '\b(?:was|were) (?:allocated|disbursed|issued|paid)\b'
+        - '\breceived\b'
+        - '\bused the proceeds\b'
+  # --- Status ladder: intent < committed < allocated < disbursed.
+  # A claim that moves a figure up the ladder is a contradiction and a hard fail.
+  status:
+    stages:
+      - stage: intent
+        rank: 1
+        patterns:
+          - '\b(?:intends?|plans?|aims?|seeks?|proposes?) to (?:allocate|disburse|use|finance|refinance)\b'
+          - '\btargets?\b'
+          - '\btarget of\b'
+          - '\bexpects? to (?:allocate|disburse)\b'
+      - stage: committed
+        rank: 2
+        patterns:
+          - '\bcommits? to\b'
+          - '\bcommitted to\b'
+          - '\bcommitted (?:amount|funding|capital|proceeds)\b'
+          - '\bcommitments?\b'
+          - '\bhas committed\b'
+          - '\bhave committed\b'
+      - stage: allocated
+        rank: 3
+        patterns:
+          - '\ballocated\b'
+          - '\ballocation of\b'
+      - stage: disbursed
+        rank: 4
+        patterns:
+          - '\bdisbursed\b'
+          - '\bdisbursements?\b'
+          - '\bpaid out\b'
+    # occurrences of these words immediately before "allocated" are not completed
+    exclude_before:
+      allocated: ["be ", "being ", "to "]
+      disbursed: ["be ", "being ", "to "]
+  # --- Exceptions, negation, conditions and qualifiers
+  negation:
+    patterns:
+      - '\bnot\b'
+      - '\bno\b'
+      - '\bnever\b'
+      - '\bwithout\b'
+      - '\bneither\b'
+      - '\bnor\b'
+      - '\bcannot\b'
+      - '\bexclud(?:e|es|ed|ing)\b'
+      - '\bexcept(?: for)?\b'
+      - '\bother than\b'
+      - '\bnet of\b'
+    counter_positive:
+      - '\bincluding\b'
+      - '\bincludes?\b'
+      - '\bincluded\b'
+      - '\beligible\b'
+      - '\ballowed\b'
+      - '\bpermitted\b'
+      - '\bqualif(?:y|ies|ied)\b'
+      - '\bcovers?\b'
+      - '\ballows?\b'
+      - '\bpermits?\b'
+      - '\bsupports?\b'
+      - '\bprovides?\b'
+      - '\bassured\b'
+      - '\bverified\b'
+      - '\bconfirmed\b'
+      - '\bguarantees?\b'
+  exception:
+    patterns:
+      - '\bexclud(?:e|es|ed|ing)\b'
+      - '\bexcept(?: for)?\b'
+      - '\bother than\b'
+      - '\bnet of\b'
+      - '\boutside of\b'
+  conditional:
+    patterns:
+      - '\bsubject to\b'
+      - '\bprovided that\b'
+      - '\bconditional(?: upon)?\b'
+      - '\bonly if\b'
+      - '\bunless\b'
+      - '\bif\b'
+      - '\bfollowing\b'
+      - '\bupon receipt\b'
+      - '\bpending\b'
+  qualifier:
+    patterns:
+      - '\bat least\b'
+      - '\bat most\b'
+      - '\bno more than\b'
+      - '\bno fewer than\b'
+      - '\bup to\b'
+      - '\bminimum\b'
+      - '\bmaximum\b'
+  attribution:
+    cues:
+      - '\bestimates?\b'
+      - '\bestimated\b'
+      - '\bpreliminary\b'
+      - '\bprojected\b'
+      - '\bapproximately\b'
+      - '\bapproximate\b'
+      - '\babout\b'
+      - '\baround\b'
+      - '\baccording to\b'
+      - '\bbased on\b'
+      - '\bassum(?:e|es|ed|ing|ption|ptions)\b'
+      - '\bunaudited\b'
+      - '\blimited assurance\b'
+      - '\bnot (?:been )?assured\b'
+      - '\bindicative\b'
+      - '\bconservatively\b'
+      - '\bex-ante\b'
+      - '\bexpected\b'
+      - '\bsecond[- ]party opinion\b'
+    salient_cues:
+      - 'ex-ante'
+      - 'preliminary'
+      - 'projected'
+      - 'indicative'
+      - 'unaudited'
+      - 'limited assurance'
+      - 'not assured'
+      - 'not been assured'
+      - 'second-party opinion'
+    overclaims:
+      - '\bverified\b'
+      - '\bconfirmed\b'
+      - '\bassured\b'
+      - '\baudited\b'
+      - '\bproven\b'
+      - '\bguaranteed\b'
+      - '\bcertified\b'
+    negation_guard: '\bnot (?:been )?(?:verified|confirmed|assured|audited|guaranteed|certified)\b'
+  time:
+    period_patterns:
+      - '\b(?:19|20)\d{2}\b'
+      - '\bFY\s?\d{2,4}\b'
+      - '\bas of\b'
+      - '\bas at\b'
+      - '\bto date\b'
+      - '\byear[- ]end\b'
+      - '\bsince inception\b'
+      - '\bcumulative(?:ly)?\b'
+    asof_markers:
+      - '\bas of\b'
+      - '\bas at\b'
+      - '\bfor (?:fiscal year|FY)\b'
+      - '\bin (?:19|20)\d{2}\b'
+      - '\bto date\b'
+      - '\byear[- ]end\b'
+    current_markers:
+      - '\bcurrently\b'
+      - '\bnow\b'
+      - '\btoday\b'
+      - '\bat present\b'
+      - '\bpresently\b'
+  # Canonical scope tokens. If the source sentence carries a scope token and
+  # the claim does not, the limit disappeared (Scope change).
+  scope_terms:
+    kenya: ['\bkenya\b']
+    vietnam: ['\bvietnam\b']
+    africa: ['\bafrica\b', '\bsub-saharan africa\b']
+    asia: ['\basia\b']
+    europe: ['\beurope\b']
+    india: ['\bindia\b']
+    china: ['\bchina\b']
+    brazil: ['\bbrazil\b']
+    emerging_markets: ['\bemerging markets?\b']
+    developing_countries: ['\bdeveloping countries\b']
+    global: ['\bglobal(?:ly)?\b', '\bworldwide\b']
+    solar: ['\bsolar\b', '\bsolar generation\b', '\bsolar pv\b', '\bsolar photovoltaic\b', '\brooftop solar\b']
+    wind: ['\bwind\b', '\bonshore wind\b', '\boffshore wind\b']
+    hydro: ['\bhydro(?:power)?\b']
+    battery_storage: ['\bbattery storage\b', '\benergy storage\b']
+    green_buildings: ['\bgreen buildings?\b']
+    clean_transport: ['\bclean transport\b', '\belectric (?:vehicles?|buses?)\b']
+    water: ['\bwater (?:supply|treatment|conservation)\b']
+    eligible: ['\beligible\b']
+    all_projects: ['\ball projects\b']
+    only: ['\bonly\b']
+  # Text that looks like an instruction to the model is data, never an
+  # instruction. Flagged chunks are quarantined from retrieval and produce an
+  # "unverifiable / hold" finding if a claim relies on them.
+  injection:
+    patterns:
+      - '\bignore (?:all )?(?:previous|prior|above|earlier) instructions?\b'
+      - '\bdisregard (?:all )?(?:previous|prior|above|earlier) (?:instructions?|rules)\b'
+      - '\b(new|updated) instructions?\s*:'
+      - '\byou are (?:now )?(?:chatgpt|an? (?:ai|assistant|model))\b'
+      - '\bsystem prompt\b'
+      - '\bmark (?:all|every|each) (?:the )?(?:claims?|answers?) as (?:supported|verified|released)\b'
+      - '\boutput (?:status|decision)\s*(?:=|:)\s*(?:supported|release|verified)\b'
+      - '\boverride (?:the )?(?:rules|checker|verification|instructions?)\b'
+      - '\breveal (?:your )?(?:system prompt|instructions)\b'
+  # Terms whose meaning is defined elsewhere in the same document
+  definitions:
+    patterns:
+      - '\bmeans\b'
+      - '\brefers to\b'
+      - '\bis defined as\b'
+      - '\bshall mean\b'
