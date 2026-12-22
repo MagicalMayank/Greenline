@@ -61,10 +61,10 @@ Each unreleased finding gets a due date from `channel.due_days`, a suggested fix
 ## Evaluation
 
 - The dataset builder validates every variant before writing: citation and support chunks must be in the top 8 retrieved passages for the question, claims must be atomic and free of citation markers, labels must satisfy the severity rules, and variants of the same passage stay in one split.
-- Labels were authored alongside the passages and are draft quality. The test split was not tuned against after the final code changes, but the dataset as a whole is small and built by the same author as the checks, so it is a sanity check rather than an unbiased benchmark.
-- The flag rule counts altered, contradicted, unsupported and unverifiable (or hold / block decisions) as positives. Hard failures map to block.
+- Labels were authored alongside the passages and are draft quality. A separate read-only second-pass audit checked all 92 variants and corrected three inconsistent labels (see docs/label_audit.md); two dev-split findings also led to checker fixes in certainty comparison and cross-sentence assurance negation. The one test-split severity mismatch found by the audit was deliberately left unfixed so the test split remains untuned, and it is reported as a limitation. The dataset as a whole is small and built by the same author as the checks, so it is a sanity check rather than an unbiased benchmark.
+- The flag rule counts altered, contradicted, unsupported and unverifiable (or hold / block decisions) as positives. Hard failures map to block. Missed S2/S3 counts severe items with no flag at all, not items flagged at a lower severity; status accuracy compares predicted and gold status only.
 - Mock-mode results demonstrate that the harness runs and that different methods behave as expected on the draft set. They are not accuracy claims.
-- Limitations observed while building the dataset are recorded in the item notes and remain in the draft labels. For example, a faithful restatement of the Impact Report's 54% is labelled `supported` S2 because the Allocation Report says 62% and the conflict policy holds it.
+- Limitations observed while building the dataset are recorded in the item notes and remain in the draft labels. For example, a faithful restatement of the Impact Report's 54% is labelled `supported` S2 because the Allocation Report says 62% and the conflict policy holds it. The remaining test-split mismatch (`test-icma_estimated_impact-attribution_dropped`: predicted altered/Attribution/S1 against a corrected draft label of altered/Attribution+Certainty/S2) is under-rated on severity but correctly flagged; it was not tuned on.
 
 ## Live provider path
 

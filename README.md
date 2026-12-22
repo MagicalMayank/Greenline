@@ -212,9 +212,9 @@ The app and demo only require the database to have been ingested; `python run_de
 
 ## Evaluation
 
-`python scripts/run_eval.py --rebuild` builds and evaluates a draft-labelled dataset of **92 atomic claims** in 27 variant groups: 46 dev and 46 test. Groups keep all variants of the same passage in the same split. 28 items are faithful restatements, 25 are natural errors and 39 are planted changes covering every change type (Certainty 7, Status 4, Number or unit 17, Scope 13, Exception or negation 5, Attribution 8, Time 6, Omission 6, Citation mismatch 4).
+`python scripts/run_eval.py --rebuild` builds and evaluates a draft-labelled dataset of **92 atomic claims** in 27 variant groups: 46 dev and 46 test. Groups keep all variants of the same passage in the same split. 28 items are faithful restatements, 25 are natural errors and 39 are planted changes covering every change type (Certainty 8, Status 4, Number or unit 17, Scope 13, Exception or negation 6, Attribution 8, Time 6, Omission 6, Citation mismatch 4).
 
-Labels are **draft-generated and unverified**. They were authored with the passages, are marked `verified: false` and `label_origin: "draft-generated"`, and must not be quoted as ground truth. Dev was used while debugging checks; the test split is reported and not tuned against.
+Labels are **draft-generated and unverified**. They were authored with the passages, are marked `verified: false` and `label_origin: "draft-generated"`, and must not be quoted as ground truth. A separate read-only second-pass audit checked all 92 variants against the cited passages and corrected three inconsistent draft labels (certainty band for "will publish" rewritten as "publishes"; reversed assurance negation "have not been assured" rewritten as "verified"; and a dropped "aiming to" hedge with "estimated" rewritten as "actual"). This is not human expert review; details and remaining disagreements are in `docs/label_audit.md`. Dev was used while debugging checks; no check was changed for the remaining test-split severity mismatch noted below.
 
 Three methods are compared on identical items and retrieval:
 
@@ -224,19 +224,19 @@ Three methods are compared on identical items and retrieval:
 | Single model judge | One provider call sends the claim and cited passage and asks for a relation, quotes, change types and severity; no deterministic checks and no cross-document index |
 | GreenLine combined checks | Full pipeline: alignment, semantic comparator, deterministic checks, answer-level omissions and the conflict index |
 
-Flagging rule: a claim is flagged when its status is `altered`, `contradicted`, `unsupported` or `unverifiable`, or its decision is `hold_for_review` or `block_and_escalate` (see `evaluation` in `rules.yaml`). Gold decisions map from the draft label severity, with hard failures mapped to block. Metrics reported with raw counts: TP/FP/TN/FN, precision, recall, false-alarm rate on supported claims, missed S2/S3 out of severe items, review rate, status accuracy, average milliseconds, and per change type and severity breakdowns. Missed items and false alarms are listed and linked on `/evaluation`.
+Flagging rule: a claim is flagged when its status is `altered`, `contradicted`, `unsupported` or `unverifiable`, or its decision is `hold_for_review` or `block_and_escalate` (see `evaluation` in `rules.yaml`). Gold decisions map from the draft label severity, with hard failures mapped to block. Metrics reported with raw counts: TP/FP/TN/FN, precision, recall, false-alarm rate on supported claims, missed S2/S3 out of severe items, review rate, status accuracy, average milliseconds, and per change type and severity breakdowns. Status accuracy requires the predicted status to equal the gold status. Missed S2/S3 counts severe items that receive no flag at all; it does not count an item that is flagged but rated at a lower severity than its draft label. Missed items and false alarms are listed and linked on `/evaluation`.
 
-### Current mock-mode results (report #3, 2026-12-21)
+### Current mock-mode results (report #4, 2026-12-21)
 
 These numbers come from the deterministic mock provider. They demonstrate the harness and are **not accuracy claims about a live model or other data**.
 
 | Method | Precision | Recall | False alarms | Missed S2/S3 | Review rate | Status accuracy |
 |---|---|---|---|---|---|---|
-| Citation existence only | 100.0% (2/2) | 3.1% (2/65) | 0.0% (0/27) | 57/59 | 2.2% (2/92) | 33.7% (31/92) |
-| Single model judge | 100.0% (33/33) | 50.8% (33/65) | 0.0% (0/27) | 27/59 | 35.9% (33/92) | 65.2% (60/92) |
-| GreenLine combined checks | 100.0% (65/65) | 100.0% (65/65) | 0.0% (0/27) | 0/59 | 70.7% (65/92) | 100.0% (92/92) |
+| Citation existence only | 100.0% (2/2) | 3.1% (2/65) | 0.0% (0/27) | 59/61 | 2.2% (2/92) | 33.7% (31/92) |
+| Single model judge | 100.0% (31/31) | 47.7% (31/65) | 0.0% (0/27) | 30/61 | 33.7% (31/92) | 62.0% (57/92) |
+| GreenLine combined checks | 100.0% (65/65) | 100.0% (65/65) | 0.0% (0/27) | 0/61 | 70.7% (65/92) | 100.0% (92/92) |
 
-Test split (46 items, 33 positives, 13 negatives): citation existence TP 1, FN 32; single judge TP 16, FN 17; combined TP 33, FN 0. The combined run has zero false alarms on this slice, at the cost of holding 70.7% of items for review; the dataset is small, draft-labelled and built alongside the checks, so these numbers say nothing about unseen documents.
+The test split (46 items: 33 positives, 13 negatives) has citation existence TP 1, FN 32; single judge TP 15, FN 18; combined TP 33, FN 0. The combined run has zero false alarms on this slice at the cost of holding 71.7% (33/46) of items for review. One test-split variant (`test-icma_estimated_impact-attribution_dropped`) is predicted as `altered` with Attribution at S1 while its corrected draft label is `altered` with Attribution and Certainty at S2; the flag is right but the severity is under-rated. That gap was left untouched rather than tuning checks on the test split, and the flag-level metrics above do not measure severity agreement. The dataset is small, draft-labelled and built alongside the checks, so these numbers say nothing about unseen documents.
 
 Live-model accuracy is **not** reported here: no API key was configured in the build environment, so live-model numbers have not been measured. The live client path itself is exercised end to end against a local OpenAI-compatible stub server in `tests/test_live_provider.py` (generation, comparator, omission check, invalid-JSON retry, outage holds and a live-mode evaluation report carrying the live disclaimer), and the API key is read from the environment only and never stored in the database, events or reports.
 
@@ -303,6 +303,7 @@ data/
   eval/                      draft dataset, report.json, report.md
 docs/
   design_decisions.md        assumptions, status semantics, conflict policy, limitations
+  label_audit.md             second-pass audit of all 92 draft labels and how findings were handled
   demo_run.txt               captured output of python run_demo.py --fresh in mock mode
 ```
 
@@ -323,7 +324,7 @@ The suite covers ingestion and exact offsets, page quality flags, synthetic stam
 ## Limitations and responsible use
 
 - This is a research prototype on a small document set. It **does not establish accuracy on other documents, issuers, domains or models**.
-- Evaluation labels are draft-generated by the builder and unverified. Results in mock mode are demonstrations of the harness only.
+- Evaluation labels are draft-generated by the builder and unverified by a human domain expert. A second-pass audit corrected three inconsistent labels and two dev-split checker gaps; one test-split severity mismatch remains reported and untuned. Results in mock mode are demonstrations of the harness only.
 - BM25 retrieval and the deterministic checks rely on lexicons and patterns tuned to English green bond wording; paraphrases outside those patterns can be missed.
 - The mock provider is intentionally simple. The live OpenAI-compatible client path is tested over HTTP against a local stub server, including retries, outage holds and live-mode report labelling, but live-model accuracy and latency on this dataset have not been measured because no API key was available in the build environment.
 - Cross-document conflicts are surfaced, not resolved. A human must reconcile them.
