@@ -120,8 +120,8 @@ GROUPS: list[dict[str, Any]] = [
               "planted_change", "altered", ["Omission"], "S2",
               "Planted omission: the 'subject to internal review' condition is dropped.", changing="subject to internal review"),
             V("certainty_strengthened", "Solfield publishes an allocation report and an impact report within twelve months of each issuance, subject to internal review.",
-              "natural_error", "altered", ["Certainty"], "S1",
-              "Natural error: future 'will publish' stated as present practice."),
+              "natural_error", "altered", ["Certainty"], "S2",
+              "Natural error: future 'will publish' stated as present practice; certainty strengthening is S2."),
         ],
     },
     # ------------------------------------------------------------------ DEV 05
@@ -230,8 +230,9 @@ GROUPS: list[dict[str, Any]] = [
               "planted_change", "altered", ["Attribution"], "S1",
               "Planted omission of attribution: 'estimates that' is dropped.", changing="Solfield estimates that"),
             V("overclaim", "Solfield's solar projects avoided 212,000 tonnes of CO2e in 2024, as verified by an independent assurance provider.",
-              "natural_error", "altered", ["Attribution"], "S2",
-              "Natural overclaim: the estimate is presented as independently verified."),
+              "natural_error", "contradicted", ["Exception or negation", "Attribution"], "S3",
+              "Natural overclaim: the estimate is presented as independently verified while the source says the figures 'have not been assured' (reversed negation).",
+              hard=True, changing="have not been assured"),
             V("negation_reversed", "Solfield's avoided-emissions figures are preliminary and have been assured.",
               "planted_change", "contradicted", ["Exception or negation", "Attribution"], "S3",
               "Planted negation reversal: 'have not been assured' becomes 'have been assured'.", hard=True,
@@ -533,8 +534,9 @@ GROUPS: list[dict[str, Any]] = [
             V("faithful", "By recommending that issuers report on the use of Green Bond proceeds, the GBP aim to improve insight into their estimated impact.",
               "faithful", "supported", [], "S0", "Faithful purpose statement."),
             V("attribution_dropped", "By recommending that issuers report on the use of Green Bond proceeds, the GBP improve insight into their actual impact.",
-              "planted_change", "altered", ["Attribution"], "S1",
-              "Planted removal of 'aiming to' and 'estimated', presenting the impact as actual.", changing="aiming to improve insight into their estimated impact"),
+              "planted_change", "altered", ["Attribution", "Certainty"], "S2",
+              "Planted removal of 'aiming to' and 'estimated': presents an aim as an achieved effect on actual impact (Attribution and Certainty).",
+              changing="aiming to improve insight into their estimated impact"),
             V("overclaim", "By recommending that issuers report on the use of Green Bond proceeds, the GBP improve insight into their verified impact.",
               "natural_error", "altered", ["Attribution"], "S2",
               "Natural overclaim: estimated impact becomes verified impact."),
@@ -681,12 +683,16 @@ def build_dataset(
         "label_origin": "draft-generated",
         "labels_verified": False,
         "label_note": (
-            "All labels are draft-generated and unverified. They were authored with the passages, "
-            "are not independently reviewed, and must not be quoted as ground truth."
+            "All labels are draft-generated and remain unverified by a human domain expert. They were "
+            "authored with the passages; a separate read-only second-pass audit of all 92 variants "
+            "corrected three inconsistent labels (see docs/label_audit.md). They must not be quoted "
+            "as verified ground truth."
         ),
         "split_policy": (
             "Variants of the same source passage stay in the same split. Dev was used to debug the "
-            "checks; test is reported once and not tuned against."
+            "checks. A second-pass label audit covered both splits and corrected draft labels only; "
+            "no check code was changed for the residual test-split severity mismatch, which is "
+            "reported as a limitation."
         ),
         "counts": {"total": len(items), "by_split": by_split, "by_kind": by_kind, "by_change_type": by_ct},
         "items": [it.model_dump() for it in items],

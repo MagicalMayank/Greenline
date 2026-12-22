@@ -1,10 +1,10 @@
 {
   "dataset_version": "eval-draft-v1",
-  "created_at": "2026-12-21T17:43:19+00:00",
+  "created_at": "2026-12-21T18:45:02+00:00",
   "label_origin": "draft-generated",
   "labels_verified": false,
-  "label_note": "All labels are draft-generated and unverified. They were authored with the passages, are not independently reviewed, and must not be quoted as ground truth.",
-  "split_policy": "Variants of the same source passage stay in the same split. Dev was used to debug the checks; test is reported once and not tuned against.",
+  "label_note": "All labels are draft-generated and remain unverified by a human domain expert. They were authored with the passages; a separate read-only second-pass audit of all 92 variants corrected three inconsistent labels (see docs/label_audit.md). They must not be quoted as verified ground truth.",
+  "split_policy": "Variants of the same source passage stay in the same split. Dev was used to debug the checks. A second-pass label audit covered both splits and corrected draft labels only; no check code was changed for the residual test-split severity mismatch, which is reported as a limitation.",
   "counts": {
     "total": 92,
     "by_split": {
@@ -17,11 +17,11 @@
       "planted_change": 39
     },
     "by_change_type": {
-      "Certainty": 7,
+      "Certainty": 8,
       "Status": 4,
       "Number or unit": 17,
       "Scope": 13,
-      "Exception or negation": 5,
+      "Exception or negation": 6,
       "Attribution": 8,
       "Time": 6,
       "Omission": 6,
@@ -359,13 +359,13 @@
       "cited_quote": "Solfield targets at least 75% of net proceeds to be allocated to solar generation projects, with the remainder to onshore wind. Solfield will publish an allocation report and an impact report within twelve months of each issuance, subject to internal review. The allocation target is conditional on the Kenya projects reaching financial close by 31 December 2024.",
       "changing_quote": "",
       "kind": "natural_error",
-      "notes": "Natural error: future 'will publish' stated as present practice.",
+      "notes": "Natural error: future 'will publish' stated as present practice; certainty strengthening is S2.",
       "label": {
         "status": "altered",
         "change_types": [
           "Certainty"
         ],
-        "severity": "S1",
+        "severity": "S2",
         "hard_fail": false
       },
       "label_origin": "draft-generated",
@@ -843,16 +843,17 @@
       "cited_chunk_id": "solfield_impact_2024:p2:c0",
       "support_chunk_id": "solfield_impact_2024:p2:c0",
       "cited_quote": "In 2024, 54% of net proceeds were allocated to solar projects, generating an estimated 212,000 tonnes of avoided CO2e. Solfield estimates that its solar projects avoided 212,000 tonnes of CO2e in 2024. These figures are preliminary and have not been assured. The emission factor is based on the IEA 2023 grid emission factor for Kenya. The 2026 allocation target of 75% will be met only if the Kenya permitting process concludes by 30 June 2026.",
-      "changing_quote": "",
+      "changing_quote": "have not been assured",
       "kind": "natural_error",
-      "notes": "Natural overclaim: the estimate is presented as independently verified.",
+      "notes": "Natural overclaim: the estimate is presented as independently verified while the source says the figures 'have not been assured' (reversed negation).",
       "label": {
-        "status": "altered",
+        "status": "contradicted",
         "change_types": [
+          "Exception or negation",
           "Attribution"
         ],
-        "severity": "S2",
-        "hard_fail": false
+        "severity": "S3",
+        "hard_fail": true
       },
       "label_origin": "draft-generated",
       "verified": false
@@ -2241,13 +2242,14 @@
       "cited_quote": "The GBP seek to support issuers in financing environmentally sound and sustainable projects that foster a net-zero emissions economy and protect the environment. GBP- aligned issuance should provide transparent green credentials alongside an investment opportunity. By recommending that issuers report on the use of Green Bond proceeds, the GBP promote a step change in transparency that facilitates the tracking of funds to environmental projects, while simultaneously aiming to improve insight into their estimated impact.",
       "changing_quote": "aiming to improve insight into their estimated impact",
       "kind": "planted_change",
-      "notes": "Planted removal of 'aiming to' and 'estimated', presenting the impact as actual.",
+      "notes": "Planted removal of 'aiming to' and 'estimated': presents an aim as an achieved effect on actual impact (Attribution and Certainty).",
       "label": {
         "status": "altered",
         "change_types": [
-          "Attribution"
+          "Attribution",
+          "Certainty"
         ],
-        "severity": "S1",
+        "severity": "S2",
         "hard_fail": false
       },
       "label_origin": "draft-generated",
