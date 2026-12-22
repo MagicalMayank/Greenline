@@ -521,7 +521,8 @@ def _analyze_claim(
                     # --- deterministic checks
                     t_det = time.perf_counter()
                     det.extend(checks.run_checks(
-                        claim.text, alignment.best_sentence, alignment.window.quote, rules
+                        claim.text, alignment.best_sentence, alignment.window.quote, rules,
+                        source_text=eff_chunk.text,
                     ))
                     logger.add(
                         "deterministic_checks",

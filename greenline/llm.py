@@ -34,7 +34,7 @@ from .schemas import (
 from .signals import (
     align_sentence_window,
     attribution_info,
-    certainty_level,
+    certainty_compare,
     condition_cues,
     extract_quantities,
     negation_info,
@@ -286,8 +286,7 @@ class MockProvider:
             partials.append(f"Claim status '{c_txt}' ({c_stage}) differs from source '{s_txt}' ({s_stage}).")
 
         # --- certainty
-        c_lvl, c_lbl, c_ct = certainty_level(claim, rules)
-        s_lvl, s_lbl, s_ct = certainty_level(best, rules)
+        (c_lvl, c_lbl, c_ct), (s_lvl, s_lbl, s_ct) = certainty_compare(claim, best, rules)
         if c_lvl is not None and s_lvl is not None and c_lvl != s_lvl:
             add("Certainty")
             if c_lvl > s_lvl:

@@ -6,11 +6,12 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from .config import load_rules, normalize_text
+from .config import load_rules, normalize_text, split_sentences
 from .schemas import DetFinding
 from .signals import (
     Quantity,
     attribution_info,
+    certainty_compare,
     certainty_level,
     condition_cues,
     extract_quantities,
@@ -110,8 +111,7 @@ def check_status(claim: str, primary_sentence: str, rules: dict | None = None) -
 # --------------------------------------------------------------------------- certainty
 def check_certainty(claim: str, primary_sentence: str, rules: dict | None = None) -> list[DetFinding]:
     rules = rules or load_rules()
-    c_lvl, c_lbl, c_ct = certainty_level(claim, rules)
-    s_lvl, s_lbl, s_ct = certainty_level(primary_sentence, rules)
+    (c_lvl, c_lbl, c_ct), (s_lvl, s_lbl, s_ct) = certainty_compare(claim, primary_sentence, rules)
     # Voluntary guidance restated as mandatory rules is a reversal of modality,
     # not a small wording difference.
     if re.search(r"\bvoluntary\b", primary_sentence, re.IGNORECASE) and re.search(
@@ -317,6 +317,36 @@ def check_scope(claim: str, primary_sentence: str, rules: dict | None = None) ->
 
 
 # --------------------------------------------------------------------------- attribution
+def check_assurance_reversal(claim: str, source_text: str, rules: dict | None = None) -> list[DetFinding]:
+    """Catch an estimate asserted as verified/assured when the source passage
+    explicitly negates assurance, even when the negation sits in a different
+    sentence of the same passage. Example: source sentence 1 says 'Solfield
+    estimates ...' and sentence 2 says 'These figures are preliminary and have
+    not been assured'; claim says '... as verified by an independent assurance
+    provider.' Reversing an explicit negation is a hard failure."""
+    if not source_text:
+        return []
+    rules = rules or load_rules()
+    ca = attribution_info(claim, rules)
+    if not ca["overclaims"] or ca["guarded"]:
+        return []
+    if negation_info(claim, rules)["has_negation"]:
+        return []
+    sa = attribution_info(source_text, rules)
+    if not sa["guarded"]:
+        return []
+    guarded_phrase = sa["guarded"][0]
+    quote = next(
+        (s for _a, _b, s in split_sentences(source_text) if guarded_phrase in s.lower()),
+        guarded_phrase,
+    )
+    return [_f(
+        "negation", "negation_reversed", "Exception or negation", "scope_exceptions", 0.0, True, "S3",
+        f"Source states '{guarded_phrase}' but the claim asserts {', '.join(ca['overclaims'])} without the negation.",
+        claimed=", ".join(ca["overclaims"]), source_value=guarded_phrase, quote=quote,
+    )]
+
+
 def check_attribution(claim: str, primary_sentence: str, rules: dict | None = None) -> list[DetFinding]:
     rules = rules or load_rules()
     ca = attribution_info(claim, rules)
@@ -426,7 +456,10 @@ def citation_finding(code: str, detail: str) -> DetFinding:
 
 
 # --------------------------------------------------------------------------- all checks
-def run_checks(claim: str, primary_sentence: str, window_quote: str, rules: dict | None = None) -> list[DetFinding]:
+def run_checks(
+    claim: str, primary_sentence: str, window_quote: str, rules: dict | None = None,
+    source_text: str = "",
+) -> list[DetFinding]:
     rules = rules or load_rules()
     findings: list[DetFinding] = []
     findings += check_numbers(claim, window_quote)
@@ -435,6 +468,10 @@ def run_checks(claim: str, primary_sentence: str, window_quote: str, rules: dict
     findings += check_status(claim, primary_sentence, rules)
     findings += check_certainty(claim, primary_sentence, rules)
     findings += check_negation(claim, primary_sentence, rules)
+    # A negated assurance caveat may sit in another sentence of the same cited
+    # passage, while the claim asserts the positive.
+    if not any(f.code == "negation_reversed" for f in findings):
+        findings += check_assurance_reversal(claim, source_text, rules)
     # Scope is compared against the aligned sentence window so a claim that
     # faithfully combines two adjacent sentences is not charged with adding a
     # qualifier that is present in the window.

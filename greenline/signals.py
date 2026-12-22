@@ -163,24 +163,57 @@ def extract_quantities(text: str) -> list[Quantity]:
 # --------------------------------------------------------------------------- cues
 
 
+def certainty_cues(text: str, rules: dict | None = None) -> list[tuple[int, int, str, str]]:
+    """Every certainty cue in `text` as (start, level, label, matched_text)."""
+    rules = rules or load_rules()
+    out: list[tuple[int, int, str, str]] = []
+    for entry in rules["lexicons"]["certainty"]:
+        for m in matches(text, entry["patterns"]):
+            out.append((m.start(), entry["level"], entry["label"], m.group(0)))
+    out.sort(key=lambda cue: (cue[0], -cue[1]))
+    return out
+
+
+def _pick_certainty(
+    cues: list[tuple[int, int, str, str]], ignore: set[str] | None = None
+) -> tuple[Optional[int], str, str]:
+    ignore = ignore or set()
+    for _start, level, label, text in cues:
+        if text.lower() in ignore:
+            continue
+        return (level, label, text)
+    return (None, "", "")
+
+
 def certainty_level(text: str, rules: dict | None = None) -> tuple[Optional[int], str, str]:
     """Return (level, label, matched_text) for the certainty cue that governs
     the main clause. The earliest modal in the sentence wins; a later modal in
     a subordinate clause (e.g. 'should provide ..., which will be assessed')
     does not upgrade the claim."""
+    return _pick_certainty(certainty_cues(text, rules))
+
+
+def certainty_compare(
+    claim: str, source: str, rules: dict | None = None
+) -> tuple[tuple[Optional[int], str, str], tuple[Optional[int], str, str]]:
+    """Certainty cues for claim and source, ignoring a cue that governs the claim
+    only because the same qualifier wording also appears later in the source.
+    Example: source 'will publish ..., subject to internal review' versus claim
+    'publishes ..., subject to internal review'. The earliest cue in the claim is
+    the shared 'subject to', while the source's governing cue is 'will'. The
+    shared conditional wording is not a hedge introduced by the claim, so the
+    claim is compared without it and the source's 'will' shows the real change:
+    future commitment rewritten as present practice."""
     rules = rules or load_rules()
-    best: tuple[Optional[int], str, str] = (None, "", "")
-    best_pos: Optional[int] = None
-    for entry in rules["lexicons"]["certainty"]:
-        for m in matches(text, entry["patterns"]):
-            if (
-                best_pos is None
-                or m.start() < best_pos
-                or (m.start() == best_pos and entry["level"] > (best[0] if best[0] is not None else -1))
-            ):
-                best = (entry["level"], entry["label"], m.group(0))
-                best_pos = m.start()
-    return best
+    cc = certainty_cues(claim, rules)
+    sc = certainty_cues(source, rules)
+    c = _pick_certainty(cc)
+    s = _pick_certainty(sc)
+    if c[0] is not None and s[0] is not None and c[0] != s[0]:
+        source_words = {cue[3].lower() for cue in sc}
+        if c[2].lower() in source_words:
+            c = _pick_certainty([cue for cue in cc if cue[3].lower() != c[2].lower()])
+    return c, s
 
 
 def certainty_downgrade_max(text: str, rules: dict | None = None) -> Optional[int]:
