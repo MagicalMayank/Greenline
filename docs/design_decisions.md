@@ -47,6 +47,16 @@ This note records the choices behind GreenLine and what is deliberately left ope
 
 Each unreleased finding gets a due date from `channel.due_days`, a suggested fix from the stage and change type, and a remediation status. Retesting a corrected answer creates a linked run and writes the outcome beside the original finding without rewriting the original decision. Overrides need a reviewer and a written reason of at least 10 characters and are stored in their own table and inside the finding remediation.
 
+## Review and Resolution Desk
+
+- Triage classifies every held or blocked finding into one of four root causes: `cross_document_conflict`, `generation_error`, `checker_failure` or `missing_citation`. The classification is derived from the finding kind, failure stage, citation markers and conflict index so the queue can be rebuilt from SQLite without hidden state.
+- A cross-document conflict group key is canonical and direction-independent: sorted `doc_id=value` pairs plus years from both passages and the conflict metric. Citing the Allocation Report or the Impact Report for the same 62% versus 54% disagreement lands in the same group, and recording one resolution links every open finding in that group.
+- A resolution is an additive `resolutions` row plus `resolution_links` rows. It stores reviewer, written rationale, timestamp, treatment, root cause, group key, status, authoritative side, `rules.yaml` hash, question, claim text, metric, full case snapshot, affected finding ids, document ids, winner/loser document and value, decision statement, seeded corrected answer, retest run id and before/after diff JSON. Original `findings` rows keep their original decision and result; only the existing remediation retest fields are updated when a retest runs.
+- Treatments are `use_a`, `use_b`, `supersede_a`, `supersede_b`, `request_corrected_answer` and `accept_unresolved`. `request_corrected_answer` requires an accepted side (A or B). `accept_unresolved` creates no precedence rule and is stored with status `unresolved`.
+- Corrected-answer seeding uses the original run question and accepted evidence: for a conflict it quotes the chosen passage with the verified citation marker; for other findings it uses the scripted scenario's corrected wording when its markers resolve against the retrieved passages, otherwise the primary accepted evidence span or original claim text.
+- Resolution memory is a `precedence_rules` row scoped to winner/loser document ids, versions and SHA-256 hashes, metric tags (content stems from the claim, both conflicting passages and metric) and years. `apply_resolution_memory` runs during claim verification on the conflict list. If both document versions and hashes still match and the claim cites the winning side and value, the conflict is marked `resolved_by_review` with the resolution id and removed from scoring holds; a matching future finding is linked with `resolved_by_review` and the run releases if nothing else holds. If a future claim cites the superseded side it stays held and carries a note pointing to the decision. If a pinned document version or hash changes, the rule is deactivated as `expired` and the conflict holds again.
+- Product metrics are computed from SQLite on each desk render: average time to resolution in hours, override rate (overridden findings / all findings), conflict recurrence (future findings and runs linked as `resolved_by_review`) and retest pass rate (passed / (passed + failed)), each with raw counts.
+
 ## Event log and reproducibility
 
 - Every step emits an event with model and provider names, prompt text, document versions (doc id, sha256, page count) and a payload.
@@ -74,6 +84,7 @@ Each unreleased finding gets a due date from `channel.due_days`, a suggested fix
 
 ## Known limitations and next steps
 
+- Cross-document conflicts are never resolved silently by the pipeline. Resolution requires a named reviewer, a written rationale and an explicit treatment; any precedence memory created from that decision is scoped to pinned document versions and hashes and expires when they change.
 - Lexicon-based checks are conservative and English-only; broader coverage would need more varied documents and independently reviewed labels.
 - The mock comparator handles a fixed set of relation patterns. Live-model comparative results are not included.
 - Chunking is heading and paragraph aware but not table-aware at the cell level; table text is preserved as context.

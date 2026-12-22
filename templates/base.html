@@ -113,6 +113,7 @@
         <a class="top-link nav-underline {{ 'active' if active == 'modules' else '' }}" href="{{ url_for('index') }}#modules">Modules</a>
         <a class="top-link nav-underline {{ 'active' if active == 'comparison' else '' }}" href="{{ url_for('evidence') }}">Comparison</a>
         <a class="top-link nav-underline {{ 'active' if active == 'findings' else '' }}" href="{{ url_for('findings') }}">Analytics</a>
+        <a class="top-link nav-underline {{ 'active' if active == 'review' else '' }}" href="{{ url_for('review_desk') }}">Review</a>
         <a class="top-link nav-underline {{ 'active' if active == 'evaluation' else '' }}" href="{{ url_for('evaluation') }}">Evaluation</a>
       </nav>
       <div class="lg:hidden"></div>
@@ -136,6 +137,7 @@
         <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'ask' else 'text-white/65 hover:text-white' }}" href="{{ url_for('ask') }}">Ask</a>
         <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'comparison' else 'text-white/65 hover:text-white' }}" href="{{ url_for('evidence') }}">Evidence</a>
         <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'findings' else 'text-white/65 hover:text-white' }}" href="{{ url_for('findings') }}">Findings</a>
+        <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'review' else 'text-white/65 hover:text-white' }}" href="{{ url_for('review_desk') }}">Review</a>
         <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'evaluation' else 'text-white/65 hover:text-white' }}" href="{{ url_for('evaluation') }}">Evaluation</a>
         <span class="ml-auto hidden sm:inline text-[10px] tracking-[0.16em] text-white/40">Proof of concept · mock mode by default</span>
       </div>

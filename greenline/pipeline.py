@@ -11,7 +11,7 @@ from __future__ import annotations
 import time
 from typing import Any, Iterable
 
-from . import align, checks, claims as claims_mod, config, db, prompts, retrieve, scoring
+from . import align, checks, claims as claims_mod, config, db, prompts, retrieve, review, scoring
 from .config import (
     content_stems,
     jaccard,
@@ -342,6 +342,7 @@ def _analyze_claim(
     det: list[DetFinding] = []
     evidence: list[EvidenceSpan] = []
     conflicts: list[Conflict] = []
+    resolved_ids: list[int] = []
     semantic: SemanticVerdict | None = None
     semantic_verified = False
     semantic_error = ""
@@ -538,6 +539,9 @@ def _analyze_claim(
                     t_conf = time.perf_counter()
                     if alignment.primary is not None:
                         conflicts = conflict_index.conflicts_for_claim(claim.text, alignment.primary)
+                        resolved_ids = review.apply_resolution_memory(
+                            conflicts, claim.text, db_path=db_path
+                        )
                     logger.add(
                         "conflict_check",
                         {
@@ -595,14 +599,23 @@ def _analyze_claim(
             relation="insufficient_evidence", core_assertion=claim.text, change_types=[],
             evidence_quotes=[], difference_summary=reason, severity_hint="S2",
         )
+    open_conflicts = [c for c in conflicts if not c.resolved_by_review]
     outcome = scoring.evaluate_claim(
-        claim_text=claim.text, semantic=eval_semantic, det_findings=det, conflicts=conflicts,
+        claim_text=claim.text, semantic=eval_semantic, det_findings=det, conflicts=open_conflicts,
         cited_ok=cited_ok,
         primary_sentence=alignment.best_sentence if alignment else "",
         window_quote=alignment.window.quote if alignment and alignment.window else "",
         rules=rules, semantic_error=semantic_error, semantic_verified=semantic_verified,
         unverifiable=unverifiable,
     )
+    if resolved_ids:
+        notes = "; ".join(c.resolution_note for c in conflicts if c.resolved_by_review)
+        note_text = f"Resolved by review #{', #'.join(str(i) for i in resolved_ids)}: {notes}"
+        outcome.rationale = (outcome.rationale + " " + note_text).strip()
+        outcome.remediation = scoring.remediation_for(
+            outcome.failure_stage or "generation", outcome.severity, outcome.change_types,
+            outcome.decision, rules, conflict=False,
+        )
     duration = _ms(t_claim)
     logger.add(
         "claim_decision",
@@ -631,6 +644,7 @@ def _analyze_claim(
         det_findings=det, evidence=evidence, conflicts=conflicts,
         differences=outcome.differences, remediation=outcome.remediation,
         rationale=outcome.rationale, cited_ok=cited_ok, duration_ms=int(round(duration)),
+        resolved_by_review=bool(resolved_ids), resolution_ids=resolved_ids,
     )
 
 

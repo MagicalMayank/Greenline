@@ -200,6 +200,9 @@ class Conflict(StrictModel):
     span_a: EvidenceSpan
     span_b: EvidenceSpan
     detail: str = ""
+    resolved_by_review: bool = False
+    resolution_id: Optional[int] = None
+    resolution_note: str = ""
 
 
 class DimensionScore(StrictModel):
@@ -260,6 +263,8 @@ class ClaimResult(StrictModel):
     rationale: str = ""
     cited_ok: bool = True
     duration_ms: int = 0
+    resolved_by_review: bool = False
+    resolution_ids: list[int] = Field(default_factory=list)
 
 
 class AnswerFinding(StrictModel):
@@ -272,6 +277,8 @@ class AnswerFinding(StrictModel):
     conflicts: list[Conflict] = Field(default_factory=list)
     failure_stage: FailureStage
     remediation: Remediation
+    resolved_by_review: bool = False
+    resolution_ids: list[int] = Field(default_factory=list)
 
 
 class RunMeta(StrictModel):

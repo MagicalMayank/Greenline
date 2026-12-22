@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Resolve case{% endblock %}
+{% block content %}
+{% macro side_card(side, letter) -%}
+<div class="card p-5 flex flex-col gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="chip chip-dark">Document {{ letter }}</span>
+    <span class="text-[10.5px] uppercase tracking-[0.14em] font-bold text-ink/45">{{ 'Primary cited source' if letter == 'A' else 'Conflicting source' }}</span>
+  </div>
+  <div class="flex flex-wrap items-baseline gap-3">
+    <span class="serif-display text-[42px] leading-none text-ink">{{ side.value }}</span>
+    <span class="chip {{ 'chip-supported' if side.verified else 'chip-hold' }}">{{ 'Span verified' if side.verified else 'Unverified span' }}</span>
+  </div>
+  <div>
+    <div class="text-[15px] font-semibold text-ink">{{ side.doc_short }}</div>
+    <div class="text-[12px] text-ink/60 mt-1">{{ side.doc_title }}</div>
+  </div>
+  <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] border-t border-line pt-3">
+    <div>
+      <dt class="kv-k">Page</dt>
+      <dd class="text-ink font-semibold mt-0.5">p.{{ side.page_no }} <span class="font-normal text-ink/55">({{ side.chunk_id }})</span></dd>
+    </div>
+    <div>
+      <dt class="kv-k">Document date</dt>
+      <dd class="text-ink mt-0.5">{{ side.doc_date }}</dd>
+    </div>
+    <div>
+      <dt class="kv-k">As-of date</dt>
+      <dd class="text-ink mt-0.5">{{ side.as_of }}</dd>
+    </div>
+    <div>
+      <dt class="kv-k">Role / method</dt>
+      <dd class="text-ink mt-0.5">{{ side.role or 'conflict' }} &middot; {{ side.method or 'conflict_index' }}</dd>
+    </div>
+    <div class="col-span-2">
+      <dt class="kv-k">Document ID and version</dt>
+      <dd class="text-ink mt-0.5 mono text-[11.5px] break-all">{{ side.doc_id }} &middot; {{ side.version }}</dd>
+    </div>
+    <div class="col-span-2">
+      <dt class="kv-k">Document SHA-256</dt>
+      <dd class="text-ink mt-0.5 mono text-[11.5px] break-all">{{ side.sha256 }}</dd>
+    </div>
+  </dl>
+  <div class="border-t border-line pt-3">
+    <div class="kv-k">Conflicting passage (exact span highlighted)</div>
+    {% if side.excerpt_html %}
+    <div class="page-text mt-2 max-h-64 overflow-auto bg-[#FBFAF4] border border-line rounded-xl p-3">{{ side.excerpt_html }}</div>
+    {% else %}
+    <p class="text-[13px] text-ink/70 mt-2">{{ side.quote }}</p>
+    {% endif %}
+    <p class="text-[11.5px] text-ink/50 mt-2">Span chars {{ side.char_start }}-{{ side.char_end }} &middot; {{ side.span_id }}</p>
+  </div>
+</div>
+{%- endmacro %}
+
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+  <div class="flex flex-wrap items-center gap-3 text-[12px]">
+    <a class="btn btn-outline btn-sm" href="{{ url_for('review_desk') }}">Back to Review desk</a>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('findings', run_id=case.run_ids[0] if case.run_ids else None) }}">Open in findings</a>
+  </div>
+
+  <div class="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div>
+      <div class="eyebrow text-forest">Side-by-side resolution</div>
+      <h1 class="serif-display text-[42px] sm:text-[54px] leading-[1.02] mt-2 text-ink">{{ case.root_label }}</h1>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <span class="chip chip-hold">{{ case.finding_ids|length }} affected finding(s)</span>
+      <span class="chip chip-neutral">Run(s) {% for rid in case.run_ids %}#{{ rid }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+      <span class="chip chip-neutral mono">{{ case.group_key }}</span>
+    </div>
+  </div>
+
+  <section class="card p-5 mt-6">
+    <div class="grid lg:grid-cols-[1.3fr_0.7fr] gap-5">
+      <div>
+        <div class="kv-k">Claim under review</div>
+        <p class="claim-text mt-2">{{ case.claim_text or case.detail }}</p>
+        {% if case.question %}
+        <p class="text-[13px] text-ink/60 mt-3"><span class="font-semibold text-ink">Original question:</span> {{ case.question }}</p>
+        {% endif %}
+        {% if case.has_conflict %}
+        <p class="text-[13px] text-ink/65 mt-3 leading-relaxed">{{ case.conflict.detail }}</p>
+        {% else %}
+        <p class="text-[13px] text-ink/65 mt-3 leading-relaxed">{{ case.detail }}</p>
+        {% endif %}
+      </div>
+      <div>
+        <div class="kv-k">Affected findings (settled together)</div>
+        <ul class="mt-2 space-y-2">
+          {% for f in case.findings %}
+          <li class="card-flat p-3">
+            <div class="flex flex-wrap items-center gap-2 text-[12px]">
+              <a class="font-semibold underline decoration-ink/25 hover:decoration-ink" href="{{ url_for('evidence', finding=f.id) if f.kind != 'claim' else url_for('evidence', run=f.run_id, claim=f.idx) }}">Finding #{{ f.id }}</a>
+              <span class="chip chip-neutral">run #{{ f.run_id }}</span>
+              <span class="chip {{ 'chip-hold' if f.decision in ('hold_for_review','block_and_escalate') else 'chip-release' }}">{{ decision_label(f.decision) }}</span>
+              <span class="chip {{ sev_class(f.severity) }}">{{ f.severity }}</span>
+            </div>
+            <div class="text-[12px] text-ink/60 mt-1">{{ f.kind }} &middot; status {{ f.status }} &middot; stage {{ stage_label(f.failure_stage) }} &middot; {{ f.created_at }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {% if case.has_conflict and case.sides_view %}
+  <section class="mt-6">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="serif-display text-[30px] text-ink leading-tight">Conflicting passages</h2>
+      <span class="text-[12px] text-ink/50">Side by side, exact page spans, dates and document hashes</span>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4 mt-3">
+      {{ side_card(case.sides_view['a'], 'A') }}
+      {{ side_card(case.sides_view['b'], 'B') }}
+    </div>
+  </section>
+  {% elif case.evidence_view %}
+  <section class="mt-6">
+    <h2 class="serif-display text-[30px] text-ink leading-tight">Accepted evidence candidates</h2>
+    <div class="grid lg:grid-cols-2 gap-4 mt-3">
+      {% for ev in case.evidence_view %}
+      <div class="card p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="chip chip-dark">Evidence {{ loop.index }}</span>
+          <span class="chip {{ 'chip-supported' if ev.verified else 'chip-hold' }}">{{ ev.role or 'supporting' }}</span>
+        </div>
+        <div class="text-[15px] font-semibold text-ink">{{ ev.doc_short }}</div>
+        <div class="text-[12px] text-ink/60">{{ ev.doc_title }}</div>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] border-t border-line pt-3">
+          <div><dt class="kv-k">Page</dt><dd class="text-ink font-semibold mt-0.5">p.{{ ev.page_no }}</dd></div>
+          <div><dt class="kv-k">Document date</dt><dd class="text-ink mt-0.5">{{ ev.doc_date }}</dd></div>
+          <div><dt class="kv-k">As-of date</dt><dd class="text-ink mt-0.5">{{ ev.as_of }}</dd></div>
+          <div><dt class="kv-k">Version</dt><dd class="text-ink mt-0.5 mono text-[11px] break-all">{{ ev.version }}</dd></div>
+          <div class="col-span-2"><dt class="kv-k">Document SHA-256</dt><dd class="text-ink mt-0.5 mono text-[11px] break-all">{{ ev.sha256 }}</dd></div>
+        </dl>
+        <div class="border-t border-line pt-3">
+          <div class="kv-k">Exact passage</div>
+          {% if ev.excerpt_html %}
+          <div class="page-text mt-2 max-h-64 overflow-auto bg-[#FBFAF4] border border-line rounded-xl p-3">{{ ev.excerpt_html }}</div>
+          {% else %}
+          <p class="text-[13px] text-ink/70 mt-2">{{ ev.quote }}</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card p-5 sm:p-6 mt-6">
+    <div class="eyebrow text-forest">Reviewer decision</div>
+    <h2 class="serif-display text-[30px] leading-tight mt-1 text-ink">Record the authoritative treatment</h2>
+    <p class="text-[13px] text-ink/60 mt-2 max-w-3xl">
+      A resolution is an auditable record separate from the original finding. Recording it never rewrites the
+      original decision. Reviewer name, timestamp, rules hash and the documents involved are stored with the
+      written rationale.
+    </p>
+
+    <form method="post" action="{{ url_for('review_case', finding_id=finding_id) }}" class="mt-5 grid lg:grid-cols-[0.9fr_1.1fr] gap-6">
+      <div class="space-y-4">
+        <div>
+          <label class="kv-k block" for="reviewer">Reviewer name</label>
+          <input class="field mt-1.5" id="reviewer" name="reviewer" type="text" required maxlength="120" placeholder="Full name or initials" value="{{ request.form.get('reviewer', '') }}">
+        </div>
+        <div>
+          <label class="kv-k block" for="rationale">Written rationale (required, at least 10 characters)</label>
+          <textarea class="field mt-1.5 min-h-[150px]" id="rationale" name="rationale" required minlength="10" placeholder="Explain why this treatment is justified, citing the documents, dates and scope.">{{ request.form.get('rationale', '') }}</textarea>
+        </div>
+        {% if case.has_conflict %}
+        <div class="card-flat p-4 bg-[#FBFAF4]">
+          <div class="kv-k">Accepted evidence (used for Request corrected answer)</div>
+          <div class="mt-2 space-y-2 text-[13px]">
+            <label class="flex items-start gap-2">
+              <input type="radio" name="authoritative_side" value="a" class="mt-1" {% if request.form.get('authoritative_side') == 'a' %}checked{% endif %}>
+              <span><span class="font-semibold">Document A</span> &middot; {{ case.sides_view['a'].value }} &middot; {{ case.sides_view['a'].doc_short }} p.{{ case.sides_view['a'].page_no }}</span>
+            </label>
+            <label class="flex items-start gap-2">
+              <input type="radio" name="authoritative_side" value="b" class="mt-1" {% if request.form.get('authoritative_side') == 'b' %}checked{% endif %}>
+              <span><span class="font-semibold">Document B</span> &middot; {{ case.sides_view['b'].value }} &middot; {{ case.sides_view['b'].doc_short }} p.{{ case.sides_view['b'].page_no }}</span>
+            </label>
+          </div>
+          <p class="text-[11.5px] text-ink/50 mt-2">Required only when the treatment is Request corrected answer. The other conflict treatments imply the side.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <div class="kv-k">Treatment</div>
+        <div class="mt-2 space-y-2.5">
+          {% for t in case.treatments %}
+          <label class="card-flat p-3.5 flex items-start gap-3 cursor-pointer hover:border-ink/40">
+            <input type="radio" name="treatment" value="{{ t.value }}" required class="mt-1" {% if request.form.get('treatment') == t.value %}checked{% endif %}>
+            <span>
+              <span class="block text-[14px] font-semibold text-ink">{{ t.label }}</span>
+              <span class="block text-[12.5px] leading-relaxed text-ink/60 mt-0.5">{{ t.description }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="text-[12px] text-ink/55 mt-3 space-y-1">
+          <div>Documents involved: {% for did in case.doc_ids %}<span class="mono">{{ did }}</span>{% if not loop.last %}, {% endif %}{% else %}none linked{% endfor %}</div>
+          <div>Affected findings settled by this decision: {% for fid in case.finding_ids %}#{{ fid }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+        </div>
+        <button class="btn btn-dark mt-5" type="submit">Record resolution</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

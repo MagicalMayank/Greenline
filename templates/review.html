@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Review & Resolution Desk{% endblock %}
+{% block content %}
+{% macro pct(num, den) -%}
+  {%- if den -%}{{ '%.1f'|format(num / den * 100) }}% <span class="text-ink/45 font-normal">({{ num }}/{{ den }})</span>
+  {%- else -%}n/a <span class="text-ink/45 font-normal">(0/0)</span>{%- endif -%}
+{%- endmacro %}
+
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+    <div>
+      <div class="eyebrow text-forest">Review &amp; Resolution Desk</div>
+      <h1 class="serif-display text-[44px] sm:text-[56px] leading-[1] mt-2 text-ink">Resolve root causes once.<br>Carry the decision forward.</h1>
+    </div>
+    <p class="text-[14px] leading-relaxed text-ink/65 max-w-xl">
+      Every held or blocked finding is grouped by root cause. Duplicate cross-document conflicts share a single
+      case, and a recorded resolution becomes a scoped source-precedence rule. Original findings and decisions
+      remain unchanged for audit.
+    </p>
+  </div>
+
+  <!-- product metrics -->
+  {% set m = triage.metrics %}
+  <section class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-8">
+    <div class="card p-5">
+      <div class="kv-k">Time to resolution</div>
+      <div class="serif-display text-[38px] leading-none mt-2 text-ink">{{ '%.2f'|format(m.time_to_resolution_hours) }}<span class="text-[16px] font-sans font-semibold text-ink/55 ml-1">h avg</span></div>
+      <div class="text-[12.5px] text-ink/60 mt-2">Average from held finding to recorded decision across {{ m.time_to_resolution_samples }} resolution(s).</div>
+    </div>
+    <div class="card p-5">
+      <div class="kv-k">Override rate</div>
+      <div class="serif-display text-[38px] leading-none mt-2 text-ink">{{ '%.1f'|format(m.override_rate * 100) }}%</div>
+      <div class="text-[12.5px] text-ink/60 mt-2">{{ m.overridden_findings }} overridden finding(s) / {{ m.findings_total }} finding(s); {{ m.overrides_total }} override record(s).</div>
+    </div>
+    <div class="card p-5">
+      <div class="kv-k">Conflict recurrence</div>
+      <div class="serif-display text-[38px] leading-none mt-2 text-ink">{{ m.conflict_recurrence_count }}</div>
+      <div class="text-[12.5px] text-ink/60 mt-2">Future finding(s) marked resolved-by-review across {{ m.conflict_recurrence_runs }} run(s), instead of re-opening the hold.</div>
+    </div>
+    <div class="card p-5">
+      <div class="kv-k">Retest pass rate</div>
+      <div class="serif-display text-[38px] leading-none mt-2 text-ink">{{ pct(m.retest_passed, m.retest_total) }}</div>
+      <div class="text-[12.5px] text-ink/60 mt-2">{{ m.resolution_retests }} resolution retest(s) recorded; pass means the corrected answer no longer holds on the original finding.</div>
+    </div>
+  </section>
+
+  <section class="mt-4 flex flex-wrap gap-2 text-[12px]">
+    <span class="chip chip-neutral">Findings on record: {{ m.findings_total }}</span>
+    <span class="chip chip-hold">Held / blocked: {{ m.held_blocked_findings }}</span>
+    <span class="chip chip-warning">Open: {{ m.open_held_blocked_findings }}</span>
+    <span class="chip chip-release">Settled by review: {{ m.resolved_held_blocked_findings }}</span>
+    <span class="chip chip-neutral">Resolutions: {{ m.resolutions_count }} ({{ m.resolved_count }} resolved, {{ m.unresolved_count }} unresolved)</span>
+    <span class="chip chip-neutral">Active precedence rules: {{ m.active_precedence_rules }}</span>
+  </section>
+
+  <!-- triage queue -->
+  <section class="mt-10">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="eyebrow text-forest">Triage queue</div>
+        <h2 class="serif-display text-[34px] leading-tight mt-1 text-ink">{{ triage.open_case_count }} open case(s) across {{ triage.open_finding_count }} held / blocked finding(s)</h2>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('findings') }}">Open findings register</a>
+    </div>
+
+    <div class="mt-5 space-y-4">
+      {% for rc in triage.root_causes %}
+      <details class="card p-0 overflow-hidden" {% if rc.cases %}open{% endif %}>
+        <summary class="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-serif text-[24px] leading-none text-ink">{{ rc.label }}</span>
+              <span class="chip {{ 'chip-hold' if rc.cases else 'chip-neutral' }}">{{ rc.cases|length }} case(s)</span>
+              <span class="chip chip-neutral">{{ rc.finding_count }} finding(s)</span>
+            </div>
+            <p class="text-[12.5px] text-ink/60 mt-1.5 max-w-3xl">{{ rc.description }}</p>
+          </div>
+          <span class="arrow text-[11px] uppercase tracking-[0.14em] font-bold text-ink/50" aria-hidden="true"></span>
+        </summary>
+        <div class="border-t border-line p-4 sm:p-5 bg-[#FBFAF4]">
+          {% if rc.cases %}
+          <div class="grid lg:grid-cols-2 gap-4">
+            {% for case in rc.cases %}
+            <article class="card p-5 flex flex-col gap-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="chip chip-hold">{{ case.root_label }}</span>
+                {% if case.has_conflict %}
+                <span class="chip chip-neutral">{{ case.finding_ids|length }} affected finding(s)</span>
+                {% else %}
+                <span class="chip chip-neutral">Finding #{{ case.representative_finding_id }}</span>
+                {% endif %}
+                {% if case.existing_resolution_id %}
+                <a class="chip chip-release" href="{{ url_for('review_resolution', resolution_id=case.existing_resolution_id) }}">Resolution #{{ case.existing_resolution_id }}</a>
+                {% endif %}
+              </div>
+
+              <div>
+                <div class="kv-k">Claim / finding</div>
+                <p class="text-[15px] leading-relaxed text-ink mt-1.5">{{ case.claim_text or case.detail }}</p>
+                {% if case.question %}
+                <p class="text-[12px] text-ink/55 mt-2">Question: {{ case.question }}</p>
+                {% endif %}
+              </div>
+
+              {% if case.has_conflict and case.sides_view %}
+              <div class="grid sm:grid-cols-2 gap-3">
+                {% for side_key in ['a', 'b'] %}
+                {% set side = case.sides_view[side_key] %}
+                <div class="card-flat p-3.5 bg-white">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="chip chip-conflict">{{ side.value }}</span>
+                    <span class="text-[10.5px] uppercase tracking-[0.12em] font-bold text-ink/45">Document {{ side_key|upper }}</span>
+                  </div>
+                  <div class="text-[13px] font-semibold text-ink mt-2">{{ side.doc_short }}</div>
+                  <div class="text-[12px] text-ink/60 mt-1">Page {{ side.page_no }} &middot; {{ side.doc_date }}</div>
+                  <div class="text-[12px] text-ink/60">As of {{ side.as_of }}</div>
+                  <div class="mono text-[10.5px] text-ink/45 mt-1 break-all" title="{{ side.sha256 }}">sha256 {{ side.sha256[:16] }}...</div>
+                </div>
+                {% endfor %}
+              </div>
+              {% elif case.evidence_view %}
+              <div class="card-flat p-3.5 bg-white">
+                <div class="kv-k">Accepted evidence candidate</div>
+                {% set ev = case.evidence_view[0] %}
+                <div class="text-[13px] font-semibold text-ink mt-1.5">{{ ev.doc_short }} &middot; page {{ ev.page_no }}</div>
+                <p class="text-[12.5px] leading-relaxed text-ink/70 mt-1">{{ ev.quote[:260] }}{% if ev.quote|length > 260 %}...{% endif %}</p>
+              </div>
+              {% endif %}
+
+              {% if case.finding_ids|length > 1 %}
+              <div class="text-[12px] text-ink/65">
+                <span class="font-semibold text-ink">Duplicate group:</span>
+                one resolution settles findings
+                {% for f in case.findings %}
+                  <a class="underline decoration-ink/25 hover:decoration-ink" href="{{ url_for('evidence', finding=f.id) if f.kind != 'claim' else url_for('evidence', run=f.run_id, claim=f.idx) }}">#{{ f.id }}</a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+                across run(s) {% for rid in case.run_ids %}#{{ rid }}{% if not loop.last %}, {% endif %}{% endfor %}.
+              </div>
+              {% endif %}
+
+              <div class="mt-auto flex flex-wrap items-center gap-2">
+                <a class="btn btn-dark btn-sm" href="{{ url_for('review_case', finding_id=case.representative_finding_id) }}">Open side-by-side resolution</a>
+                <span class="mono text-[10.5px] text-ink/40 break-all">{{ case.group_key[:72] }}</span>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-[13px] text-ink/55">No open cases in this root cause.</p>
+          {% endif %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- recorded resolutions -->
+  <section class="mt-10">
+    <div class="eyebrow text-forest">Resolution history</div>
+    <h2 class="serif-display text-[34px] leading-tight mt-1 text-ink">Audited decisions and corrected-answer retests</h2>
+    {% if triage.resolutions %}
+    <div class="card mt-4 overflow-x-auto">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>Resolution</th>
+            <th>Root cause</th>
+            <th>Treatment</th>
+            <th>Decision statement</th>
+            <th>Reviewer</th>
+            <th>Findings</th>
+            <th>Retest</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for res in triage.resolutions %}
+          <tr>
+            <td class="whitespace-nowrap">
+              <a class="font-semibold underline decoration-ink/25 hover:decoration-ink" href="{{ url_for('review_resolution', resolution_id=res.id) }}">#{{ res.id }}</a>
+              <div class="text-[11px] text-ink/50 mt-0.5">{{ res.created_at }}</div>
+            </td>
+            <td><span class="chip chip-neutral">{{ res.root_label }}</span></td>
+            <td>
+              <span class="chip {{ 'chip-hold' if res.status == 'unresolved' else 'chip-release' }}">{{ res.treatment_label }}</span>
+              {% if res.status == 'unresolved' %}<div class="text-[11px] text-ink/50 mt-1">Accepted unresolved</div>{% endif %}
+            </td>
+            <td class="max-w-[420px]">
+              {% if res.statement %}<div class="leading-relaxed">{{ res.statement }}</div>{% else %}<div class="text-ink/55">{{ res.rationale }}</div>{% endif %}
+            </td>
+            <td>{{ res.reviewer }}</td>
+            <td class="whitespace-nowrap">{{ res.affected_count }} finding(s)</td>
+            <td class="whitespace-nowrap">
+              {% if res.has_retest %}<span class="chip chip-supported">Retested</span>{% else %}<span class="chip chip-neutral">Not yet</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card mt-4 p-6">
+      <p class="text-[14px] text-ink/60">No resolutions recorded yet. Open an open case above to settle it side by side.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- resolution memory -->
+  <section class="mt-10">
+    <div class="eyebrow text-forest">Resolution memory</div>
+    <h2 class="serif-display text-[34px] leading-tight mt-1 text-ink">Scoped source-precedence rules</h2>
+    <p class="text-[13.5px] text-ink/60 mt-2 max-w-3xl">
+      Rules apply only to the same documents, versions and hashes, matching metric context and year scope.
+      If a document version changes, the rule expires instead of applying silently.
+    </p>
+    {% if triage.rules %}
+    <div class="grid lg:grid-cols-2 gap-4 mt-4">
+      {% for rule in triage.rules %}
+      <article class="card p-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="chip {{ 'chip-release' if rule.status == 'active' else 'chip-neutral' }}">{{ rule.status }}</span>
+          <span class="chip chip-neutral">Resolution #{{ rule.resolution_id }}</span>
+          <span class="text-[11px] text-ink/45">{{ rule.created_at }}</span>
+        </div>
+        <p class="text-[15px] leading-relaxed text-ink mt-3">{{ rule.statement }}</p>
+        <div class="text-[12px] text-ink/60 mt-3 space-y-1">
+          <div><span class="font-semibold text-ink">Winner:</span> {{ rule.winner_doc_id }} &middot; {{ rule.winner_value }} &middot; {{ rule.winner_version }}</div>
+          <div><span class="font-semibold text-ink">Superseded:</span> {{ rule.loser_doc_id }} &middot; {{ rule.loser_value }} &middot; {{ rule.loser_version }}</div>
+          <div><span class="font-semibold text-ink">Scope:</span> years {{ rule.years|join(', ') if rule.years else 'any' }} &middot; tags {{ rule.metric_tags|join(', ') if rule.metric_tags else 'none' }}</div>
+        </div>
+        <div class="mt-3 flex items-center gap-2">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('review_resolution', resolution_id=rule.resolution_id) }}">View decision</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card mt-4 p-6">
+      <p class="text-[14px] text-ink/60">No source-precedence rules yet. A conflict resolution creates one automatically.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

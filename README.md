@@ -33,7 +33,7 @@ python app.py
 | Command | What it does |
 |---|---|
 | `python run_demo.py --fresh` | Ingests the 8 documents, runs all 5 scripted scenarios, checks every expected decision, retests the corrected answers |
-| `python app.py` | Starts the Flask UI (Ask, Evidence, Findings, Evaluation) |
+| `python app.py` | Starts the Flask UI (Ask, Evidence, Findings, Review & Resolution Desk, Evaluation) |
 | `python scripts/run_eval.py` | Runs the three evaluation methods on the draft-labelled dataset and writes `data/eval/report.json` and `report.md` |
 | `python scripts/run_eval.py --rebuild` | Rebuilds the draft dataset from `greenline/eval_dataset.py` first |
 | `python scripts/build_synthetic_pack.py` | Regenerates the fictional Solfield pack (every page stamped SYNTHETIC) |
@@ -57,11 +57,12 @@ python app.py
    - **Ask** (`/ask`): ask a question, see the answer with a colored status chip per claim, the score, severity and decision. The scripted mock scenarios are listed as buttons.
    - **Evidence** (`/evidence`): claim on the left, the source page on the right, the supporting span highlighted at its exact character offsets, a differences table, definitions, footnotes and exceptions found in the same document, and conflict cards when documents disagree.
    - **Findings** (`/findings`): the register filterable by severity, change type, failure stage, status, decision and latest run only. Every row carries the suggested fix, owner, due date and retest result. A reviewer override requires a name and a written reason of at least 10 characters.
+   - **Review & Resolution Desk** (`/review`): held and blocked findings grouped by root cause (cross-document conflict, generation error, checker failure, missing citation). Duplicate conflicts share one case. The side-by-side view shows the claim, both passages, page numbers, document dates, as-of dates and document hashes; the reviewer records a treatment, written rationale, reviewer name, timestamp, rules hash and documents involved. A corrected answer is seeded from the original question and accepted evidence, retested in a new run linked to the original finding, and shown as a before/after diff. Conflict resolutions create scoped source-precedence rules so matching future conflicts are marked resolved-by-review with a link to the decision. The screen also reports time to resolution, override rate, conflict recurrence and retest pass rate with raw counts.
    - **Evaluation** (`/evaluation`): the latest evaluation report with precision, recall, false alarms, missed S2/S3, review rate and status accuracy, each with raw counts beside the percentage, plus per split, per change type and per severity breakdowns and links to every miss.
 
 6. **Run the evaluation** with `python scripts/run_eval.py --rebuild` and refresh `/evaluation`. The output is labelled as a draft-labelled, mock-mode demonstration.
 
-What to look for: every released claim links to an exact span and page; the trap is caught, rated and blocked; the corrected answer is retested and released; conflicting documents are shown as a conflict and held, never silently resolved.
+What to look for: every released claim links to an exact span and page; the trap is caught, rated and blocked; the corrected answer is retested and released; conflicting documents are shown as a conflict and held, never silently resolved; a human resolution with written rationale is audited, linked to every affected duplicate finding, and reused only inside its scoped precedence rule.
 
 ---
 
@@ -72,9 +73,10 @@ What to look for: every released claim links to an exact span and page; the trap
 | Ask | `/`, `/ask` | Question form, generated answer with per-claim colored status (supported, altered, contradicted, unsupported, unverifiable), score, severity, decision, failure stage and remediation |
 | Evidence | `/evidence` | Claim and source page side by side, highlighted exact span, differences by change type, source cards for definitions, footnotes and exceptions, conflict cards, retest box |
 | Findings | `/findings`, `/findings/<id>/override` | Filterable register of claim and answer-level findings with remediation, retest results and audited overrides |
+| Review & Resolution Desk | `/review`, `/review/case/<finding>`, `/review/resolution/<id>` | Triage queue grouped by root cause and duplicate conflict group; side-by-side resolution with audit fields; corrected-answer retest with before/after diff; scoped source-precedence memory; product metrics |
 | Evaluation | `/evaluation` | Evaluation report by method, split, change type and severity, misses and false alarms, item explorer |
 
-The home page uses the reference layout: black top bar with Modules, Comparison, Analytics and Evaluation on the left, the GreenLine logo with a yellow square mark centered, two round icon buttons on the right, a bright yellow hero with the green pill badge, the serif headline "Green Bond Intelligence, Engineered for Proof.", a stats row and a green illustration panel.
+The home page uses the reference layout: black top bar with Modules, Comparison, Analytics, Review and Evaluation on the left, the GreenLine logo with a yellow square mark centered, two round icon buttons on the right, a bright yellow hero with the green pill badge, the serif headline "Green Bond Intelligence, Engineered for Proof.", a stats row and a green illustration panel.
 
 ---
 
@@ -173,6 +175,15 @@ Severity is kept separate from the score. The highest applicable severity wins.
 
 Every pipeline step writes an event row with run id, step name, timestamp, model/provider, prompt text, document versions (id, sha256, page count) and a JSON payload. Events power the step-by-step explanation and make runs reproducible.
 
+### Review and Resolution Desk
+
+- **Triage queue.** Held (`hold_for_review`) and blocked (`block_and_escalate`) findings are grouped under four root causes: cross-document conflict, generation error, checker failure and missing citation. Duplicate conflicts (for example 62% Allocation Report versus 54% Impact Report) share a canonical group key and one case, so one resolution settles every affected finding.
+- **Side-by-side resolution.** The reviewer sees the claim, both conflicting passages with highlighted exact spans, page numbers, document dates, as-of dates, document IDs, versions and SHA-256 hashes. The treatments are: use document A, use document B, mark document A superseded by B, mark document B superseded by A, request a corrected answer from accepted evidence, or accept as unresolved.
+- **Audit record.** Every resolution requires a reviewer name and a written rationale of at least 10 characters. A separate `resolutions` record stores the reviewer, timestamp, rules hash, treatment, root cause, affected finding ids, document ids, winning and losing values, and the decision statement. Original findings and their decisions are never rewritten; links live in `resolution_links`.
+- **Corrected answer and retest.** A corrected answer is seeded from the original question and accepted evidence, then retested in a new run linked to the original finding. The resolution screen shows a before/after diff with original and corrected claim text, status, score, severity, decision, rationale and exact evidence spans.
+- **Resolution memory.** A conflict resolution stores an active `precedence_rules` row scoped to the winning and losing document versions and hashes, metric tags and year. Future runs citing the same conflict from the winning document are marked resolved-by-review, release through the rule, and link to the decision instead of re-opening the hold. Citing the superseded document still holds and carries a note pointing to the resolution. A changed document version or hash expires the rule rather than applying it silently. Accepting as unresolved creates no precedence rule.
+- **Product metrics.** The desk reports time to resolution (average hours from earliest held finding to resolution), override rate (overridden findings / all findings), conflict recurrence (future findings marked resolved-by-review) and retest pass rate (passed / retested), each beside its raw counts.
+
 ---
 
 ## Data provenance
@@ -265,7 +276,7 @@ On macOS or Linux use `export` instead of `$env:`. The resulting `data/eval/live
 ## Repository layout
 
 ```
-app.py                       Flask app (Ask, Evidence, Findings, Evaluation)
+app.py                       Flask app (Ask, Evidence, Findings, Review & Resolution Desk, Evaluation)
 run_demo.py                  One-command mock-mode demo
 greenline/
   config.py                  rules loading, hashing, text and stem helpers
@@ -283,7 +294,8 @@ greenline/
   conflicts.py               cross-document conflict index
   scoring.py                 dimension ratings, weighted score, severity, decision, remediation
   pipeline.py                end-to-end run, answer-level omissions, retesting, event log
-  db.py                      SQLite schema, persistence, overrides, evaluation reports
+  review.py                  triage root causes, conflict grouping, resolutions, corrected-answer retest diff, scoped precedence memory, product metrics
+  db.py                      SQLite schema, persistence, overrides, resolutions, precedence rules, evaluation reports
   eval_dataset.py            27 variant groups -> 92 draft-labelled items with validation
   eval_runner.py             three evaluation methods, metrics, Markdown report
 scripts/
@@ -292,7 +304,7 @@ scripts/
   check_data_integrity.py    verify hashes, URLs, access dates and SYNTHETIC stamps
   build_eval_dataset.py      build data/eval/dataset.json
   run_eval.py                run evaluation and write reports
-templates/                   Tailwind templates for the four screens
+templates/                   Tailwind templates for the screens
 tests/                       Stage 1 to 5 tests plus live-provider stub-server tests
 .github/workflows/ci.yml     runs pytest and the data integrity check on push
 data/
@@ -317,7 +329,7 @@ docs/
 python -m pytest tests -q
 ```
 
-The suite covers ingestion and exact offsets, page quality flags, synthetic stamping and injection detection; retrieval; scoring rules, N/A rescaling, hard failures, contradiction, severity and decisions; missing evidence, checker errors, provider failure, unverifiable quotes, low-quality cited pages and prompt injection; alignment and every deterministic check; conflict holds, omissions, retest, override validation and audit; all four screens, filters, override and retest flows; dataset validation, draft labels, split isolation, metric math and report persistence; and the live OpenAI-compatible client path against a local stub server (`tests/test_live_provider.py`). GitHub Actions runs the same suite and `scripts/check_data_integrity.py` on every push to `main` (`.github/workflows/ci.yml`).
+The suite covers ingestion and exact offsets, page quality flags, synthetic stamping and injection detection; retrieval; scoring rules, N/A rescaling, hard failures, contradiction, severity and decisions; missing evidence, checker errors, provider failure, unverifiable quotes, low-quality cited pages and prompt injection; alignment and every deterministic check; conflict holds, omissions, retest, override validation and audit; all four original screens plus the Review & Resolution Desk, including root-cause triage, duplicate conflict grouping, every resolution treatment, required rationale and audit fields, seeded corrected-answer retests and before/after diffs, original-finding immutability, scoped precedence memory, rule expiry on document version changes and the four product metrics; dataset validation, draft labels, split isolation, metric math and report persistence; and the live OpenAI-compatible client path against a local stub server (`tests/test_live_provider.py`). GitHub Actions runs the same suite and `scripts/check_data_integrity.py` on every push to `main` (`.github/workflows/ci.yml`).
 
 ---
 
@@ -327,6 +339,6 @@ The suite covers ingestion and exact offsets, page quality flags, synthetic stam
 - Evaluation labels are draft-generated by the builder and unverified by a human domain expert. A second-pass audit corrected three inconsistent labels and two dev-split checker gaps; one test-split severity mismatch remains reported and untuned. Results in mock mode are demonstrations of the harness only.
 - BM25 retrieval and the deterministic checks rely on lexicons and patterns tuned to English green bond wording; paraphrases outside those patterns can be missed.
 - The mock provider is intentionally simple. The live OpenAI-compatible client path is tested over HTTP against a local stub server, including retries, outage holds and live-mode report labelling, but live-model accuracy and latency on this dataset have not been measured because no API key was available in the build environment.
-- Cross-document conflicts are surfaced, not resolved. A human must reconcile them.
+- Cross-document conflicts are never resolved by a model. The Review & Resolution Desk requires a named reviewer and written rationale to choose a treatment, and source-precedence memory is scoped to pinned document versions, hashes, metric tags and years so it does not become a global override.
 - The figures in the synthetic pack are fictional and must never be used for investment or compliance decisions. The public documents belong to their publishers and are included for research use with provenance recorded.
 - This tool is not investment, legal or compliance advice.

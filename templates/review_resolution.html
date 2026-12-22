@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+{% block title %}Resolution #{{ resolution.id }}{% endblock %}
+{% block content %}
+{% macro evidence_list(spans) -%}
+  {% if spans %}
+  <ul class="space-y-2">
+    {% for sp in spans %}
+    <li class="card-flat p-3 bg-white">
+      <div class="text-[12.5px] font-semibold text-ink">{{ sp.doc_short or sp.doc_title }} &middot; page {{ sp.page_no }}</div>
+      <p class="text-[13px] leading-relaxed text-ink/80 mt-1">{{ sp.quote }}</p>
+      <div class="text-[11px] text-ink/50 mt-1.5">
+        Span chars {{ sp.char_start }}-{{ sp.char_end }} &middot; role {{ sp.role or 'supporting' }} &middot;
+        {{ 'verified' if sp.verified else 'unverified' }}
+        {% if sp.sha256 %}&middot; <span class="mono break-all">{{ sp.sha256[:24] }}...</span>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <span class="text-ink/45 text-[12.5px]">No evidence span recorded.</span>
+  {% endif %}
+{%- endmacro %}
+
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+  <div class="flex flex-wrap items-center gap-3 text-[12px]">
+    <a class="btn btn-outline btn-sm" href="{{ url_for('review_desk') }}">Back to Review desk</a>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('findings') }}">Findings register</a>
+  </div>
+
+  <div class="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div>
+      <div class="eyebrow text-forest">Resolution #{{ resolution.id }}</div>
+      <h1 class="serif-display text-[42px] sm:text-[54px] leading-[1.02] mt-2 text-ink">{{ resolution.treatment_label }}</h1>
+      <p class="text-[14px] text-ink/65 mt-2 max-w-3xl">{{ resolution.root_label }} &middot; {{ resolution.created_at }} &middot; reviewer {{ resolution.reviewer }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <span class="chip {{ 'chip-release' if resolution.status == 'resolved' else 'chip-hold' }}">{{ resolution.status }}</span>
+      <span class="chip chip-neutral">Rules hash <span class="mono">{{ resolution.rules_hash[:12] }}...</span></span>
+      {% if resolution.retest_run_id %}<span class="chip chip-supported">Retest run #{{ resolution.retest_run_id }}</span>{% else %}<span class="chip chip-neutral">Not retested yet</span>{% endif %}
+    </div>
+  </div>
+
+  <section class="card p-5 mt-6">
+    <div class="grid lg:grid-cols-[1.25fr_0.75fr] gap-6">
+      <div>
+        <div class="kv-k">Decision record</div>
+        {% if resolution.statement %}
+        <p class="text-[18px] leading-relaxed text-ink mt-2">{{ resolution.statement }}</p>
+        {% endif %}
+        <div class="mt-3">
+          <div class="kv-k">Written rationale</div>
+          <p class="text-[14px] leading-relaxed text-ink/80 mt-1.5">{{ resolution.rationale }}</p>
+        </div>
+        {% if resolution.claim_text %}
+        <div class="mt-3">
+          <div class="kv-k">Original claim</div>
+          <p class="text-[14px] leading-relaxed text-ink mt-1.5">{{ resolution.claim_text }}</p>
+        </div>
+        {% endif %}
+        {% if resolution.question %}
+        <p class="text-[12.5px] text-ink/55 mt-2">Question: {{ resolution.question }}</p>
+        {% endif %}
+      </div>
+      <div class="card-flat p-4 bg-[#FBFAF4]">
+        <div class="kv-k">Audit fields</div>
+        <dl class="mt-2 space-y-2 text-[12.5px]">
+          <div><dt class="inline text-ink/50">Reviewer:</dt> <dd class="inline font-semibold text-ink">{{ resolution.reviewer }}</dd></div>
+          <div><dt class="inline text-ink/50">Timestamp:</dt> <dd class="inline text-ink">{{ resolution.created_at }}</dd></div>
+          <div><dt class="inline text-ink/50">Rules hash:</dt> <dd class="inline mono text-[11.5px] text-ink break-all">{{ resolution.rules_hash }}</dd></div>
+          <div><dt class="inline text-ink/50">Authoritative side:</dt> <dd class="inline text-ink">{{ resolution.authoritative_side|upper if resolution.authoritative_side else 'n/a' }}</dd></div>
+          <div><dt class="inline text-ink/50">Treatment:</dt> <dd class="inline text-ink">{{ resolution.treatment }}</dd></div>
+          <div><dt class="inline text-ink/50">Documents involved:</dt> <dd class="inline mono text-[11.5px] text-ink break-all">{{ resolution.doc_ids|join(', ') if resolution.doc_ids else 'none' }}</dd></div>
+          <div><dt class="inline text-ink/50">Findings settled:</dt> <dd class="inline text-ink">{% for fid in resolution.finding_ids %}#{{ fid }}{% if not loop.last %}, {% endif %}{% else %}none{% endfor %}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  {% if case.has_conflict and case.sides_view %}
+  <section class="mt-8">
+    <div class="eyebrow text-forest">Evidence at decision time</div>
+    <h2 class="serif-display text-[30px] leading-tight mt-1 text-ink">Both conflicting passages</h2>
+    <div class="grid lg:grid-cols-2 gap-4 mt-3">
+      {% for side_key in ['a', 'b'] %}
+      {% set side = case.sides_view[side_key] %}
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="chip chip-dark">Document {{ side_key|upper }}</span>
+          {% if resolution.winner_doc_id == side.doc_id %}
+          <span class="chip chip-release">{{ 'Chosen / authoritative' if resolution.status == 'resolved' else 'Recorded side' }}</span>
+          {% elif resolution.loser_doc_id == side.doc_id and resolution.status == 'resolved' %}
+          <span class="chip chip-hold">Superseded for this scope</span>
+          {% else %}
+          <span class="chip chip-neutral">Side {{ side_key|upper }}</span>
+          {% endif %}
+        </div>
+        <div class="flex flex-wrap items-baseline gap-3 mt-3">
+          <span class="serif-display text-[42px] leading-none text-ink">{{ side.value }}</span>
+          <span class="chip {{ 'chip-supported' if side.verified else 'chip-hold' }}">{{ 'Span verified' if side.verified else 'Unverified' }}</span>
+        </div>
+        <div class="mt-2">
+          <div class="text-[15px] font-semibold text-ink">{{ side.doc_short }}</div>
+          <div class="text-[12px] text-ink/60">{{ side.doc_title }}</div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] border-t border-line pt-3 mt-3">
+          <div><dt class="kv-k">Page</dt><dd class="text-ink font-semibold mt-0.5">p.{{ side.page_no }}</dd></div>
+          <div><dt class="kv-k">Document date</dt><dd class="text-ink mt-0.5">{{ side.doc_date }}</dd></div>
+          <div><dt class="kv-k">As-of date</dt><dd class="text-ink mt-0.5">{{ side.as_of }}</dd></div>
+          <div><dt class="kv-k">Version</dt><dd class="text-ink mt-0.5 mono text-[11px] break-all">{{ side.version }}</dd></div>
+          <div class="col-span-2"><dt class="kv-k">Document SHA-256</dt><dd class="text-ink mt-0.5 mono text-[11px] break-all">{{ side.sha256 }}</dd></div>
+        </dl>
+        <div class="border-t border-line pt-3 mt-3">
+          <div class="kv-k">Conflicting passage (exact span highlighted)</div>
+          {% if side.excerpt_html %}
+          <div class="page-text mt-2 max-h-64 overflow-auto bg-[#FBFAF4] border border-line rounded-xl p-3">{{ side.excerpt_html }}</div>
+          {% else %}
+          <p class="text-[13px] text-ink/70 mt-2">{{ side.quote }}</p>
+          {% endif %}
+          <p class="text-[11.5px] text-ink/50 mt-2">Span chars {{ side.char_start }}-{{ side.char_end }} &middot; {{ side.span_id }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% elif case.evidence_view %}
+  <section class="mt-8">
+    <div class="eyebrow text-forest">Accepted evidence at decision time</div>
+    <div class="grid lg:grid-cols-2 gap-4 mt-3">
+      {% for ev in case.evidence_view %}
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="chip chip-dark">Evidence {{ loop.index }}</span>
+          <span class="chip {{ 'chip-supported' if ev.verified else 'chip-hold' }}">{{ ev.role or 'supporting' }}</span>
+        </div>
+        <div class="text-[15px] font-semibold text-ink mt-3">{{ ev.doc_short }}</div>
+        <div class="text-[12px] text-ink/60">{{ ev.doc_title }} &middot; page {{ ev.page_no }} &middot; {{ ev.doc_date }} &middot; as of {{ ev.as_of }}</div>
+        <div class="mono text-[10.5px] text-ink/45 mt-1 break-all">{{ ev.sha256 }}</div>
+        <div class="border-t border-line pt-3 mt-3">
+          {% if ev.excerpt_html %}
+          <div class="page-text mt-2 max-h-64 overflow-auto bg-[#FBFAF4] border border-line rounded-xl p-3">{{ ev.excerpt_html }}</div>
+          {% else %}
+          <p class="text-[13px] text-ink/70 mt-2">{{ ev.quote }}</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- corrected answer and retest -->
+  <section class="mt-8">
+    <div class="eyebrow text-forest">Corrected answer and retest</div>
+    <h2 class="serif-display text-[32px] leading-tight mt-1 text-ink">Seed from accepted evidence. Retest against the original finding.</h2>
+    <p class="text-[13px] text-ink/60 mt-2 max-w-3xl">
+      The corrected answer is seeded from the original question and accepted evidence. Running the retest creates a
+      new verification run linked to the original finding and leaves the original decision unchanged.
+    </p>
+
+    <div class="grid xl:grid-cols-[0.9fr_1.1fr] gap-5 mt-4">
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="kv-k">Corrected answer</div>
+          <span class="chip chip-neutral">Seeded: {{ 'available' if resolution.seeded_answer else 'not available' }}</span>
+        </div>
+        <form method="post" action="{{ url_for('review_resolution_retest', resolution_id=resolution.id) }}" class="mt-3">
+          <label class="sr-only" for="corrected_answer">Corrected answer</label>
+          <textarea class="field min-h-[210px] mono text-[12.5px]" id="corrected_answer" name="corrected_answer" required placeholder="Paste or edit the corrected answer with citation markers...">{{ resolution.retest_answer or resolution.seeded_answer or '' }}</textarea>
+          <div class="text-[11.5px] text-ink/50 mt-2">
+            The textarea is pre-filled from the accepted evidence and original question where available. Edit before
+            retesting to change wording or citations.
+          </div>
+          <button class="btn btn-dark mt-4" type="submit">{{ 'Re-run corrected-answer retest' if resolution.retest_run_id else 'Run corrected-answer retest' }}</button>
+        </form>
+        {% if resolution.seeded_answer %}
+        <div class="card-flat p-3.5 mt-4 bg-[#FBFAF4]">
+          <div class="kv-k">Stored seed from resolution time</div>
+          <p class="text-[12.5px] leading-relaxed text-ink/75 mt-1.5">{{ resolution.seeded_answer }}</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="kv-k">Before / after diff</div>
+          {% if resolution.retest_run_id %}
+          <div class="flex flex-wrap gap-2">
+            <a class="chip chip-dark" href="{{ url_for('ask', run=resolution.retest_run_id) }}">Open retest run #{{ resolution.retest_run_id }}</a>
+            <a class="chip chip-neutral" href="{{ url_for('evidence', run=resolution.retest_run_id) }}">Evidence for retest run</a>
+          </div>
+          {% endif %}
+        </div>
+        {% if resolution.retest_diff %}
+        {% set diff = resolution.retest_diff %}
+        {% set orig = diff.original %}
+        {% set corr = diff.corrected %}
+        <div class="overflow-x-auto mt-3">
+          <table class="grid">
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Original finding (run #{{ orig.run_id }})</th>
+                <th>Corrected retest (run #{{ corr.run_id }})</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="kv-k">Claim / finding</td>
+                <td class="max-w-[360px]">{{ orig.claim_text }}</td>
+                <td class="max-w-[360px]">{{ corr.claim_text }}</td>
+              </tr>
+              {% if orig.detail or corr.detail %}
+              <tr>
+                <td class="kv-k">Detail</td>
+                <td class="max-w-[360px] text-ink/70">{{ orig.detail or '-' }}</td>
+                <td class="max-w-[360px] text-ink/70">{{ corr.detail or '-' }}</td>
+              </tr>
+              {% endif %}
+              <tr>
+                <td class="kv-k">Status</td>
+                <td><span class="chip {{ status_class(orig.status) }}">{{ orig.status }}</span></td>
+                <td><span class="chip {{ status_class(corr.status) }}">{{ corr.status }}</span></td>
+              </tr>
+              <tr>
+                <td class="kv-k">Score</td>
+                <td>{{ orig.score if orig.score is not none else 'n/a' }}</td>
+                <td>{{ corr.score if corr.score is not none else 'n/a' }}</td>
+              </tr>
+              <tr>
+                <td class="kv-k">Severity</td>
+                <td><span class="chip {{ sev_class(orig.severity) }}">{{ orig.severity }}</span></td>
+                <td><span class="chip {{ sev_class(corr.severity) }}">{{ corr.severity }}</span></td>
+              </tr>
+              <tr>
+                <td class="kv-k">Decision</td>
+                <td><span class="chip {{ decision_class(orig.decision) }}">{{ decision_label(orig.decision) }}</span></td>
+                <td><span class="chip {{ decision_class(corr.decision) }}">{{ decision_label(corr.decision) }}</span>
+                  {% if corr.resolved_by_review %}<span class="chip chip-neutral ml-1">Resolved by review</span>{% endif %}
+                </td>
+              </tr>
+              <tr>
+                <td class="kv-k">Rationale</td>
+                <td class="max-w-[360px] text-ink/70">{{ orig.rationale }}</td>
+                <td class="max-w-[360px] text-ink/70">{{ corr.rationale }}</td>
+              </tr>
+              <tr>
+                <td class="kv-k">Exact evidence spans</td>
+                <td>{{ evidence_list(orig.evidence) }}</td>
+                <td>{{ evidence_list(corr.evidence) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-[11.5px] text-ink/50 mt-3">
+          Retest run #{{ diff.new_run_id }} stores answer: "{{ diff.corrected_answer }}". Original decision and
+          severity in the original run are unchanged.
+        </div>
+        {% else %}
+        <div class="mt-4 rounded-xl border border-dashed border-line p-5 text-[13px] text-ink/55">
+          No retest recorded for this resolution yet. Run the corrected-answer retest to create the linked run and
+          show the before/after diff here.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- resolution memory -->
+  <section class="mt-8">
+    <div class="eyebrow text-forest">Resolution memory</div>
+    <h2 class="serif-display text-[30px] leading-tight mt-1 text-ink">Scoped source-precedence rule</h2>
+    {% if rule %}
+    <div class="card p-5 mt-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="chip {{ 'chip-release' if rule.status == 'active' else 'chip-neutral' }}">{{ rule.status }}</span>
+        <span class="chip chip-neutral">Rule #{{ rule.id }}</span>
+        <span class="text-[11.5px] text-ink/50">{{ rule.created_at }}</span>
+      </div>
+      <p class="text-[17px] leading-relaxed text-ink mt-3">{{ rule.statement }}</p>
+      <dl class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-[12.5px] border-t border-line pt-3 mt-3">
+        <div><dt class="kv-k">Winning document</dt><dd class="text-ink mt-0.5">{{ rule.winner_doc_id }} &middot; {{ rule.winner_value }} &middot; {{ rule.winner_version }}</dd></div>
+        <div><dt class="kv-k">Superseded document</dt><dd class="text-ink mt-0.5">{{ rule.loser_doc_id }} &middot; {{ rule.loser_value }} &middot; {{ rule.loser_version }}</dd></div>
+        <div class="md:col-span-2"><dt class="kv-k">Scope</dt><dd class="text-ink mt-0.5">Years: {{ rule.years|join(', ') if rule.years else 'any' }} &middot; Metric tags: {{ rule.metric_tags|join(', ') if rule.metric_tags else 'none' }}</dd></div>
+        <div class="md:col-span-2"><dt class="kv-k">Pinned document hashes</dt><dd class="text-ink mt-0.5 mono text-[11px] break-all">winner {{ rule.winner_sha256 }}<br>superseded {{ rule.loser_sha256 }}</dd></div>
+      </dl>
+      {% if rule.status == 'active' %}
+      <form method="post" action="{{ url_for('review_rule_expire', rule_id=rule.id) }}" class="mt-4">
+        <button class="btn btn-outline btn-sm" type="submit">Expire rule (corrected document issued)</button>
+        <span class="text-[11.5px] text-ink/50 ml-2">Future runs citing this conflict will hold for review again.</span>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="card p-5 mt-3">
+      <p class="text-[13.5px] text-ink/60">No source-precedence rule was created for this resolution (accepted unresolved, or no conflicting winner side). Future runs will continue to surface the hold.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- affected findings and recurrence links -->
+  <section class="mt-8 grid lg:grid-cols-2 gap-5">
+    <div class="card p-5">
+      <div class="eyebrow text-forest">Affected findings</div>
+      <h2 class="serif-display text-[26px] leading-tight mt-1 text-ink">Settled by this decision</h2>
+      {% if resolution.affected_findings %}
+      <ul class="mt-3 space-y-2.5">
+        {% for f in resolution.affected_findings %}
+        <li class="card-flat p-3.5">
+          <div class="flex flex-wrap items-center gap-2 text-[12px]">
+            <a class="font-semibold underline decoration-ink/25 hover:decoration-ink" href="{{ url_for('evidence', finding=f.id) if f.kind != 'claim' else url_for('evidence', run=f.run_id, claim=f.idx) }}">Finding #{{ f.id }}</a>
+            <span class="chip chip-neutral">run #{{ f.run_id }}</span>
+            <span class="chip {{ decision_class(f.decision) }}">{{ decision_label(f.decision) }}</span>
+            <span class="chip {{ sev_class(f.severity) }}">{{ f.severity }}</span>
+            <span class="chip chip-neutral">{{ f.link_relation }}</span>
+          </div>
+          <p class="text-[13px] leading-relaxed text-ink/75 mt-2">{{ f.claim_text or f.detail }}</p>
+          <div class="text-[11.5px] text-ink/50 mt-1">
+            Remediation status: {{ f.remediation_status or 'n/a' }}
+            {% if f.retest_run_id %} &middot; retest run #{{ f.retest_run_id }}{% endif %}
+            &middot; original decision preserved
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-[13px] text-ink/55 mt-3">No linked findings.</p>
+      {% endif %}
+    </div>
+    <div class="card p-5">
+      <div class="eyebrow text-forest">Recurrence memory</div>
+      <h2 class="serif-display text-[26px] leading-tight mt-1 text-ink">Future findings resolved by this decision</h2>
+      {% if resolution.recurrence_links or resolution.retest_links %}
+      <ul class="mt-3 space-y-2.5">
+        {% for l in resolution.recurrence_links %}
+        <li class="card-flat p-3.5">
+          <div class="flex flex-wrap items-center gap-2 text-[12px]">
+            <span class="chip chip-release">Resolved by review</span>
+            <a class="font-semibold underline decoration-ink/25 hover:decoration-ink" href="{{ url_for('evidence', run=l.run_id) }}">Finding #{{ l.finding_id }} &middot; run #{{ l.run_id }}</a>
+            <span class="text-ink/45">{{ l.created_at }}</span>
+          </div>
+          <p class="text-[12.5px] text-ink/65 mt-1">{{ l.note }}</p>
+        </li>
+        {% endfor %}
+        {% for l in resolution.retest_links %}
+        <li class="card-flat p-3.5">
+          <div class="flex flex-wrap items-center gap-2 text-[12px]">
+            <span class="chip chip-neutral">Retest link</span>
+            <a class="font-semibold underline decoration-ink/25 hover:decoration-ink" href="{{ url_for('ask', run=l.run_id) }}">Finding #{{ l.finding_id }} &middot; run #{{ l.run_id }}</a>
+            <span class="text-ink/45">{{ l.created_at }}</span>
+          </div>
+          <p class="text-[12.5px] text-ink/65 mt-1">{{ l.note }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-[13px] text-ink/55 mt-3">
+        No future run has cited this conflict since the resolution was recorded. A future matching claim will be
+        marked resolved-by-review with a link to this decision instead of re-opening the hold.
+      </p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

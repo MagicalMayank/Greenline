@@ -14,7 +14,7 @@ from typing import Any
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from markupsafe import Markup, escape
 
-from greenline import config, db, ingest, pipeline
+from greenline import config, db, ingest, pipeline, review
 from greenline.demo_scripts import DEMO_SCENARIOS
 from greenline.llm import ProviderError, get_provider
 from greenline.schemas import (
@@ -242,6 +242,48 @@ def _answer_row_map(rows: list[dict], run: RunResult) -> dict[int, dict]:
     for i, _f in enumerate(run.findings):
         if i < len(answer_rows):
             out[i] = answer_rows[i]
+    return out
+
+
+def _enrich_review_side(side: dict, db_path: Path, pad: int = 340) -> dict:
+    """Attach a highlighted page excerpt to a resolution-desk side card."""
+    out = dict(side or {})
+    page = db.get_page(out.get("doc_id") or "", int(out.get("page_no") or 0), db_path=db_path)
+    html = Markup("")
+    if page is not None:
+        marks = [{
+            "char_start": int(out.get("char_start") or 0),
+            "char_end": int(out.get("char_end") or 0),
+            "role": out.get("role") or "conflict",
+        }]
+        focus = {"char_start": int(out.get("char_start") or 0), "char_end": int(out.get("char_end") or 0)}
+        html = _highlight_excerpt(page.text, marks, focus=focus, pad=pad)
+    out["excerpt_html"] = html
+    out["page_available"] = page is not None
+    return out
+
+
+def _enrich_case(case: dict, db_path: Path) -> dict:
+    out = dict(case or {})
+    if out.get("sides"):
+        out["sides_view"] = {
+            k: _enrich_review_side(v, db_path) for k, v in out["sides"].items()
+        }
+    out["evidence_view"] = [
+        _enrich_review_side(s, db_path) for s in (out.get("evidence_sides") or [])
+    ]
+    return out
+
+
+def _enrich_resolution(resolution: dict, db_path: Path) -> dict:
+    out = dict(resolution or {})
+    case = out.get("case") or {}
+    if case.get("sides"):
+        case["sides_view"] = {
+            k: _enrich_review_side(v, db_path) for k, v in case["sides"].items()
+        }
+    case.setdefault("evidence_view", [])
+    out["case_view"] = case
     return out
 
 
@@ -499,6 +541,106 @@ def create_app(db_path: str | Path | None = None, auto_ingest: bool = True) -> F
                 "ok",
             )
         return redirect(next_url)
+
+    # ------------------------------------------------------------------ Review & Resolution Desk
+    @app.get("/review")
+    def review_desk():
+        path = _db_path_of(app)
+        triage = review.build_triage(db_path=path)
+        for rc in triage["root_causes"]:
+            rc["cases"] = [_enrich_case(c, path) for c in rc["cases"]]
+        return render_template("review.html", active="review", triage=triage)
+
+    @app.route("/review/case/<int:finding_id>", methods=["GET", "POST"])
+    def review_case(finding_id: int):
+        path = _db_path_of(app)
+        case = review.build_case(finding_id, db_path=path)
+        if case is None:
+            abort(404)
+        if request.method == "POST":
+            reviewer = (request.form.get("reviewer") or "").strip()
+            rationale = (request.form.get("rationale") or "").strip()
+            treatment = (request.form.get("treatment") or "").strip()
+            authoritative_side = (request.form.get("authoritative_side") or "").strip()
+            try:
+                resolution = review.record_resolution(
+                    case["representative_finding_id"], reviewer=reviewer, rationale=rationale,
+                    treatment=treatment, authoritative_side=authoritative_side, db_path=path,
+                )
+            except ValueError as exc:
+                flash(str(exc), "error")
+                return redirect(url_for("review_case", finding_id=finding_id))
+            if resolution is None:
+                abort(404)
+            flash(
+                f"Resolution #{resolution['id']} recorded by {resolution['reviewer']} "
+                f"({resolution['treatment'].replace('_', ' ')}).",
+                "ok",
+            )
+            return redirect(url_for("review_resolution", resolution_id=resolution["id"]))
+        if case.get("existing_resolution_id"):
+            return redirect(url_for("review_resolution", resolution_id=case["existing_resolution_id"]))
+        case = _enrich_case(case, path)
+        return render_template(
+            "review_case.html", active="review", case=case,
+            finding_id=case["representative_finding_id"],
+        )
+
+    @app.get("/review/resolution/<int:resolution_id>")
+    def review_resolution(resolution_id: int):
+        path = _db_path_of(app)
+        resolution = review.get_resolution_detail(resolution_id, db_path=path)
+        if resolution is None:
+            abort(404)
+        resolution = _enrich_resolution(resolution, path)
+        rule = resolution["rules"][0] if resolution.get("rules") else None
+        return render_template(
+            "review_resolution.html", active="review", resolution=resolution,
+            case=resolution["case_view"], rule=rule,
+        )
+
+    @app.post("/review/resolution/<int:resolution_id>/retest")
+    def review_resolution_retest(resolution_id: int):
+        path = _db_path_of(app)
+        corrected = (request.form.get("corrected_answer") or "").strip()
+        try:
+            provider = get_provider()
+            updated = review.retest_resolution(
+                resolution_id, corrected, provider=provider, db_path=path
+            )
+        except ProviderError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("review_resolution", resolution_id=resolution_id))
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("review_resolution", resolution_id=resolution_id))
+        except Exception as exc:  # noqa: BLE001 - never silently release on unexpected failure
+            flash(f"Retest could not complete: {type(exc).__name__}: {exc}", "error")
+            return redirect(url_for("review_resolution", resolution_id=resolution_id))
+        if updated is None:
+            abort(404)
+        diff = updated.get("retest_diff") or {}
+        corr = diff.get("corrected") or {}
+        label = DECISION_LABEL.get(corr.get("decision") or "", corr.get("decision") or "")
+        flash(
+            f"Retest run #{updated.get('retest_run_id')} linked to resolution #{resolution_id}: "
+            f"{corr.get('status') or 'unknown'} / {label}.",
+            "ok",
+        )
+        return redirect(url_for("review_resolution", resolution_id=resolution_id))
+
+    @app.post("/review/rule/<int:rule_id>/expire")
+    def review_rule_expire(rule_id: int):
+        path = _db_path_of(app)
+        rule = next((r for r in db.list_precedence_rules(db_path=path) if int(r["id"]) == rule_id), None)
+        if rule is None:
+            abort(404)
+        db.deactivate_precedence_rule(rule_id, status="expired", db_path=path)
+        flash(
+            f"Precedence rule #{rule_id} expired. New runs citing this conflict will hold for review again.",
+            "ok",
+        )
+        return redirect(url_for("review_resolution", resolution_id=int(rule["resolution_id"])))
 
     # ------------------------------------------------------------------ Evaluation
     @app.get("/evaluation")

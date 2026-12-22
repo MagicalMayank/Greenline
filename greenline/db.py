@@ -122,6 +122,65 @@ CREATE TABLE IF NOT EXISTS evals (
     report_json TEXT NOT NULL,
     report_md TEXT
 );
+CREATE TABLE IF NOT EXISTS resolutions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    reviewer TEXT NOT NULL,
+    rationale TEXT NOT NULL,
+    treatment TEXT NOT NULL,
+    root_cause TEXT NOT NULL,
+    group_key TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'resolved',
+    authoritative_side TEXT,
+    rules_hash TEXT NOT NULL,
+    question TEXT,
+    claim_text TEXT,
+    metric TEXT,
+    case_json TEXT NOT NULL,
+    finding_ids_json TEXT NOT NULL,
+    doc_ids_json TEXT NOT NULL,
+    winner_doc_id TEXT,
+    winner_value TEXT,
+    loser_doc_id TEXT,
+    loser_value TEXT,
+    statement TEXT,
+    seeded_answer TEXT,
+    retest_run_id INTEGER,
+    retest_answer TEXT,
+    retest_diff_json TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_resolutions_group ON resolutions(group_key);
+CREATE TABLE IF NOT EXISTS resolution_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    resolution_id INTEGER NOT NULL,
+    finding_id INTEGER NOT NULL,
+    run_id INTEGER NOT NULL,
+    relation TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    note TEXT,
+    UNIQUE(resolution_id, finding_id, relation)
+);
+CREATE INDEX IF NOT EXISTS idx_resolution_links_finding ON resolution_links(finding_id);
+CREATE INDEX IF NOT EXISTS idx_resolution_links_resolution ON resolution_links(resolution_id);
+CREATE TABLE IF NOT EXISTS precedence_rules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    resolution_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active',
+    statement TEXT NOT NULL,
+    metric_tags_json TEXT NOT NULL,
+    years_json TEXT NOT NULL,
+    winner_doc_id TEXT NOT NULL,
+    winner_version TEXT NOT NULL,
+    winner_sha256 TEXT NOT NULL,
+    winner_value TEXT NOT NULL,
+    loser_doc_id TEXT NOT NULL,
+    loser_version TEXT NOT NULL,
+    loser_sha256 TEXT NOT NULL,
+    loser_value TEXT NOT NULL,
+    scope_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_precedence_resolution ON precedence_rules(resolution_id);
 """
 
 
@@ -309,7 +368,7 @@ def save_run(result: RunResult, db_path: Path | None = None) -> int:
         result.meta.id = run_id
         result.meta.created_at = created
         for cr in result.claims:
-            conn.execute(
+            cur_f = conn.execute(
                 """INSERT INTO findings (run_id,kind,idx,claim_text,summary,status,severity,decision,score,
                                          change_types_json,failure_stage,created_at,result_json)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
@@ -319,8 +378,16 @@ def save_run(result: RunResult, db_path: Path | None = None) -> int:
                     cr.model_dump_json(),
                 ),
             )
+            for rid in cr.resolution_ids:
+                conn.execute(
+                    """INSERT OR IGNORE INTO resolution_links
+                       (resolution_id,finding_id,run_id,relation,created_at,note)
+                       VALUES (?,?,?,?,?,?)""",
+                    (int(rid), int(cur_f.lastrowid), run_id, "resolved_by_review", created,
+                     "Matched an active source-precedence rule created by review."),
+                )
         for fi, f in enumerate(result.findings):
-            conn.execute(
+            cur_f = conn.execute(
                 """INSERT INTO findings (run_id,kind,idx,claim_text,summary,status,severity,decision,score,
                                          change_types_json,failure_stage,created_at,result_json)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
@@ -329,6 +396,14 @@ def save_run(result: RunResult, db_path: Path | None = None) -> int:
                     f.failure_stage, created, f.model_dump_json(),
                 ),
             )
+            for rid in f.resolution_ids:
+                conn.execute(
+                    """INSERT OR IGNORE INTO resolution_links
+                       (resolution_id,finding_id,run_id,relation,created_at,note)
+                       VALUES (?,?,?,?,?,?)""",
+                    (int(rid), int(cur_f.lastrowid), run_id, "resolved_by_review", created,
+                     "Matched an active source-precedence rule created by review."),
+                )
         conn.execute("UPDATE runs SET result_json = ? WHERE id = ?", (result.model_dump_json(), run_id))
         for ev in result.events:
             conn.execute(
@@ -639,5 +714,223 @@ def get_eval(eval_id: int, db_path: Path | None = None) -> dict | None:
         d = dict(row)
         d["report"] = json.loads(d["report_json"])
         return d
+    finally:
+        conn.close()
+
+
+# --------------------------------------------------------------------------- review & resolution desk
+def _json_or(default: Any, raw: Any) -> Any:
+    if raw is None or raw == "":
+        return default
+    try:
+        return json.loads(raw)
+    except (TypeError, ValueError):
+        return default
+
+
+def _row_to_resolution(row: sqlite3.Row) -> dict:
+    d = dict(row)
+    d["case"] = _json_or({}, d.pop("case_json", "{}"))
+    d["finding_ids"] = _json_or([], d.pop("finding_ids_json", "[]"))
+    d["doc_ids"] = _json_or([], d.pop("doc_ids_json", "[]"))
+    d["retest_diff"] = _json_or(None, d.pop("retest_diff_json", None))
+    return d
+
+
+def save_resolution(record: dict, links: list[dict], rule: dict | None = None,
+                    db_path: Path | None = None) -> int:
+    """Insert a resolution, its affected-finding links and optional precedence rule."""
+    conn = connect(db_path)
+    try:
+        cur = conn.execute(
+            """INSERT INTO resolutions
+               (created_at,reviewer,rationale,treatment,root_cause,group_key,status,authoritative_side,
+                rules_hash,question,claim_text,metric,case_json,finding_ids_json,doc_ids_json,
+                winner_doc_id,winner_value,loser_doc_id,loser_value,statement,seeded_answer,
+                retest_run_id,retest_answer,retest_diff_json)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                record["created_at"], record["reviewer"], record["rationale"], record["treatment"],
+                record["root_cause"], record["group_key"], record.get("status", "resolved"),
+                record.get("authoritative_side") or None, record["rules_hash"],
+                record.get("question") or "", record.get("claim_text") or "", record.get("metric") or "",
+                _dumps(record.get("case") or {}), _dumps(record.get("finding_ids") or []),
+                _dumps(record.get("doc_ids") or []), record.get("winner_doc_id"),
+                record.get("winner_value"), record.get("loser_doc_id"), record.get("loser_value"),
+                record.get("statement") or "", record.get("seeded_answer"),
+                record.get("retest_run_id"), record.get("retest_answer"),
+                _dumps(record["retest_diff"]) if record.get("retest_diff") is not None else None,
+            ),
+        )
+        resolution_id = int(cur.lastrowid)
+        for link in links:
+            conn.execute(
+                """INSERT OR IGNORE INTO resolution_links
+                   (resolution_id,finding_id,run_id,relation,created_at,note)
+                   VALUES (?,?,?,?,?,?)""",
+                (resolution_id, int(link["finding_id"]), int(link["run_id"]),
+                 link.get("relation", "settled"), link.get("created_at") or record["created_at"],
+                 link.get("note") or ""),
+            )
+        if rule is not None:
+            conn.execute(
+                """INSERT INTO precedence_rules
+                   (resolution_id,created_at,status,statement,metric_tags_json,years_json,
+                    winner_doc_id,winner_version,winner_sha256,winner_value,
+                    loser_doc_id,loser_version,loser_sha256,loser_value,scope_json)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    resolution_id, rule.get("created_at") or record["created_at"],
+                    rule.get("status", "active"), rule["statement"], _dumps(rule.get("metric_tags") or []),
+                    _dumps(rule.get("years") or []), rule["winner_doc_id"], rule["winner_version"],
+                    rule["winner_sha256"], rule["winner_value"], rule["loser_doc_id"],
+                    rule["loser_version"], rule["loser_sha256"], rule["loser_value"],
+                    _dumps(rule.get("scope") or {}),
+                ),
+            )
+        conn.commit()
+        return resolution_id
+    finally:
+        conn.close()
+
+
+def get_resolution(resolution_id: int, db_path: Path | None = None) -> dict | None:
+    conn = connect(db_path)
+    try:
+        row = conn.execute("SELECT * FROM resolutions WHERE id = ?", (resolution_id,)).fetchone()
+        return _row_to_resolution(row) if row else None
+    finally:
+        conn.close()
+
+
+def list_resolutions(db_path: Path | None = None) -> list[dict]:
+    conn = connect(db_path)
+    try:
+        rows = conn.execute("SELECT * FROM resolutions ORDER BY id DESC").fetchall()
+        return [_row_to_resolution(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def update_resolution_retest(
+    resolution_id: int, *, retest_answer: str, retest_run_id: int, retest_diff: dict,
+    db_path: Path | None = None,
+) -> dict | None:
+    conn = connect(db_path)
+    try:
+        conn.execute(
+            """UPDATE resolutions
+               SET retest_answer = ?, retest_run_id = ?, retest_diff_json = ?
+               WHERE id = ?""",
+            (retest_answer, int(retest_run_id), _dumps(retest_diff), int(resolution_id)),
+        )
+        conn.commit()
+        row = conn.execute("SELECT * FROM resolutions WHERE id = ?", (int(resolution_id),)).fetchone()
+        return _row_to_resolution(row) if row else None
+    finally:
+        conn.close()
+
+
+def add_resolution_link(
+    resolution_id: int, finding_id: int, run_id: int, relation: str, *, note: str = "",
+    created_at: str | None = None, db_path: Path | None = None,
+) -> None:
+    conn = connect(db_path)
+    try:
+        conn.execute(
+            """INSERT OR IGNORE INTO resolution_links
+               (resolution_id,finding_id,run_id,relation,created_at,note)
+               VALUES (?,?,?,?,?,?)""",
+            (int(resolution_id), int(finding_id), int(run_id), relation, created_at or now_iso(), note),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _row_to_resolution_link(row: sqlite3.Row) -> dict:
+    return dict(row)
+
+
+def get_resolution_links(
+    *, resolution_id: int | None = None, finding_id: int | None = None,
+    relation: str | None = None, db_path: Path | None = None,
+) -> list[dict]:
+    conn = connect(db_path)
+    try:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if resolution_id is not None:
+            clauses.append("resolution_id = ?")
+            params.append(int(resolution_id))
+        if finding_id is not None:
+            clauses.append("finding_id = ?")
+            params.append(int(finding_id))
+        if relation is not None:
+            clauses.append("relation = ?")
+            params.append(relation)
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        rows = conn.execute(
+            f"SELECT * FROM resolution_links {where} ORDER BY id", params
+        ).fetchall()
+        return [_row_to_resolution_link(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def resolution_link_map(db_path: Path | None = None) -> dict[int, dict]:
+    """Map finding id -> latest resolution link (settled / accepted / resolved_by_review)."""
+    conn = connect(db_path)
+    try:
+        rows = conn.execute(
+            """SELECT l.*, r.reviewer, r.treatment, r.rationale, r.status AS resolution_status,
+                      r.statement, r.created_at AS resolved_at
+               FROM resolution_links l JOIN resolutions r ON r.id = l.resolution_id
+               WHERE l.relation IN ('settled', 'accepted_unresolved', 'resolved_by_review')
+               ORDER BY l.id ASC"""
+        ).fetchall()
+        out: dict[int, dict] = {}
+        for r in rows:
+            out[int(r["finding_id"])] = dict(r)
+        return out
+    finally:
+        conn.close()
+
+
+def _row_to_rule(row: sqlite3.Row) -> dict:
+    d = dict(row)
+    d["metric_tags"] = _json_or([], d.pop("metric_tags_json", "[]"))
+    d["years"] = _json_or([], d.pop("years_json", "[]"))
+    d["scope"] = _json_or({}, d.pop("scope_json", "{}"))
+    return d
+
+
+def list_precedence_rules(
+    *, active_only: bool = False, resolution_id: int | None = None,
+    db_path: Path | None = None,
+) -> list[dict]:
+    conn = connect(db_path)
+    try:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if active_only:
+            clauses.append("status = 'active'")
+        if resolution_id is not None:
+            clauses.append("resolution_id = ?")
+            params.append(int(resolution_id))
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        rows = conn.execute(
+            f"SELECT * FROM precedence_rules {where} ORDER BY id DESC", params
+        ).fetchall()
+        return [_row_to_rule(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def deactivate_precedence_rule(rule_id: int, *, status: str = "expired", db_path: Path | None = None) -> None:
+    conn = connect(db_path)
+    try:
+        conn.execute("UPDATE precedence_rules SET status = ? WHERE id = ?", (status, int(rule_id)))
+        conn.commit()
     finally:
         conn.close()
