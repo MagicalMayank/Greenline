@@ -7,7 +7,7 @@ This note records the choices behind GreenLine and what is deliberately left ope
 - The question is a research question: can a harness show, claim by claim, whether an answer preserves the meaning of its green bond sources? It is not a production compliance tool.
 - Documents are English language green bond frameworks, issuance terms, allocation and impact reports, and principles. The checks and lexicons are tuned to that wording.
 - Two public sources (IFC and ICMA) plus a fictional, stamped synthetic issuer pack are enough to exercise the pipeline without pretending to be a benchmark.
-- The default provider is an offline mock so the demo and tests run with one command and no keys. A single OpenAI-compatible provider interface supports live models through environment variables only.
+- The default provider is an offline mock so the demo and tests run with one command and no keys. Live models can be configured through server environment variables or through the browser Connect screen using the user's own API key; environment-driven OpenAI-compatible, Anthropic and Azure adapters are available.
 - Every released claim must link to an exact source span and page. If the span cannot be verified, the claim is held as unverifiable instead of being released.
 
 ## Claim status semantics
@@ -78,9 +78,29 @@ Each unreleased finding gets a due date from `channel.due_days`, a suggested fix
 
 ## Live provider path
 
-- The single live provider is `OpenAICompatProvider`: one JSON-mode chat completions client used for grounded generation, semantic comparison and omission checks. `get_provider()` reads `GREENLINE_PROVIDER`, `GREENLINE_API_KEY` (or `OPENAI_API_KEY`), `GREENLINE_MODEL`, `GREENLINE_BASE_URL` and `GREENLINE_TIMEOUT` from the environment.
-- `tests/test_live_provider.py` starts a local OpenAI-compatible stub HTTP server and verifies the full live path without calling a real model: request shape, bearer auth header, response parsing for all three call types, one retry after invalid JSON, held claims when the comparator or generator is unavailable, model names in the event log, API keys absent from the SQLite file and logged payloads, and a live-mode evaluation report that carries the live disclaimer.
+- Server-environment live mode is resolved by `get_provider()` from `GREENLINE_PROVIDER` (`openai`, `anthropic`, `azure` or a preset id), `GREENLINE_API_KEY` with provider-specific fallbacks (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `AZURE_OPENAI_API_KEY`), `GREENLINE_MODEL`, `GREENLINE_BASE_URL` and `GREENLINE_TIMEOUT`.
+- Shared prompts, JSON parsing and validation run through three adapters:
+  - `OpenAICompatProvider`: JSON-mode chat completions used for grounded generation, semantic comparison and omission checks. If an endpoint rejects `response_format` or `temperature`, the client retries without the rejected parameter so local and OpenAI-compatible providers with narrower parameter support still work.
+  - `AnthropicProvider`: native Messages API (`/v1/messages`, `x-api-key`, `anthropic-version`, top-level `system`, `max_tokens`).
+  - `AzureOpenAIProvider`: deployment-based chat completions URL with `api-version`, `api-key` header and no `model` field in the request body. The deployment name can be derived from the URL when the model field is blank.
+- Provider presets are static, credential-free metadata: OpenAI, Anthropic, Azure OpenAI, Google Gemini's OpenAI-compatible endpoint, OpenRouter, Groq, DeepSeek, Mistral, xAI, Together, Perplexity, Fireworks, Ollama, LM Studio and custom OpenAI-compatible endpoints. Hosted presets require a key; local presets allow an empty key; custom endpoints require a model and base URL. Base URLs must be http/https, must not embed credentials, secret query parameters, fragments or spaces. Timeouts must be between 5 and 300 seconds.
+- `tests/test_live_provider.py` starts a local OpenAI-compatible stub HTTP server and verifies the full live path without calling a real model: request shape, bearer auth header, response parsing for all three call types, one retry after invalid JSON, held claims when the comparator or generator is unavailable, model names in the event log, API keys absent from the SQLite file and logged payloads, and a live-mode evaluation report that carries the live disclaimer. `tests/test_provider_connect.py` covers the presets, validation, Anthropic and Azure adapters and response-format fallback against local stubs.
 - No live-model accuracy, latency or cost result is reported: no API key was configured in the build environment. Running `scripts/run_eval.py` with a real provider key writes a separate report under `data/eval/live/` and its own database so the committed mock-mode report is untouched.
+
+## Browser model connections (Connect screen)
+
+- `/connect` lets a user choose a provider preset or custom endpoint, edit model, base URL and timeout, and supply an API key. The browser mock action (`/connect/mock`) forces offline mock mode for that browser; `/connect/disconnect` clears both browser overrides and reverts to the server default.
+- Keys are held only in a server-side, thread-safe in-memory `ConnectionStore` (`greenline/connections.py`). The browser receives only an opaque random token in an HttpOnly, SameSite=Lax cookie (`greenline_connection`), marked `Secure` on HTTPS or when `GREENLINE_COOKIE_SECURE=1`. The key never appears in cookies, HTML, flash messages, SQLite, events, logs or reports; provider errors are redacted before being flashed.
+- Connection records expire after `GREENLINE_CONNECTION_TTL` seconds (default 12 hours, minimum 60). The store has a fixed maximum entry count with least-recently-used eviction. Saving a replacement connection creates the new token before deleting the old one, and a blank key field for the same provider keeps the existing key while rotating the token.
+- Request provider resolution order: browser mock override first, then the opaque browser connection token, then the existing environment/mock `get_provider()` path. `/ask`, `/retest/<run_id>` and `/review/resolution/<id>/retest` all use this same request-time resolution, so a connected model drives generation, semantic comparison and omission checks while preserving exact-span validation and hold/block decisions.
+- Connection responses send `Cache-Control: no-store`. The home header shows a status pill linked to Connect: live provider/model, live key missing, or mock mode with an optional browser override note.
+- Prototype deployment caveats: process-memory sessions are forgotten on restart and are per worker, so multiple workers need sticky sessions or a single worker. Local endpoint presets run on the server host, not the user's machine. HTTPS and a non-debug deployment are expected before exposing this on a public host.
+
+## Contradictions
+
+- A claim is `contradicted` when the semantic comparator returns `contradicts` (different status, reversed negation/exception, different figure or opposite meaning) or any hard-fail deterministic check fires (`number_mismatch`, `status_upgrade`, `exception_reversed`, `negation_reversed`, `injection_instruction`). Contradiction status maps to S3 and `block_and_escalate` regardless of score.
+- When the cited passage contradicts a figure but another retrieved passage supports the claim and matches every figure, the combined pipeline treats it as a citation mismatch (`altered`, S2, held) rather than a substantive contradiction and still reports the cross-document conflict. A claim that matches one document inside an unresolved cross-document conflict is held at S2 without being labelled contradicted.
+- `docs/contradiction_analysis.md` reports the draft-dataset contradiction population (27 of 92 items, all S3 hard fails) and per-method behavior in mock mode. Those numbers are draft-labelled demonstrations, not accuracy claims.
 
 ## Known limitations and next steps
 
@@ -90,3 +110,4 @@ Each unreleased finding gets a due date from `channel.due_days`, a suggested fix
 - Chunking is heading and paragraph aware but not table-aware at the cell level; table text is preserved as context.
 - Retrieval is BM25 only; hybrid or embedding retrieval is left as a configurable extension.
 - The UI is server-rendered Flask with Tailwind from a CDN; it is a prototype, not a hardened deployment.
+- Browser-supplied API keys are process-memory session state, not a multi-tenant secret store: they are lost on restart, require single-worker or sticky-session routing, and are intended for a local or trusted hosted prototype. There is no rate limiting or per-user quota, no encryption at rest because keys are never written at rest, and no protection against a server operator inspecting process memory.

@@ -30,10 +30,12 @@ python app.py
 # then open http://127.0.0.1:5000
 ```
 
+To bring your own model, open **Connect** (`/connect`), pick a provider preset or custom OpenAI-compatible endpoint, enter your API key and save. The key is held only in server process memory for this browser session; it is never written to SQLite, events, logs, reports, cookies or rendered HTML. Mock mode remains the default, and a browser can force mock mode from the same screen. Server-environment live configuration and the Connect screen are both supported.
+
 | Command | What it does |
 |---|---|
 | `python run_demo.py --fresh` | Ingests the 8 documents, runs all 5 scripted scenarios, checks every expected decision, retests the corrected answers |
-| `python app.py` | Starts the Flask UI (Ask, Evidence, Findings, Review & Resolution Desk, Evaluation) |
+| `python app.py` | Starts the Flask UI (Ask, Evidence, Findings, Review & Resolution Desk, Connect, Evaluation) |
 | `python scripts/run_eval.py` | Runs the three evaluation methods on the draft-labelled dataset and writes `data/eval/report.json` and `report.md` |
 | `python scripts/run_eval.py --rebuild` | Rebuilds the draft dataset from `greenline/eval_dataset.py` first |
 | `python scripts/build_synthetic_pack.py` | Regenerates the fictional Solfield pack (every page stamped SYNTHETIC) |
@@ -57,6 +59,7 @@ python app.py
    - **Ask** (`/ask`): ask a question, see the answer with a colored status chip per claim, the score, severity and decision. The scripted mock scenarios are listed as buttons.
    - **Evidence** (`/evidence`): claim on the left, the source page on the right, the supporting span highlighted at its exact character offsets, a differences table, definitions, footnotes and exceptions found in the same document, and conflict cards when documents disagree.
    - **Findings** (`/findings`): the register filterable by severity, change type, failure stage, status, decision and latest run only. Every row carries the suggested fix, owner, due date and retest result. A reviewer override requires a name and a written reason of at least 10 characters.
+   - **Connect** (`/connect`): pick from provider presets (OpenAI, Anthropic, Azure OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek, Mistral, xAI, Together, Perplexity, Fireworks, Ollama, LM Studio or a custom OpenAI-compatible endpoint), edit the model, base URL and timeout, and enter an API key. Save to use that provider for Ask, Retest and Review Desk retests in this browser session; test the connection; disconnect; or force mock mode for this browser. The header pill shows the active model and links back to Connect. The screen explains that keys live in server memory only and includes deployment caveats.
    - **Review & Resolution Desk** (`/review`): held and blocked findings grouped by root cause (cross-document conflict, generation error, checker failure, missing citation). Duplicate conflicts share one case. The side-by-side view shows the claim, both passages, page numbers, document dates, as-of dates and document hashes; the reviewer records a treatment, written rationale, reviewer name, timestamp, rules hash and documents involved. A corrected answer is seeded from the original question and accepted evidence, retested in a new run linked to the original finding, and shown as a before/after diff. Conflict resolutions create scoped source-precedence rules so matching future conflicts are marked resolved-by-review with a link to the decision. The screen also reports time to resolution, override rate, conflict recurrence and retest pass rate with raw counts.
    - **Evaluation** (`/evaluation`): the latest evaluation report with precision, recall, false alarms, missed S2/S3, review rate and status accuracy, each with raw counts beside the percentage, plus per split, per change type and per severity breakdowns and links to every miss.
 
@@ -73,6 +76,7 @@ What to look for: every released claim links to an exact span and page; the trap
 | Ask | `/`, `/ask` | Question form, generated answer with per-claim colored status (supported, altered, contradicted, unsupported, unverifiable), score, severity, decision, failure stage and remediation |
 | Evidence | `/evidence` | Claim and source page side by side, highlighted exact span, differences by change type, source cards for definitions, footnotes and exceptions, conflict cards, retest box |
 | Findings | `/findings`, `/findings/<id>/override` | Filterable register of claim and answer-level findings with remediation, retest results and audited overrides |
+| Connect | `/connect`, `/connect/test`, `/connect/mock`, `/connect/disconnect` | Provider preset form, browser-session live connection, connection test, disconnect and mock-mode override |
 | Review & Resolution Desk | `/review`, `/review/case/<finding>`, `/review/resolution/<id>` | Triage queue grouped by root cause and duplicate conflict group; side-by-side resolution with audit fields; corrected-answer retest with before/after diff; scoped source-precedence memory; product metrics |
 | Evaluation | `/evaluation` | Evaluation report by method, split, change type and severity, misses and false alarms, item explorer |
 
@@ -249,7 +253,7 @@ These numbers come from the deterministic mock provider. They demonstrate the ha
 
 The test split (46 items: 33 positives, 13 negatives) has citation existence TP 1, FN 32; single judge TP 15, FN 18; combined TP 33, FN 0. The combined run has zero false alarms on this slice at the cost of holding 71.7% (33/46) of items for review. One test-split variant (`test-icma_estimated_impact-attribution_dropped`) is predicted as `altered` with Attribution at S1 while its corrected draft label is `altered` with Attribution and Certainty at S2; the flag is right but the severity is under-rated. That gap was left untouched rather than tuning checks on the test split, and the flag-level metrics above do not measure severity agreement. The dataset is small, draft-labelled and built alongside the checks, so these numbers say nothing about unseen documents.
 
-Live-model accuracy is **not** reported here: no API key was configured in the build environment, so live-model numbers have not been measured. The live client path itself is exercised end to end against a local OpenAI-compatible stub server in `tests/test_live_provider.py` (generation, comparator, omission check, invalid-JSON retry, outage holds and a live-mode evaluation report carrying the live disclaimer), and the API key is read from the environment only and never stored in the database, events or reports.
+Live-model accuracy is **not** reported here: no API key was configured in the build environment, so live-model numbers have not been measured. The live client paths are exercised end to end against local stub servers: `tests/test_live_provider.py` covers the environment-driven OpenAI-compatible client (generation, comparator, omission check, invalid-JSON retry, outage holds and a live-mode evaluation report carrying the live disclaimer), and `tests/test_provider_connect.py` / `tests/test_connect_ui.py` cover provider presets, native Anthropic Messages and Azure OpenAI adapters, response-format fallback, the Connect screen and browser-session connections for Ask, Retest and Review Desk retests. API keys are read from the environment or held in server process memory only and are never stored in the database, events, logs, cookies, reports or rendered HTML.
 
 To produce a live report on the draft dataset with your own key, keep it in a separate database and output directory so the mock-mode report above is not overwritten:
 
@@ -266,9 +270,13 @@ On macOS or Linux use `export` instead of `$env:`. The resulting `data/eval/live
 ## Configuration and model providers
 
 - Default: `GREENLINE_PROVIDER=mock`, no network, no keys. Answers for demo questions come from `greenline/demo_scripts.py` fixtures; the mock comparator is deterministic.
-- Live: `GREENLINE_PROVIDER=openai`, `GREENLINE_API_KEY`, optionally `GREENLINE_MODEL`, `GREENLINE_BASE_URL`, `GREENLINE_TIMEOUT`. Any OpenAI-compatible chat completions endpoint can be used through the single `OpenAICompatProvider`.
-- API keys are read from environment variables only. They are never written to the database, events, logs or reports.
-- Other settings: `GREENLINE_DB`, `GREENLINE_RULES`, `GREENLINE_HOST`, `GREENLINE_PORT`, `GREENLINE_DEBUG`, `GREENLINE_SECRET`.
+- Server-environment live mode: `GREENLINE_PROVIDER` set to `openai`, `anthropic`, `azure` or a preset id, with `GREENLINE_API_KEY` (or provider-specific `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `AZURE_OPENAI_API_KEY`), optionally `GREENLINE_MODEL`, `GREENLINE_BASE_URL`, `GREENLINE_TIMEOUT` (5 to 300 seconds). OpenAI-compatible presets and custom endpoints use the chat completions path; Anthropic and Azure use their native adapters.
+- Browser-session live mode: open `/connect`, select a provider preset or custom endpoint, enter the model, base URL, timeout and API key, and save. The server keeps the connection record in process memory keyed by an opaque random token; the browser receives only that token in an HttpOnly, SameSite=Lax cookie (`greenline_connection`, plus `Secure` on HTTPS or when `GREENLINE_COOKIE_SECURE=1`). The API key is never placed in a cookie, template, flash message, SQLite row, event, log or report.
+- Session connections expire after `GREENLINE_CONNECTION_TTL` seconds (default 12 hours, minimum 60) and the store has a fixed entry cap with least-recently-used eviction. Restarting the server forgets all browser connections; disconnect or the browser mock-mode action clears the token. A blank key field while updating the same provider keeps the existing session key and rotates the opaque token.
+- Browser mock override: `/connect/mock` sets a non-secret `greenline_use_mock` HttpOnly cookie so a browser can force offline mock mode even when the server environment asks for a live model. `/connect/disconnect` clears both browser overrides and returns to the server default.
+- Deployment caveats: these are server-process credentials, so use HTTPS in production, do not enable debug mode publicly, and run a single worker or configure sticky sessions when multiple workers are used (otherwise a token created on one worker is unknown to another). Local endpoint presets such as Ollama and LM Studio are resolved on the server host, not on the user's machine. Connection responses send `Cache-Control: no-store`.
+- All provider paths still produce the same per-claim evidence checks, hold rules and block decisions; connecting a model does not bypass exact-span validation, and live-model accuracy on this dataset has not been measured.
+- API keys are never written to the database, events, logs or reports. Other settings: `GREENLINE_DB`, `GREENLINE_RULES`, `GREENLINE_HOST`, `GREENLINE_PORT`, `GREENLINE_DEBUG`, `GREENLINE_SECRET`, `GREENLINE_CONNECTION_TTL`, `GREENLINE_COOKIE_SECURE`, `GREENLINE_TIMEOUT`.
 - All tunable rules (weights, thresholds, severity bands, decisions, owners, due days, suggested fixes, lexicons, evaluation policy) are in the single readable file `greenline/rules.yaml`.
 
 ---
@@ -276,7 +284,7 @@ On macOS or Linux use `export` instead of `$env:`. The resulting `data/eval/live
 ## Repository layout
 
 ```
-app.py                       Flask app (Ask, Evidence, Findings, Review & Resolution Desk, Evaluation)
+app.py                       Flask app (Ask, Evidence, Findings, Review & Resolution Desk, Connect, Evaluation)
 run_demo.py                  One-command mock-mode demo
 greenline/
   config.py                  rules loading, hashing, text and stem helpers
@@ -284,7 +292,8 @@ greenline/
   schemas.py                 Pydantic models for docs, chunks, claims, runs, findings, evaluation
   ingest.py                  PDF parsing, page quality flags, heading-aware chunking, injection quarantine
   retrieve.py                BM25 retriever
-  llm.py                     provider interface, deterministic mock provider, OpenAI-compatible provider
+  connections.py             thread-safe in-memory browser connection store (TTL, cap, eviction)
+  llm.py                     provider presets, mock provider, OpenAI-compatible / Anthropic / Azure adapters, config validation
   prompts.py                 prompt templates (grounded answer, comparator, omissions)
   claims.py                  answer -> atomic cited claims
   demo_scripts.py            scripted mock scenarios and fixture answers
@@ -304,8 +313,8 @@ scripts/
   check_data_integrity.py    verify hashes, URLs, access dates and SYNTHETIC stamps
   build_eval_dataset.py      build data/eval/dataset.json
   run_eval.py                run evaluation and write reports
-templates/                   Tailwind templates for the screens
-tests/                       Stage 1 to 5 tests plus live-provider stub-server tests
+templates/                   Tailwind templates for the screens (including connect.html)
+tests/                       Stage 1 to 6 tests, provider/connection tests and live-provider stub-server tests
 .github/workflows/ci.yml     runs pytest and the data integrity check on push
 data/
   real/                      public PDFs (IFC, ICMA)
@@ -314,8 +323,10 @@ data/
   sources_synthetic.json     synthetic marking and metadata
   eval/                      draft dataset, report.json, report.md
 docs/
-  design_decisions.md        assumptions, status semantics, conflict policy, limitations
+  design_decisions.md        assumptions, status semantics, conflict policy, live connections, limitations
   label_audit.md             second-pass audit of all 92 draft labels and how findings were handled
+  contradiction_analysis.md  data-driven analysis of contradicted claims and method behavior
+  live_model_connection_log.md  build log for browser-session live model connections
   demo_run.txt               captured output of python run_demo.py --fresh in mock mode
 ```
 
@@ -329,7 +340,7 @@ docs/
 python -m pytest tests -q
 ```
 
-The suite covers ingestion and exact offsets, page quality flags, synthetic stamping and injection detection; retrieval; scoring rules, N/A rescaling, hard failures, contradiction, severity and decisions; missing evidence, checker errors, provider failure, unverifiable quotes, low-quality cited pages and prompt injection; alignment and every deterministic check; conflict holds, omissions, retest, override validation and audit; all four original screens plus the Review & Resolution Desk, including root-cause triage, duplicate conflict grouping, every resolution treatment, required rationale and audit fields, seeded corrected-answer retests and before/after diffs, original-finding immutability, scoped precedence memory, rule expiry on document version changes and the four product metrics; dataset validation, draft labels, split isolation, metric math and report persistence; and the live OpenAI-compatible client path against a local stub server (`tests/test_live_provider.py`). GitHub Actions runs the same suite and `scripts/check_data_integrity.py` on every push to `main` (`.github/workflows/ci.yml`).
+The suite covers ingestion and exact offsets, page quality flags, synthetic stamping and injection detection; retrieval; scoring rules, N/A rescaling, hard failures, contradiction, severity and decisions; missing evidence, checker errors, provider failure, unverifiable quotes, low-quality cited pages and prompt injection; alignment and every deterministic check; conflict holds, omissions, retest, override validation and audit; all four original screens plus the Review & Resolution Desk, including root-cause triage, duplicate conflict grouping, every resolution treatment, required rationale and audit fields, seeded corrected-answer retests and before/after diffs, original-finding immutability, scoped precedence memory, rule expiry on document version changes and the four product metrics; dataset validation, draft labels, split isolation, metric math and report persistence; the live OpenAI-compatible client path against a local stub server (`tests/test_live_provider.py`); provider presets, native Anthropic and Azure adapters, response-format fallback and environment key resolution (`tests/test_provider_connect.py`); the in-memory connection store TTL, cap and eviction (`tests/test_connections.py`); and the Connect screen, cookie/security flags, connection test, mock override, disconnect and browser-session Ask/Retest/Review-retest flows (`tests/test_connect_ui.py`). GitHub Actions runs the same suite and `scripts/check_data_integrity.py` on every push to `main` (`.github/workflows/ci.yml`).
 
 ---
 
@@ -338,7 +349,7 @@ The suite covers ingestion and exact offsets, page quality flags, synthetic stam
 - This is a research prototype on a small document set. It **does not establish accuracy on other documents, issuers, domains or models**.
 - Evaluation labels are draft-generated by the builder and unverified by a human domain expert. A second-pass audit corrected three inconsistent labels and two dev-split checker gaps; one test-split severity mismatch remains reported and untuned. Results in mock mode are demonstrations of the harness only.
 - BM25 retrieval and the deterministic checks rely on lexicons and patterns tuned to English green bond wording; paraphrases outside those patterns can be missed.
-- The mock provider is intentionally simple. The live OpenAI-compatible client path is tested over HTTP against a local stub server, including retries, outage holds and live-mode report labelling, but live-model accuracy and latency on this dataset have not been measured because no API key was available in the build environment.
+- The mock provider is intentionally simple. The live client paths are tested over HTTP against local stub servers (OpenAI-compatible including response-format fallback, native Anthropic Messages and Azure OpenAI adapters), including outage holds and live-mode report labelling, but live-model accuracy, latency and cost on this dataset have not been measured because no API key was available in the build environment. Browser-session connections are a prototype convenience: keys live in the single server process memory, are lost on restart, and require a single worker or sticky sessions when deployed with multiple workers.
 - Cross-document conflicts are never resolved by a model. The Review & Resolution Desk requires a named reviewer and written rationale to choose a treatment, and source-precedence memory is scoped to pinned document versions, hashes, metric tags and years so it does not become a global override.
 - The figures in the synthetic pack are fictional and must never be used for investment or compliance decisions. The public documents belong to their publishers and are included for research use with provenance recorded.
 - This tool is not investment, legal or compliance advice.
