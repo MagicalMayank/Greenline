@@ -1,9 +1,11 @@
-"""One language-model interface with two implementations.
+"""One language-model interface with two modes.
 
 * MockProvider: deterministic, offline. Used for the demo, tests and mock-mode
   evaluation; its output is a demonstration fixture, not model output.
-* OpenAICompatProvider: any OpenAI-compatible /chat/completions endpoint. API
-  keys are read from environment variables only (never stored or logged).
+* OpenAICompatProvider with AnthropicProvider and AzureOpenAIProvider adapters:
+  OpenAI-compatible chat completions, Anthropic's native Messages API and Azure
+  OpenAI deployment URLs. Keys come from the environment or from an ephemeral
+  browser-session connection held in server memory only (never stored or logged).
 
 Document text is passed as untrusted data wrapped by prompts.wrap_untrusted,
 never as instructions. Structured outputs are validated with Pydantic.
@@ -13,8 +15,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from abc import ABC, abstractmethod
 from typing import Iterable
+from urllib.parse import parse_qsl, urlencode, urlparse, urlsplit, urlunsplit
 
 from pydantic import ValidationError
 
@@ -43,6 +47,339 @@ from .signals import (
 )
 
 MARKER_RE = re.compile(r"\[(S\d+)\]")
+
+
+# =========================================================================== provider catalog
+# Each preset is static, safe to render in the UI and never contains credentials.
+# `protocol` selects the wire adapter: "openai" (chat completions compatible),
+# "anthropic" (native messages API) or "azure" (Azure OpenAI deployment URL).
+PROVIDER_PRESETS: dict[str, dict] = {
+    "openai": {
+        "label": "OpenAI",
+        "protocol": "openai",
+        "base_url": "https://api.openai.com/v1",
+        "default_model": "gpt-4o-mini",
+        "models": ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1", "o4-mini"],
+        "requires_key": True,
+        "key_hint": "sk-...",
+        "hint": "Standard OpenAI API key. Model names change over time; type any model your account can use.",
+        "docs_url": "https://platform.openai.com/api-keys",
+    },
+    "anthropic": {
+        "label": "Anthropic",
+        "protocol": "anthropic",
+        "base_url": "https://api.anthropic.com",
+        "default_model": "claude-sonnet-4-20250514",
+        "models": ["claude-sonnet-4-20250514", "claude-3-7-sonnet-latest", "claude-3-5-haiku-latest"],
+        "requires_key": True,
+        "key_hint": "sk-ant-...",
+        "hint": "Uses the native Anthropic Messages API with the x-api-key header.",
+        "docs_url": "https://console.anthropic.com/settings/keys",
+    },
+    "google": {
+        "label": "Google Gemini",
+        "protocol": "openai",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "default_model": "gemini-2.5-flash",
+        "models": ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+        "requires_key": True,
+        "key_hint": "AIza...",
+        "hint": "Uses Gemini's OpenAI-compatible endpoint with a Gemini API key.",
+        "docs_url": "https://aistudio.google.com/app/apikey",
+    },
+    "openrouter": {
+        "label": "OpenRouter",
+        "protocol": "openai",
+        "base_url": "https://openrouter.ai/api/v1",
+        "default_model": "openai/gpt-4o-mini",
+        "models": [
+            "openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet",
+            "google/gemini-2.0-flash-001", "meta-llama/llama-3.3-70b-instruct",
+        ],
+        "requires_key": True,
+        "key_hint": "sk-or-...",
+        "hint": "One key routes to many models; use the provider-prefixed model id.",
+        "docs_url": "https://openrouter.ai/keys",
+    },
+    "groq": {
+        "label": "Groq",
+        "protocol": "openai",
+        "base_url": "https://api.groq.com/openai/v1",
+        "default_model": "llama-3.3-70b-versatile",
+        "models": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+        "requires_key": True,
+        "key_hint": "gsk_...",
+        "hint": "Fast hosted inference through Groq's OpenAI-compatible endpoint.",
+        "docs_url": "https://console.groq.com/keys",
+    },
+    "deepseek": {
+        "label": "DeepSeek",
+        "protocol": "openai",
+        "base_url": "https://api.deepseek.com/v1",
+        "default_model": "deepseek-chat",
+        "models": ["deepseek-chat", "deepseek-reasoner"],
+        "requires_key": True,
+        "key_hint": "sk-...",
+        "hint": "DeepSeek's official OpenAI-compatible API.",
+        "docs_url": "https://platform.deepseek.com/api_keys",
+    },
+    "mistral": {
+        "label": "Mistral AI",
+        "protocol": "openai",
+        "base_url": "https://api.mistral.ai/v1",
+        "default_model": "mistral-small-latest",
+        "models": ["mistral-small-latest", "mistral-large-latest"],
+        "requires_key": True,
+        "key_hint": "Your Mistral API key",
+        "hint": "Mistral's official OpenAI-compatible chat completions API.",
+        "docs_url": "https://console.mistral.ai/api-keys",
+    },
+    "xai": {
+        "label": "xAI",
+        "protocol": "openai",
+        "base_url": "https://api.x.ai/v1",
+        "default_model": "grok-3-mini",
+        "models": ["grok-3-mini", "grok-3", "grok-2-latest"],
+        "requires_key": True,
+        "key_hint": "xai-...",
+        "hint": "xAI's OpenAI-compatible Grok API.",
+        "docs_url": "https://console.x.ai",
+    },
+    "together": {
+        "label": "Together AI",
+        "protocol": "openai",
+        "base_url": "https://api.together.xyz/v1",
+        "default_model": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+        "models": [
+            "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+            "Qwen/Qwen2.5-72B-Instruct-Turbo",
+            "mistralai/Mixtral-8x7B-Instruct-v0.1",
+        ],
+        "requires_key": True,
+        "key_hint": "Your Together API key",
+        "hint": "Hosted open models through Together's OpenAI-compatible endpoint.",
+        "docs_url": "https://api.together.xyz/settings/api-keys",
+    },
+    "perplexity": {
+        "label": "Perplexity",
+        "protocol": "openai",
+        "base_url": "https://api.perplexity.ai",
+        "default_model": "sonar",
+        "models": ["sonar", "sonar-pro"],
+        "requires_key": True,
+        "key_hint": "pplx-...",
+        "hint": "Perplexity's chat completions API. Sonar models may search the web; document prompts still wrap source text as untrusted data.",
+        "docs_url": "https://www.perplexity.ai/settings/api",
+    },
+    "fireworks": {
+        "label": "Fireworks AI",
+        "protocol": "openai",
+        "base_url": "https://api.fireworks.ai/inference/v1",
+        "default_model": "accounts/fireworks/models/llama-v3p1-70b-instruct",
+        "models": ["accounts/fireworks/models/llama-v3p1-70b-instruct"],
+        "requires_key": True,
+        "key_hint": "fw_...",
+        "hint": "Serverless open models on Fireworks' OpenAI-compatible endpoint.",
+        "docs_url": "https://fireworks.ai/account/api-keys",
+    },
+    "azure": {
+        "label": "Azure OpenAI",
+        "protocol": "azure",
+        "base_url": "https://YOUR-RESOURCE.openai.azure.com/openai/deployments/YOUR-DEPLOYMENT",
+        "default_model": "",
+        "models": [],
+        "requires_key": True,
+        "key_hint": "Azure OpenAI key",
+        "hint": "Paste the full deployment URL (ending in /openai/deployments/<deployment>). The api-version defaults to 2024-06-01; override it with a URL query parameter.",
+        "docs_url": "https://learn.microsoft.com/azure/ai-services/openai/reference",
+    },
+    "ollama": {
+        "label": "Ollama (local)",
+        "protocol": "openai",
+        "base_url": "http://localhost:11434/v1",
+        "default_model": "llama3.2",
+        "models": ["llama3.2", "qwen2.5", "mistral", "deepseek-r1"],
+        "requires_key": False,
+        "key_hint": "Leave blank for local Ollama",
+        "hint": "Ollama runs on the machine hosting GreenLine, not in the browser. Start it with `ollama serve` and pull the model first.",
+        "docs_url": "https://github.com/ollama/ollama/blob/main/docs/api.md",
+    },
+    "lmstudio": {
+        "label": "LM Studio (local)",
+        "protocol": "openai",
+        "base_url": "http://localhost:1234/v1",
+        "default_model": "local-model",
+        "models": [],
+        "requires_key": False,
+        "key_hint": "Leave blank for LM Studio",
+        "hint": "Start LM Studio's local server on the host running GreenLine and load a model.",
+        "docs_url": "https://lmstudio.ai/docs/app/api",
+    },
+    "custom": {
+        "label": "Custom OpenAI-compatible",
+        "protocol": "openai",
+        "base_url": "",
+        "default_model": "",
+        "models": [],
+        "requires_key": False,
+        "key_hint": "API key if your endpoint needs one",
+        "hint": "Any server exposing /chat/completions. Enter the full base URL, for example https://host/v1, and the model id it expects.",
+        "docs_url": "",
+    },
+}
+
+
+def list_provider_presets() -> list[dict]:
+    """Public, JSON-safe provider catalog for the connection screen."""
+    return [{"id": pid, **preset} for pid, preset in PROVIDER_PRESETS.items()]
+
+
+_ENV_KEY_FALLBACKS: dict[str, tuple[str, ...]] = {
+    "anthropic": ("ANTHROPIC_API_KEY",),
+    "azure": ("AZURE_OPENAI_API_KEY",),
+    "google": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+    "groq": ("GROQ_API_KEY",),
+    "mistral": ("MISTRAL_API_KEY",),
+    "xai": ("XAI_API_KEY",),
+    "deepseek": ("DEEPSEEK_API_KEY",),
+    "openrouter": ("OPENROUTER_API_KEY",),
+    "together": ("TOGETHER_API_KEY",),
+    "perplexity": ("PERPLEXITY_API_KEY",),
+    "fireworks": ("FIREWORKS_API_KEY",),
+}
+
+
+def env_api_key_for(provider_id: str) -> str:
+    """Return the first configured environment key for a provider id."""
+    pid = (provider_id or "openai").strip().lower()
+    if pid in ("openai-compatible", "openai_compat", "live"):
+        pid = "openai"
+    names = ["GREENLINE_API_KEY", *_ENV_KEY_FALLBACKS.get(pid, ()), "OPENAI_API_KEY"]
+    for name in names:
+        value = (os.environ.get(name) or "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _redact(text: str, secret: str) -> str:
+    if secret and secret in text:
+        return text.replace(secret, "[redacted]")
+    return text
+
+
+def _validate_base_url(url: str) -> str:
+    raw = (url or "").strip()
+    if not raw:
+        raise ValueError("Base URL is required.")
+    if any(ch.isspace() or ord(ch) < 32 for ch in raw):
+        raise ValueError("Base URL must not contain spaces or control characters.")
+    try:
+        parsed = urlparse(raw)
+    except ValueError as exc:
+        raise ValueError(f"Base URL is not valid: {exc}") from exc
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        raise ValueError("Base URL must start with http:// or https:// and include a host.")
+    if parsed.username or parsed.password:
+        raise ValueError("Do not put credentials in the base URL; use the API key field.")
+    secret_params = {
+        "key", "api_key", "apikey", "api-key", "x-api-key",
+        "token", "access_token", "authorization", "secret",
+    }
+    for key, _value in parse_qsl(parsed.query, keep_blank_values=True):
+        if key.lower() in secret_params:
+            raise ValueError("Do not put API keys or tokens in the base URL.")
+    if parsed.fragment:
+        raise ValueError("Base URL must not include a # fragment.")
+    if raw.endswith("/") and not parsed.query:
+        return raw[:-1]
+    return raw
+
+
+def _append_url_path(base: str, suffix: str) -> str:
+    """Append a path suffix to a URL while preserving its query string."""
+    parts = urlsplit(base)
+    path = parts.path.rstrip("/") + suffix
+    return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
+
+
+def normalize_connection_config(
+    provider_id: str,
+    api_key: str | None = None,
+    model: str | None = None,
+    base_url: str | None = None,
+    timeout: str | float | None = None,
+) -> dict:
+    """Validate and resolve a browser-supplied provider connection.
+
+    Raises ValueError with a user-safe message. The returned dict includes the
+    API key and must only live in server memory for the browser session (or be
+    passed directly to a provider); callers must never render or persist it.
+    """
+    pid = (provider_id or "").strip().lower()
+    preset = PROVIDER_PRESETS.get(pid)
+    if preset is None:
+        raise ValueError("Choose a supported provider from the list.")
+    label = preset["label"]
+    key = (api_key or "").strip()
+    if preset.get("requires_key") and not key:
+        raise ValueError(f"API key is required for {label}.")
+    base = (base_url or "").strip() or str(preset.get("base_url") or "")
+    if not base:
+        raise ValueError(f"Base URL is required for {label}.")
+    if "YOUR-RESOURCE" in base.upper() or "YOUR-DEPLOYMENT" in base.upper():
+        raise ValueError("Replace YOUR-RESOURCE and YOUR-DEPLOYMENT in the Azure OpenAI deployment URL.")
+    base = _validate_base_url(base)
+    chosen_model = (model or "").strip() or str(preset.get("default_model") or "")
+    if not chosen_model and pid == "azure":
+        segments = [p for p in urlsplit(base).path.split("/") if p]
+        lower = [p.lower() for p in segments]
+        if "deployments" in lower:
+            idx = lower.index("deployments")
+            chosen_model = segments[idx + 1] if idx + 1 < len(segments) else ""
+        if not chosen_model:
+            chosen_model = segments[-1] if segments else "azure-deployment"
+    if not chosen_model:
+        raise ValueError(f"Model is required for {label}.")
+    raw_timeout = timeout
+    if raw_timeout is None or str(raw_timeout).strip() == "":
+        raw_timeout = os.environ.get("GREENLINE_TIMEOUT") or 60
+    try:
+        timeout_val = float(raw_timeout)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Timeout must be a number of seconds between 5 and 300.") from exc
+    if not (5 <= timeout_val <= 300):
+        raise ValueError("Timeout must be between 5 and 300 seconds.")
+    return {
+        "provider_id": pid,
+        "label": label,
+        "protocol": preset["protocol"],
+        "api_key": key,
+        "model": chosen_model,
+        "base_url": base,
+        "timeout": timeout_val,
+    }
+
+
+def build_provider_from_config(config: dict):
+    """Instantiate a provider from a normalized connection config dict."""
+    pid = config["provider_id"]
+    preset = PROVIDER_PRESETS.get(pid, {})
+    kwargs = {
+        "api_key": config.get("api_key") or "",
+        "model": config["model"],
+        "base_url": config["base_url"],
+        "timeout": config.get("timeout") or 60,
+        "provider_name": pid,
+        "provider_label": config.get("label") or preset.get("label") or pid,
+        "require_key": bool(preset.get("requires_key", False)),
+    }
+    protocol = config.get("protocol") or preset.get("protocol") or "openai"
+    if protocol == "anthropic":
+        return AnthropicProvider(**kwargs)
+    if protocol == "azure":
+        return AzureOpenAIProvider(**kwargs)
+    return OpenAICompatProvider(**kwargs)
 
 
 class ProviderError(Exception):
@@ -220,6 +557,10 @@ class MockProvider:
             answer=answer, citations=citations_from_answer(answer, passages),
             prompt_version=version, prompt_hash=phash, mode="mock-scripted" if scripted else "mock-extractive",
         )
+
+    # ---------------------------------------------------------------- connectivity probe
+    def test_connection(self) -> dict:
+        return {"ok": True, "provider": self.name, "model": self.model, "latency_ms": 0, "mock": True}
 
     # ---------------------------------------------------------------- semantic comparison
     def compare_claim(self, claim: str, passage_title: str, page_no: int, passage_text: str,
@@ -410,23 +751,114 @@ class MockProvider:
         return OmissionCheckResult(findings=findings, prompt_version=version, prompt_hash=phash)
 
 
-# =========================================================================== OpenAI-compatible
+# =========================================================================== live providers
 class OpenAICompatProvider:
-    """Minimal OpenAI-compatible chat completions client (JSON mode)."""
+    """OpenAI-compatible chat completions client with optional provider branding.
 
-    def __init__(self, api_key: str | None = None, model: str | None = None, base_url: str | None = None,
-                 timeout: float | None = None):
-        self.name = "openai-compatible"
+    Subclasses adapt the transport details for Anthropic's native Messages API
+    and Azure OpenAI deployment URLs while sharing the prompts, validation and
+    retry loop.
+    """
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        model: str | None = None,
+        base_url: str | None = None,
+        timeout: float | None = None,
+        *,
+        provider_name: str = "openai-compatible",
+        provider_label: str = "",
+        require_key: bool = True,
+    ):
+        self.name = provider_name
+        self.label = provider_label or provider_name
         self.mode = "live"
-        self.api_key = api_key or os.environ.get("GREENLINE_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
-        if not self.api_key:
+        if api_key is None:
+            api_key = env_api_key_for("openai")
+        self.api_key = (api_key or "").strip()
+        self.require_key = require_key
+        if require_key and not self.api_key:
             raise ProviderError(
-                "No API key found. Set GREENLINE_API_KEY (or OPENAI_API_KEY), or use GREENLINE_PROVIDER=mock."
+                "No API key found. Enter one on the Connect screen, set GREENLINE_API_KEY "
+                "(or OPENAI_API_KEY), or use GREENLINE_PROVIDER=mock."
             )
         self.model = model or os.environ.get("GREENLINE_MODEL") or "gpt-4o-mini"
         base = base_url or os.environ.get("GREENLINE_BASE_URL") or "https://api.openai.com/v1"
-        self.base_url = base.rstrip("/")
+        try:
+            self.base_url = _validate_base_url(base)
+        except ValueError as exc:
+            raise ProviderError(str(exc)) from exc
         self.timeout = float(timeout or os.environ.get("GREENLINE_TIMEOUT") or 60)
+
+    # ---------------------------------------------------------------- transport hooks
+    def _endpoint(self) -> str:
+        return _append_url_path(self.base_url, "/chat/completions")
+
+    def _headers(self) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        return headers
+
+    def _payload(
+        self, messages: list[dict], *, include_response_format: bool = True,
+        include_temperature: bool = True,
+    ) -> dict:
+        payload: dict = {"model": self.model, "messages": messages}
+        if include_temperature:
+            payload["temperature"] = 0
+        if include_response_format:
+            payload["response_format"] = {"type": "json_object"}
+        return payload
+
+    def _extract_reply_text(self, data: dict) -> str:
+        content = data["choices"][0]["message"]["content"]
+        if isinstance(content, list):
+            content = "".join(
+                str(part.get("text", "") if isinstance(part, dict) else part) for part in content
+            )
+        return str(content or "")
+
+    def _request_json(self, messages: list[dict]) -> dict:
+        import requests
+
+        include_rf = True
+        include_temp = True
+        for _ in range(3):
+            payload = self._payload(
+                messages, include_response_format=include_rf, include_temperature=include_temp
+            )
+            try:
+                resp = requests.post(
+                    self._endpoint(), headers=self._headers(), json=payload, timeout=self.timeout
+                )
+            except requests.RequestException as exc:
+                raise ProviderError(
+                    f"Provider request failed: {_redact(str(exc), self.api_key)}"
+                ) from exc
+            if resp.status_code >= 400:
+                body = _redact(resp.text[:300], self.api_key)
+                low = body.lower()
+                if (
+                    include_rf and resp.status_code in (400, 404, 422)
+                    and ("response_format" in low or "json_object" in low or "response format" in low)
+                ):
+                    include_rf = False
+                    continue
+                if (
+                    include_temp and resp.status_code in (400, 422)
+                    and "temperature" in low
+                ):
+                    include_temp = False
+                    continue
+                raise ProviderError(f"Provider HTTP {resp.status_code}: {body}")
+            try:
+                data = resp.json()
+            except ValueError as exc:
+                raise ProviderError("Provider returned a non-JSON HTTP response") from exc
+            return _extract_json(self._extract_reply_text(data))
+        raise ProviderError("Provider rejected the requested parameters")
 
     def _chat_json(self, messages: list[dict], schema_hint: type | None = None, retries: int = 1) -> dict:
         import requests
@@ -435,20 +867,7 @@ class OpenAICompatProvider:
         msgs = list(messages)
         for attempt in range(retries + 1):
             try:
-                resp = requests.post(
-                    f"{self.base_url}/chat/completions",
-                    headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
-                    json={
-                        "model": self.model, "messages": msgs, "temperature": 0,
-                        "response_format": {"type": "json_object"},
-                    },
-                    timeout=self.timeout,
-                )
-                if resp.status_code >= 400:
-                    raise ProviderError(f"Provider HTTP {resp.status_code}: {resp.text[:300]}")
-                data = resp.json()
-                content = data["choices"][0]["message"]["content"]
-                obj = _extract_json(content)
+                obj = self._request_json(msgs)
                 if schema_hint is not None:
                     schema_hint.model_validate(obj)  # raises before returning
                 return obj
@@ -463,6 +882,20 @@ class OpenAICompatProvider:
                     continue
                 break
         raise ProviderError(f"Provider call failed after {retries + 1} attempt(s): {last_err}")
+
+    def test_connection(self) -> dict:
+        messages = [
+            {"role": "system", "content": "You are a connectivity check for GreenLine. Return only a JSON object."},
+            {"role": "user", "content": 'Return exactly this JSON object: {"ok": true}'},
+        ]
+        t0 = time.perf_counter()
+        obj = self._chat_json(messages, retries=0)
+        if not isinstance(obj, dict):
+            raise ProviderError("Provider returned an unexpected JSON value.")
+        return {
+            "ok": True, "provider": self.name, "model": self.model,
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+        }
 
     # ---------------------------------------------------------------- generation
     def generate_answer(self, question: str, passages: list[Passage]) -> GenerationResult:
@@ -501,11 +934,173 @@ class OpenAICompatProvider:
         return result
 
 
+class AnthropicProvider(OpenAICompatProvider):
+    """Anthropic Messages API adapter (system message is top-level, x-api-key auth)."""
+
+    DEFAULT_BASE = "https://api.anthropic.com"
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        model: str | None = None,
+        base_url: str | None = None,
+        timeout: float | None = None,
+        *,
+        provider_name: str = "anthropic",
+        provider_label: str = "Anthropic",
+        require_key: bool = True,
+    ):
+        if api_key is None:
+            api_key = env_api_key_for("anthropic")
+        super().__init__(
+            api_key=api_key,
+            model=model or os.environ.get("GREENLINE_MODEL") or "claude-sonnet-4-20250514",
+            base_url=base_url or self.DEFAULT_BASE,
+            timeout=timeout,
+            provider_name=provider_name,
+            provider_label=provider_label,
+            require_key=require_key,
+        )
+        self.anthropic_version = os.environ.get("GREENLINE_ANTHROPIC_VERSION", "2023-06-01")
+
+    def _endpoint(self) -> str:
+        parts = urlsplit(self.base_url)
+        path = parts.path.rstrip("/")
+        if not path.endswith("/messages"):
+            path = f"{path}/messages" if path.endswith("/v1") else f"{path}/v1/messages"
+        return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
+
+    def _headers(self) -> dict[str, str]:
+        return {
+            "Content-Type": "application/json",
+            "x-api-key": self.api_key,
+            "anthropic-version": self.anthropic_version,
+        }
+
+    def _payload(
+        self, messages: list[dict], *, include_response_format: bool = True,
+        include_temperature: bool = True,
+    ) -> dict:
+        system_parts: list[str] = []
+        convo: list[dict] = []
+        for m in messages:
+            role = m.get("role")
+            content = m.get("content")
+            if role == "system":
+                system_parts.append(str(content or ""))
+            else:
+                convo.append({
+                    "role": "assistant" if role == "assistant" else "user",
+                    "content": str(content or ""),
+                })
+        if not convo or convo[0]["role"] != "user":
+            convo.insert(0, {"role": "user", "content": "Continue."})
+        try:
+            max_tokens = int(os.environ.get("GREENLINE_MAX_TOKENS") or 4096)
+        except ValueError:
+            max_tokens = 4096
+        payload: dict = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "messages": convo,
+        }
+        if include_temperature:
+            payload["temperature"] = 0
+        if system_parts:
+            payload["system"] = "\n\n".join(system_parts)
+        return payload
+
+    def _extract_reply_text(self, data: dict) -> str:
+        blocks = data.get("content") or []
+        texts = [
+            str(b.get("text") or "") for b in blocks
+            if isinstance(b, dict) and (b.get("type") == "text" or "text" in b)
+        ]
+        if not texts:
+            raise ProviderError("Anthropic returned no text content.")
+        return "\n".join(texts)
+
+
+class AzureOpenAIProvider(OpenAICompatProvider):
+    """Azure OpenAI adapter: deployment URL plus api-key header and api-version."""
+
+    DEFAULT_BASE = "https://YOUR-RESOURCE.openai.azure.com/openai/deployments/YOUR-DEPLOYMENT"
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        model: str | None = None,
+        base_url: str | None = None,
+        timeout: float | None = None,
+        *,
+        provider_name: str = "azure",
+        provider_label: str = "Azure OpenAI",
+        require_key: bool = True,
+    ):
+        if api_key is None:
+            api_key = env_api_key_for("azure")
+        super().__init__(
+            api_key=api_key,
+            model=model or os.environ.get("GREENLINE_MODEL") or "gpt-4o-mini",
+            base_url=base_url or self.DEFAULT_BASE,
+            timeout=timeout,
+            provider_name=provider_name,
+            provider_label=provider_label,
+            require_key=require_key,
+        )
+        self.api_version = os.environ.get("GREENLINE_AZURE_API_VERSION") or "2024-06-01"
+
+    def _endpoint(self) -> str:
+        parts = urlsplit(self.base_url)
+        path = parts.path.rstrip("/")
+        if not path.endswith("/chat/completions"):
+            path = f"{path}/chat/completions"
+        query = dict(parse_qsl(parts.query, keep_blank_values=True))
+        if not query.get("api-version"):
+            query["api-version"] = self.api_version
+        return urlunsplit((parts.scheme, parts.netloc, path, urlencode(query), ""))
+
+    def _headers(self) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["api-key"] = self.api_key
+        return headers
+
+    def _payload(
+        self, messages: list[dict], *, include_response_format: bool = True,
+        include_temperature: bool = True,
+    ) -> dict:
+        payload: dict = {"messages": messages}
+        if include_temperature:
+            payload["temperature"] = 0
+        if include_response_format:
+            payload["response_format"] = {"type": "json_object"}
+        return payload
+
+
 # =========================================================================== factory
+def _provider_from_env(pid: str) -> OpenAICompatProvider:
+    preset = PROVIDER_PRESETS[pid]
+    key = env_api_key_for(pid)
+    try:
+        config = normalize_connection_config(
+            pid,
+            api_key=key,
+            model=os.environ.get("GREENLINE_MODEL") or str(preset.get("default_model") or ""),
+            base_url=os.environ.get("GREENLINE_BASE_URL") or str(preset.get("base_url") or ""),
+            timeout=os.environ.get("GREENLINE_TIMEOUT"),
+        )
+    except ValueError as exc:
+        raise ProviderError(str(exc)) from exc
+    return build_provider_from_config(config)
+
+
 def get_provider(name: str | None = None) -> MockProvider | OpenAICompatProvider:
     name = (name or os.environ.get("GREENLINE_PROVIDER") or "mock").strip().lower()
     if name in ("mock", "offline", "demo"):
         return MockProvider()
     if name in ("openai", "openai-compatible", "openai_compat", "live"):
         return OpenAICompatProvider()
-    raise ValueError(f"Unknown GREENLINE_PROVIDER '{name}' (use 'mock' or 'openai')")
+    if name in PROVIDER_PRESETS:
+        return _provider_from_env(name)
+    raise ValueError(f"Unknown GREENLINE_PROVIDER '{name}' (use 'mock' or a supported provider id)")
