@@ -139,7 +139,17 @@
         <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'findings' else 'text-white/65 hover:text-white' }}" href="{{ url_for('findings') }}">Findings</a>
         <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'review' else 'text-white/65 hover:text-white' }}" href="{{ url_for('review_desk') }}">Review</a>
         <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'evaluation' else 'text-white/65 hover:text-white' }}" href="{{ url_for('evaluation') }}">Evaluation</a>
-        <span class="ml-auto hidden sm:inline text-[10px] tracking-[0.16em] text-white/40">Proof of concept · mock mode by default</span>
+        <a class="px-3 py-1.5 rounded-full {{ 'bg-hero text-ink' if active == 'connect' else 'text-white/65 hover:text-white' }}" href="{{ url_for('model_connect') }}">Connect</a>
+        <div class="ml-auto flex items-center gap-2 shrink-0">
+          <span class="hidden xl:inline text-[10px] tracking-[0.16em] text-white/35">Proof of concept</span>
+          <a href="{{ url_for('model_connect') }}" title="Model connection status: {{ model_status.summary }}"
+             class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] tracking-[0.12em] whitespace-nowrap {% if model_status.mode == 'live' and model_status.connected %}border-emerald-300/45 bg-emerald-300/15 text-emerald-100{% elif model_status.mode == 'live' %}border-amber-300/45 bg-amber-300/15 text-amber-100{% elif model_status.source == 'browser' %}border-hero/60 bg-hero/15 text-hero{% else %}border-white/20 bg-white/5 text-white/65 hover:text-white{% endif %}">
+            <span class="inline-block w-1.5 h-1.5 rounded-full shrink-0 {% if model_status.mode == 'live' and model_status.connected %}bg-emerald-300{% elif model_status.mode == 'live' %}bg-amber-300{% elif model_status.source == 'browser' %}bg-hero{% else %}bg-white/45{% endif %}"></span>
+            <span class="truncate max-w-[280px]">
+              {% if model_status.mode == 'live' and model_status.connected %}Live &middot; {{ model_status.provider_label }} / {{ model_status.model }}{% elif model_status.mode == 'live' %}Live key missing &middot; Connect{% elif model_status.source == 'browser' %}Mock mode &middot; this browser{% else %}Mock mode &middot; Connect model{% endif %}
+            </span>
+          </a>
+        </div>
       </div>
     </div>
   </header>

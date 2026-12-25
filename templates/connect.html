@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}Connect Model{% endblock %}
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+    <div>
+      <div class="eyebrow text-forest">Model connection</div>
+      <h1 class="serif-display text-[44px] sm:text-[56px] leading-[1] mt-2 text-ink">Bring your own model.<br>Keep the proof harness.</h1>
+    </div>
+    <p class="text-[14px] leading-relaxed text-ink/65 max-w-xl">
+      Connect any supported provider with your own API key, or point GreenLine at a self-hosted
+      OpenAI-compatible endpoint. Once connected, Ask, Retest and Review retests from this browser use the live
+      model, while every released claim is still checked against exact document spans.
+    </p>
+  </div>
+
+  {% if stale_cookie %}
+  <div class="mt-6 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-[13px] text-amber-900" role="status">
+    Your previous live connection is no longer available. The server may have restarted or the session expired.
+    Enter the API key again to reconnect.
+  </div>
+  {% endif %}
+
+  <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-5 mt-8">
+    <!-- ============================================================ connection form -->
+    <section class="card p-6 lg:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="eyebrow text-ink/50">Connect a provider</div>
+          <h2 class="serif-display text-[30px] leading-tight mt-1 text-ink">API key and model</h2>
+        </div>
+        <span class="chip chip-neutral" id="protocol-chip">OpenAI-compatible chat completions</span>
+      </div>
+
+      <form method="post" action="{{ url_for('model_connect') }}" class="mt-5 space-y-4" autocomplete="off">
+        <div>
+          <label for="provider" class="kv-k">Provider</label>
+          <select id="provider" name="provider" class="field mt-1.5 text-[13.5px]">
+            {% for p in presets %}
+            <option value="{{ p.id }}" {{ 'selected' if p.id == selected_provider else '' }}>{{ p.label }}</option>
+            {% endfor %}
+          </select>
+          <p id="provider-hint" class="text-[12px] text-ink/55 mt-1.5"></p>
+          <a id="provider-docs" href="#" target="_blank" rel="noopener noreferrer" class="text-[12px] font-semibold text-forest underline hidden">Where to get a key or endpoint docs</a>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="model" class="kv-k">Model</label>
+            <input id="model" name="model" type="text" class="field mt-1.5 text-[13.5px]" list="model-options"
+                   value="{{ form.model }}" placeholder="Model id from provider docs" spellcheck="false" autocapitalize="off">
+            <datalist id="model-options"></datalist>
+            <p class="text-[11.5px] text-ink/45 mt-1">Type any model your key can access; suggestions update with the provider.</p>
+          </div>
+          <div>
+            <label for="timeout" class="kv-k">Request timeout (seconds)</label>
+            <input id="timeout" name="timeout" type="number" min="5" max="300" step="1" class="field mt-1.5 text-[13.5px]"
+                   value="{{ form.timeout }}">
+            <p class="text-[11.5px] text-ink/45 mt-1">5 to 300 seconds. Long documents and reasoning models may need more.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="base_url" class="kv-k">Base URL</label>
+          <input id="base_url" name="base_url" type="url" class="field mt-1.5 text-[13.5px] mono" required
+                 value="{{ form.base_url }}" placeholder="https://api.openai.com/v1" spellcheck="false" autocapitalize="off">
+          <p id="base-hint" class="text-[11.5px] text-ink/45 mt-1"></p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="api_key" class="kv-k">API key</label>
+            <span class="text-[10.5px] uppercase tracking-[0.12em] font-bold text-ink/40"><span id="key-required">required</span> &middot; never stored</span>
+          </div>
+          <input id="api_key" name="api_key" type="password" class="field mt-1.5 text-[13.5px] mono"
+                 placeholder="Paste API key" autocomplete="new-password" spellcheck="false" autocapitalize="off"{% if presets_by_id[selected_provider].requires_key %} required{% endif %}>
+          <p id="key-hint" class="text-[11.5px] text-ink/55 mt-1.5">
+            The key is sent to this GreenLine server over its connection and held in server memory for this browser session only.
+          </p>
+          <p id="active-key-notice" class="text-[11.5px] text-forest font-semibold mt-1 {% if not has_active_key %}hidden{% endif %}">
+            Leave the key blank to keep the current key for this provider while changing the model, base URL or timeout.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button type="submit" class="btn btn-dark">Save and use live model</button>
+          <a href="{{ url_for('ask') }}" class="btn btn-outline">Back to Ask</a>
+        </div>
+      </form>
+
+      <div class="mt-5 rounded-xl bg-[#FBFAF4] border border-line p-4 text-[12px] leading-relaxed text-ink/60">
+        <strong class="text-ink/80">No key?</strong> Mock mode stays the default and needs no network or API key. You can
+        still explore the scripted demonstrations on the Ask screen. <a class="underline font-semibold text-forest" href="{{ url_for('ask') }}">Open Ask</a>
+      </div>
+    </section>
+
+    <!-- ============================================================ current status -->
+    <div class="space-y-5">
+      <section class="card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="eyebrow text-ink/50">Current model mode</div>
+          {% if session_connection %}
+          <span class="chip chip-release">Live &middot; this browser</span>
+          {% elif mock_override %}
+          <span class="chip chip-warning">Mock &middot; this browser</span>
+          {% elif env_status.mode == 'live' %}
+          <span class="chip {{ 'chip-release' if env_status.connected else 'chip-hold' }}">Live &middot; server env</span>
+          {% else %}
+          <span class="chip chip-warning">Mock mode</span>
+          {% endif %}
+        </div>
+
+        {% if session_connection %}
+        <h2 class="serif-display text-[30px] leading-tight mt-2 text-ink">{{ session_connection.label }} / {{ session_connection.model }}</h2>
+        <p class="text-[13px] leading-relaxed text-ink/65 mt-1.5">
+          Live model connected for this browser session. Requests from Ask, Retest and Review retests use this
+          provider until you disconnect, the session expires, or the server restarts.
+        </p>
+        <dl class="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] border-t border-line pt-3 mt-3">
+          <div><dt class="kv-k">Base URL</dt><dd class="mono text-[11.5px] break-all mt-0.5">{{ session_connection.base_url }}</dd></div>
+          <div><dt class="kv-k">Timeout</dt><dd class="mt-0.5">{{ session_connection.timeout }} s</dd></div>
+          <div><dt class="kv-k">API key</dt><dd class="mt-0.5">Held in server memory only &middot; hidden</dd></div>
+          <div><dt class="kv-k">Expires</dt><dd class="mt-0.5">After {{ ttl_hours }} h of session lifetime or on disconnect</dd></div>
+        </dl>
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <form method="post" action="{{ url_for('model_connect_test') }}">
+            <button type="submit" class="btn btn-outline btn-sm">Test active connection</button>
+          </form>
+          <form method="post" action="{{ url_for('model_connect_mock') }}">
+            <button type="submit" class="btn btn-outline btn-sm">Use mock mode</button>
+          </form>
+          <form method="post" action="{{ url_for('model_disconnect') }}">
+            <button type="submit" class="btn btn-outline btn-sm">Disconnect browser session</button>
+          </form>
+          <a href="{{ url_for('ask') }}" class="btn btn-dark btn-sm">Ask with this model</a>
+        </div>
+
+        {% elif mock_override %}
+        <h2 class="serif-display text-[30px] leading-tight mt-2 text-ink">Scripted mock overrides</h2>
+        <p class="text-[13px] leading-relaxed text-ink/65 mt-1.5">
+          This browser is pinned to scripted mock fixtures and the deterministic mock comparator, even if the
+          server environment is configured for a live provider. No API key or network call is used.
+        </p>
+        <dl class="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] border-t border-line pt-3 mt-3">
+          <div><dt class="kv-k">Provider</dt><dd class="mt-0.5">mock</dd></div>
+          <div><dt class="kv-k">Model</dt><dd class="mt-0.5">{{ model_status.model }}</dd></div>
+          <div><dt class="kv-k">Server default</dt><dd class="mt-0.5">{{ env_status.summary }}</dd></div>
+          <div><dt class="kv-k">Browser override</dt><dd class="mt-0.5">Mock mode</dd></div>
+        </dl>
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <a href="{{ url_for('ask') }}" class="btn btn-dark btn-sm">Ask in mock mode</a>
+          <form method="post" action="{{ url_for('model_disconnect') }}">
+            <button type="submit" class="btn btn-outline btn-sm">Return to server default</button>
+          </form>
+        </div>
+
+        {% elif env_status.mode == 'live' %}
+        <h2 class="serif-display text-[30px] leading-tight mt-2 text-ink">{{ env_status.provider_label }} / {{ env_status.model }}</h2>
+        {% if env_status.connected %}
+        <p class="text-[13px] leading-relaxed text-ink/65 mt-1.5">
+          A live model is configured by the server environment. Any connection you save below overrides it for this
+          browser without changing the server configuration.
+        </p>
+        {% else %}
+        <p class="text-[13px] leading-relaxed text-amber-900 mt-1.5">
+          The server environment asks for a live provider but no matching API key was found. Save a browser connection
+          below or set the environment key on the host.
+        </p>
+        {% endif %}
+        <dl class="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] border-t border-line pt-3 mt-3">
+          <div><dt class="kv-k">Provider</dt><dd class="mt-0.5">{{ env_status.provider_id }}</dd></div>
+          <div><dt class="kv-k">Base URL</dt><dd class="mono text-[11.5px] break-all mt-0.5">{{ env_status.base_url or 'n/a' }}</dd></div>
+          <div><dt class="kv-k">Key source</dt><dd class="mt-0.5">Server environment &middot; hidden</dd></div>
+          <div><dt class="kv-k">Browser override</dt><dd class="mt-0.5">None</dd></div>
+        </dl>
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          {% if env_status.connected %}
+          <form method="post" action="{{ url_for('model_connect_test') }}">
+            <button type="submit" class="btn btn-outline btn-sm">Test server connection</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('model_connect_mock') }}">
+            <button type="submit" class="btn btn-outline btn-sm">Use mock mode</button>
+          </form>
+          <a href="{{ url_for('ask') }}" class="btn btn-dark btn-sm">Ask with this model</a>
+        </div>
+
+        {% else %}
+        <h2 class="serif-display text-[30px] leading-tight mt-2 text-ink">Scripted mock provider</h2>
+        <p class="text-[13px] leading-relaxed text-ink/65 mt-1.5">
+          Mock mode is active: answers and comparator verdicts come from deterministic fixtures, with no network
+          calls and no API key. Add a provider key on the left to run the same pipeline with a live model.
+        </p>
+        <dl class="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] border-t border-line pt-3 mt-3">
+          <div><dt class="kv-k">Provider</dt><dd class="mt-0.5">mock</dd></div>
+          <div><dt class="kv-k">Model</dt><dd class="mt-0.5">{{ model_status.model }}</dd></div>
+          <div><dt class="kv-k">Network</dt><dd class="mt-0.5">None</dd></div>
+          <div><dt class="kv-k">Default</dt><dd class="mt-0.5">Yes</dd></div>
+        </dl>
+        {% endif %}
+      </section>
+
+      <section class="card p-6">
+        <div class="eyebrow text-ink/50">How the key is handled</div>
+        <ul class="mt-3 space-y-2 text-[12.5px] leading-relaxed text-ink/65 list-disc pl-4">
+          <li>Keys entered here live in this server's process memory only. They are never written to SQLite, events, evaluation reports, logs, HTML or cookies.</li>
+          <li>The browser holds only an opaque random reference in an HttpOnly, SameSite=Lax cookie. Disconnecting or restarting the server forgets the key.</li>
+          <li>The provider endpoint must be reachable from the machine running GreenLine. Localhost presets (Ollama, LM Studio) run on the server host, not inside the browser.</li>
+          <li>Multi-worker deployments need sticky sessions or a single worker so the opaque reference resolves to the same process.</li>
+          <li>Live answers still pass through GreenLine's exact-span checks. A live model is not automatically accurate; provider output is validated and failures hold claims for review.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============================================================ supported providers -->
+  <section class="mt-10">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="eyebrow text-forest">Supported connection presets</div>
+        <h2 class="serif-display text-[34px] leading-tight mt-1 text-ink">One key, many providers</h2>
+      </div>
+      <p class="text-[12.5px] text-ink/55 max-w-xl">Pick any preset to fill the form, then edit the base URL or model id if your account uses a proxy or a newer model.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 mt-4">
+      {% for p in presets %}
+      <button type="button" data-pick-provider="{{ p.id }}"
+              class="card-flat p-4 text-left hover:border-ink transition focus:outline-none focus:ring-2 focus:ring-forest/30">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[13px] font-bold text-ink">{{ p.label }}</span>
+          <span class="chip chip-neutral">{{ 'key required' if p.requires_key else 'key optional' }}</span>
+        </div>
+        <div class="text-[11.5px] text-ink/55 mt-2 break-words">{{ p.default_model or 'Deployment URL' }}</div>
+        <div class="text-[10.5px] uppercase tracking-[0.12em] font-bold text-ink/40 mt-2">
+          {{ 'Anthropic Messages' if p.protocol == 'anthropic' else ('Azure OpenAI' if p.protocol == 'azure' else 'OpenAI-compatible') }}
+        </div>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const PRESETS = {{ presets|tojson }};
+  const byId = {};
+  PRESETS.forEach(function (p) { byId[p.id] = p; });
+  const provider = document.getElementById("provider");
+  if (!provider) { return; }
+  const model = document.getElementById("model");
+  const baseUrl = document.getElementById("base_url");
+  const apiKey = document.getElementById("api_key");
+  const modelOptions = document.getElementById("model-options");
+  const keyHint = document.getElementById("key-hint");
+  const keyRequired = document.getElementById("key-required");
+  const providerHint = document.getElementById("provider-hint");
+  const protocolChip = document.getElementById("protocol-chip");
+  const docsLink = document.getElementById("provider-docs");
+  const baseHint = document.getElementById("base-hint");
+  const activeNotice = document.getElementById("active-key-notice");
+  const hasActiveKey = {{ 'true' if has_active_key else 'false' }};
+  const activeProvider = {% if session_connection %}{{ session_connection.provider_id|tojson }}{% else %}null{% endif %};
+
+  function renderPreset(id, keepExisting) {
+    const p = byId[id] || {};
+    const keyReq = !!p.requires_key;
+    if (!keepExisting) {
+      model.value = p.default_model || "";
+      baseUrl.value = p.base_url || "";
+      if (apiKey) { apiKey.value = ""; }
+    }
+    while (modelOptions.firstChild) { modelOptions.removeChild(modelOptions.firstChild); }
+    (p.models || []).forEach(function (m) {
+      const opt = document.createElement("option");
+      opt.value = m;
+      modelOptions.appendChild(opt);
+    });
+    if (apiKey) {
+      apiKey.required = keyReq;
+      apiKey.placeholder = keyReq ? (p.key_hint || "Paste API key") : (p.key_hint || "Leave blank if not required");
+    }
+    if (keyHint) {
+      keyHint.textContent = keyReq
+        ? "Required for this provider. Held in server memory only for this browser session and never persisted."
+        : "Optional for this provider. Leave blank for local endpoints that do not check a key.";
+    }
+    if (keyRequired) { keyRequired.textContent = keyReq ? "required" : "optional"; }
+    if (providerHint) { providerHint.textContent = p.hint || ""; }
+    if (baseHint) {
+      baseHint.textContent = p.base_url
+        ? "Default: " + p.base_url
+        : "Enter the full base URL, including /v1 if your server expects it.";
+    }
+    if (baseUrl) { baseUrl.placeholder = p.base_url || "https://your-endpoint.example/v1"; }
+    if (protocolChip) {
+      protocolChip.textContent = p.protocol === "anthropic"
+        ? "Anthropic Messages API"
+        : (p.protocol === "azure" ? "Azure OpenAI deployment URL" : "OpenAI-compatible chat completions");
+    }
+    if (docsLink) {
+      if (p.docs_url) {
+        docsLink.href = p.docs_url;
+        docsLink.classList.remove("hidden");
+      } else {
+        docsLink.classList.add("hidden");
+      }
+    }
+    if (activeNotice) {
+      activeNotice.classList.toggle("hidden", !(hasActiveKey && provider.value === activeProvider));
+    }
+  }
+
+  provider.addEventListener("change", function () { renderPreset(provider.value, false); });
+  renderPreset(provider.value, true);
+
+  document.querySelectorAll("[data-pick-provider]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      provider.value = btn.getAttribute("data-pick-provider");
+      renderPreset(provider.value, false);
+      provider.scrollIntoView({ behavior: "smooth", block: "center" });
+      provider.focus({ preventScroll: true });
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,8 +1,9 @@
 """GreenLine web application (Flask).
 
-Screens: Ask, Evidence, Findings register, Evaluation. Read/write the same
-local SQLite database as the pipeline. Mock mode is the default; live mode uses
-GREENLINE_PROVIDER=openai with an API key from the environment only.
+Screens: Ask, Evidence, Findings register, Review & Resolution Desk, Evaluation
+and Connect. Read/write the same local SQLite database as the pipeline. Mock
+mode is the default; live mode uses a server-environment provider or a browser
+session connection whose API key is held in server memory only.
 """
 from __future__ import annotations
 
@@ -11,10 +12,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-from flask import Flask, abort, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, make_response, redirect, render_template, request, url_for
 from markupsafe import Markup, escape
 
-from greenline import config, db, ingest, pipeline, review
+from greenline import config, connections, db, ingest, llm, pipeline, review
 from greenline.demo_scripts import DEMO_SCENARIOS
 from greenline.llm import ProviderError, get_provider
 from greenline.schemas import (
@@ -77,6 +78,122 @@ KIND_LABEL = {"omission": "Omission", "conflict": "Source conflict", "insufficie
 # =========================================================================== data helpers
 def _db_path_of(app: Flask) -> Path:
     return Path(app.config["GREENLINE_DB"])
+
+
+CONNECTION_COOKIE = connections.COOKIE_NAME
+MOCK_COOKIE = "greenline_use_mock"
+ENV_LIVE_ALIASES = ("openai", "openai-compatible", "openai_compat", "live")
+
+
+def _secure_cookie() -> bool:
+    flag = (os.environ.get("GREENLINE_COOKIE_SECURE") or "").strip().lower()
+    if flag in ("1", "true", "yes", "on"):
+        return True
+    if flag in ("0", "false", "no", "off"):
+        return False
+    return request.is_secure
+
+
+def _cookie_token() -> str | None:
+    raw = request.cookies.get(CONNECTION_COOKIE)
+    return raw.strip() if raw and raw.strip() else None
+
+
+def _session_connection() -> dict | None:
+    return connections.get_connection(_cookie_token())
+
+
+def _mock_mode_cookie() -> bool:
+    return (request.cookies.get(MOCK_COOKIE) or "").strip() == "1"
+
+
+def _redact_session_secret(text: str) -> str:
+    conn = _session_connection()
+    secret = str((conn or {}).get("api_key") or "")
+    if secret and secret in text:
+        return text.replace(secret, "[redacted]")
+    return text
+
+
+def _provider_for_request():
+    if _mock_mode_cookie():
+        return llm.MockProvider()
+    conn = _session_connection()
+    if conn:
+        return llm.build_provider_from_config(conn)
+    return get_provider()
+
+
+def _env_provider_status() -> dict:
+    name = (os.environ.get("GREENLINE_PROVIDER") or "mock").strip().lower()
+    if name in ("mock", "offline", "demo"):
+        return {
+            "mode": "mock", "source": "mock", "provider_id": "mock",
+            "provider_label": "Mock mode", "model": llm.MockProvider.model,
+            "base_url": "", "connected": True,
+            "summary": "Mock mode (scripted demonstrations)",
+        }
+    preset = llm.PROVIDER_PRESETS.get(name)
+    if name in ENV_LIVE_ALIASES:
+        provider_id = "openai-compatible"
+        label = "OpenAI-compatible"
+        default_base = "https://api.openai.com/v1"
+        default_model = "gpt-4o-mini"
+        requires_key = True
+    elif preset:
+        provider_id = name
+        label = str(preset.get("label") or name)
+        default_base = str(preset.get("base_url") or "")
+        default_model = str(preset.get("default_model") or "")
+        requires_key = bool(preset.get("requires_key", True))
+    else:
+        provider_id = name
+        label = name
+        default_base = ""
+        default_model = ""
+        requires_key = True
+    model = os.environ.get("GREENLINE_MODEL") or default_model or "default"
+    base = os.environ.get("GREENLINE_BASE_URL") or default_base
+    key_name = "openai" if name in ENV_LIVE_ALIASES else name
+    key_present = bool(llm.env_api_key_for(key_name))
+    connected = key_present or not requires_key
+    return {
+        "mode": "live", "source": "environment", "provider_id": provider_id,
+        "provider_label": label, "model": model, "base_url": base,
+        "connected": connected,
+        "summary": (
+            f"Live (server env): {label} / {model}" if connected
+            else f"Server env '{name}' is missing an API key"
+        ),
+    }
+
+
+def _connection_status() -> dict:
+    if _mock_mode_cookie():
+        return {
+            "mode": "mock", "source": "browser", "provider_id": "mock",
+            "provider_label": "Mock mode", "model": llm.MockProvider.model,
+            "base_url": "", "connected": True,
+            "summary": "Mock mode (this browser override)",
+        }
+    conn = _session_connection()
+    if conn:
+        label = str(conn.get("label") or conn.get("provider_id") or "Live")
+        model = str(conn.get("model") or "")
+        return {
+            "mode": "live", "source": "session", "provider_id": conn.get("provider_id"),
+            "provider_label": label, "model": model,
+            "base_url": conn.get("base_url") or "", "connected": True,
+            "summary": f"Live: {label} / {model}",
+        }
+    return _env_provider_status()
+
+
+def _safe_active_connection(conn: dict | None) -> dict | None:
+    """Strip secrets before a connection record is passed to a template."""
+    if not conn:
+        return None
+    return {k: v for k, v in conn.items() if k != "api_key"}
 
 
 def _stats(db_path: Path) -> dict[str, Any]:
@@ -321,7 +438,16 @@ def create_app(db_path: str | Path | None = None, auto_ingest: bool = True) -> F
             "decisions": DECISIONS,
             "current_year": 2026,
             "stats": _stats(path),
+            "model_status": _connection_status(),
         }
+
+    @app.after_request
+    def _connection_no_store(resp):
+        if _cookie_token() or _mock_mode_cookie() or request.endpoint in (
+            "model_connect", "model_connect_test", "model_connect_mock", "model_disconnect",
+        ):
+            resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     # ------------------------------------------------------------------ home
     @app.get("/")
@@ -330,6 +456,139 @@ def create_app(db_path: str | Path | None = None, auto_ingest: bool = True) -> F
         recent = db.list_runs(limit=6, db_path=path)
         docs = db.list_documents(db_path=path)
         return render_template("index.html", recent_runs=recent, documents=docs, active="modules")
+
+    # ------------------------------------------------------------------ Connect a live model
+    @app.route("/connect", methods=["GET", "POST"])
+    def model_connect():
+        if request.method == "POST":
+            provider_id = (request.form.get("provider") or "").strip().lower()
+            api_key = (request.form.get("api_key") or "").strip()
+            model = (request.form.get("model") or "").strip()
+            base_url = (request.form.get("base_url") or "").strip()
+            timeout = (request.form.get("timeout") or "").strip()
+            existing = _session_connection()
+            if not api_key and existing and existing.get("provider_id") == provider_id:
+                api_key = str(existing.get("api_key") or "")
+            try:
+                cfg = llm.normalize_connection_config(
+                    provider_id, api_key=api_key, model=model, base_url=base_url, timeout=timeout
+                )
+            except ValueError as exc:
+                flash(_redact_session_secret(str(exc)), "error")
+                if provider_id in llm.PROVIDER_PRESETS:
+                    return redirect(url_for("model_connect", provider=provider_id))
+                return redirect(url_for("model_connect"))
+            old_token = _cookie_token()
+            token = connections.create_connection(cfg)
+            if old_token and old_token != token:
+                connections.delete_connection(old_token)
+            flash(
+                f"Connected {cfg['label']} / {cfg['model']}. The API key is held in server "
+                "memory for this browser session only.",
+                "ok",
+            )
+            resp = make_response(redirect(url_for("model_connect")))
+            resp.set_cookie(
+                CONNECTION_COOKIE, token,
+                max_age=int(connections.connection_ttl_seconds()),
+                httponly=True, samesite="Lax", secure=_secure_cookie(), path="/",
+            )
+            resp.delete_cookie(
+                MOCK_COOKIE, path="/", httponly=True, samesite="Lax", secure=_secure_cookie()
+            )
+            return resp
+
+        presets = llm.list_provider_presets()
+        presets_by_id = {p["id"]: p for p in presets}
+        active = _session_connection()
+        selected = (request.args.get("provider") or (active or {}).get("provider_id") or "openai").strip().lower()
+        if selected not in llm.PROVIDER_PRESETS:
+            selected = "openai"
+        preset = llm.PROVIDER_PRESETS[selected]
+        active_matches = bool(active and active.get("provider_id") == selected)
+        form = {
+            "provider": selected,
+            "model": (request.args.get("model") if request.args.get("model") is not None else
+                      ((active or {}).get("model") if active_matches else preset.get("default_model") or "")),
+            "base_url": (request.args.get("base_url") if request.args.get("base_url") is not None else
+                         ((active or {}).get("base_url") if active_matches else preset.get("base_url") or "")),
+            "timeout": (active or {}).get("timeout") or 60,
+        }
+        return render_template(
+            "connect.html", active="connect", presets=presets, presets_by_id=presets_by_id,
+            selected_provider=selected, form=form,
+            session_connection=_safe_active_connection(active),
+            env_status=_env_provider_status(),
+            mock_override=_mock_mode_cookie(),
+            stale_cookie=bool(_cookie_token() and active is None and not _mock_mode_cookie()),
+            ttl_hours=round(connections.connection_ttl_seconds() / 3600.0, 1),
+            has_active_key=active_matches,
+        )
+
+    @app.post("/connect/test")
+    def model_connect_test():
+        try:
+            provider = _provider_for_request()
+            result = provider.test_connection()
+        except (ProviderError, ValueError) as exc:
+            flash(f"Connection test failed: {_redact_session_secret(str(exc))}", "error")
+        except Exception as exc:  # noqa: BLE001 - surface a safe error, never a secret
+            flash(
+                f"Connection test failed: {type(exc).__name__}: {_redact_session_secret(str(exc))}",
+                "error",
+            )
+        else:
+            if getattr(provider, "mode", "mock") == "mock":
+                flash(
+                    "Mock mode ready: deterministic fixtures and comparator need no network or API key.",
+                    "ok",
+                )
+            else:
+                label = getattr(provider, "label", None) or getattr(provider, "name", "provider")
+                flash(
+                    f"Connection test succeeded: {label} / {provider.model} replied in "
+                    f"{result.get('latency_ms', 0)} ms with valid JSON.",
+                    "ok",
+                )
+        return redirect(url_for("model_connect"))
+
+    @app.post("/connect/mock")
+    def model_connect_mock():
+        token = _cookie_token()
+        if token:
+            connections.delete_connection(token)
+        flash(
+            "Mock mode enabled for this browser. No API key is used and answers come from "
+            "scripted mock fixtures.",
+            "ok",
+        )
+        resp = make_response(redirect(url_for("model_connect")))
+        resp.delete_cookie(
+            CONNECTION_COOKIE, path="/", httponly=True, samesite="Lax", secure=_secure_cookie()
+        )
+        resp.set_cookie(
+            MOCK_COOKIE, "1",
+            max_age=int(connections.connection_ttl_seconds()),
+            httponly=True, samesite="Lax", secure=_secure_cookie(), path="/",
+        )
+        return resp
+
+    @app.post("/connect/disconnect")
+    def model_disconnect():
+        token = _cookie_token()
+        if token:
+            connections.delete_connection(token)
+        resp = make_response(redirect(url_for("model_connect")))
+        resp.delete_cookie(
+            CONNECTION_COOKIE, path="/", httponly=True, samesite="Lax", secure=_secure_cookie()
+        )
+        resp.delete_cookie(
+            MOCK_COOKIE, path="/", httponly=True, samesite="Lax", secure=_secure_cookie()
+        )
+        # Compute the flash after deleting cookies by describing the server default.
+        env_status = _env_provider_status()
+        flash(f"Browser model override cleared. Server default: {env_status['summary']}.", "ok")
+        return resp
 
     # ------------------------------------------------------------------ Ask
     @app.route("/ask", methods=["GET", "POST"])
@@ -342,9 +601,9 @@ def create_app(db_path: str | Path | None = None, auto_ingest: bool = True) -> F
                 flash("Enter a question to verify.", "error")
                 return redirect(url_for("ask"))
             try:
-                provider = get_provider()
+                provider = _provider_for_request()
             except ProviderError as exc:
-                flash(str(exc), "error")
+                flash(_redact_session_secret(str(exc)), "error")
                 return redirect(url_for("ask"))
             try:
                 run = pipeline.run_pipeline(
@@ -352,7 +611,11 @@ def create_app(db_path: str | Path | None = None, auto_ingest: bool = True) -> F
                     answer_override=supplied or None, save=True,
                 )
             except Exception as exc:  # noqa: BLE001 - never silently release on an unexpected error
-                flash(f"Verification could not complete: {type(exc).__name__}: {exc}", "error")
+                flash(
+                    f"Verification could not complete: {type(exc).__name__}: "
+                    f"{_redact_session_secret(str(exc))}",
+                    "error",
+                )
                 return redirect(url_for("ask"))
             flash(f"Run #{run.meta.id}: {DECISION_LABEL.get(run.decision, run.decision)} ({run.severity}).", "ok")
             return redirect(url_for("ask", run=run.meta.id))
@@ -386,13 +649,17 @@ def create_app(db_path: str | Path | None = None, auto_ingest: bool = True) -> F
             flash("Paste the corrected answer before retesting.", "error")
             return redirect(url_for("ask", run=run_id))
         try:
-            provider = get_provider()
+            provider = _provider_for_request()
             new_run = pipeline.retest(run_id, corrected, provider=provider, db_path=path)
         except ProviderError as exc:
-            flash(str(exc), "error")
+            flash(_redact_session_secret(str(exc)), "error")
             return redirect(url_for("ask", run=run_id))
         except Exception as exc:  # noqa: BLE001
-            flash(f"Retest could not complete: {type(exc).__name__}: {exc}", "error")
+            flash(
+                f"Retest could not complete: {type(exc).__name__}: "
+                f"{_redact_session_secret(str(exc))}",
+                "error",
+            )
             return redirect(url_for("ask", run=run_id))
         flash(
             f"Retest run #{new_run.meta.id} linked to run #{run_id}: "
@@ -604,18 +871,22 @@ def create_app(db_path: str | Path | None = None, auto_ingest: bool = True) -> F
         path = _db_path_of(app)
         corrected = (request.form.get("corrected_answer") or "").strip()
         try:
-            provider = get_provider()
+            provider = _provider_for_request()
             updated = review.retest_resolution(
                 resolution_id, corrected, provider=provider, db_path=path
             )
         except ProviderError as exc:
-            flash(str(exc), "error")
+            flash(_redact_session_secret(str(exc)), "error")
             return redirect(url_for("review_resolution", resolution_id=resolution_id))
         except ValueError as exc:
-            flash(str(exc), "error")
+            flash(_redact_session_secret(str(exc)), "error")
             return redirect(url_for("review_resolution", resolution_id=resolution_id))
         except Exception as exc:  # noqa: BLE001 - never silently release on unexpected failure
-            flash(f"Retest could not complete: {type(exc).__name__}: {exc}", "error")
+            flash(
+                f"Retest could not complete: {type(exc).__name__}: "
+                f"{_redact_session_secret(str(exc))}",
+                "error",
+            )
             return redirect(url_for("review_resolution", resolution_id=resolution_id))
         if updated is None:
             abort(404)
